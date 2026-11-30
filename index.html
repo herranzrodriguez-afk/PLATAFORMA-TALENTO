@@ -827,6 +827,12 @@ body {
 
 .company-dashboard-overlay{position:fixed;inset:0;background:#f8fafc;z-index:10060;display:none;overflow:auto}.company-dashboard{min-height:100%;font-family:Inter,sans-serif;color:#0f172a}.company-dash-header{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid #e2e8f0;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px}.company-dash-brand{font-weight:850;font-size:19px;color:#4f46e5}.company-dash-head-actions{display:flex;gap:9px;align-items:center}.company-dash-close,.company-dash-primary{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer}.company-dash-close{background:#f1f5f9;color:#475569}.company-dash-primary{background:#4f46e5;color:#fff}.company-dash-layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 65px)}.company-dash-sidebar{background:#fff;border-right:1px solid #e2e8f0;padding:20px 14px}.company-dash-nav{display:grid;gap:5px}.company-dash-nav button{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;color:#475569;font-weight:650;cursor:pointer;font-size:13px}.company-dash-nav button.active,.company-dash-nav button:hover{background:#eef2ff;color:#4338ca}.company-dash-main{padding:28px;max-width:1280px;width:100%;box-sizing:border-box}.company-dash-section{display:none}.company-dash-section.active{display:block}.company-dash-title{margin:0;font-size:26px;letter-spacing:-.5px}.company-dash-subtitle{margin:6px 0 22px;color:#64748b;font-size:13px}.company-dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.company-dash-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:17px}.company-dash-kpi .label{font-size:11px;color:#64748b;font-weight:700}.company-dash-kpi .value{font-size:27px;font-weight:850;margin-top:7px}.company-dash-kpi .note{font-size:11px;color:#16a34a;margin-top:5px;font-weight:650}.company-dash-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.company-dash-card{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:20px}.company-dash-card h3{margin:0 0 14px;font-size:16px}.company-activity{display:grid;gap:9px}.company-activity-item{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid #f1f5f9;border-radius:11px}.company-activity-icon{width:32px;height:32px;border-radius:9px;background:#eef2ff;display:grid;place-items:center;flex:none}.company-activity-item strong{font-size:12px}.company-activity-item span{display:block;color:#64748b;font-size:11px;margin-top:3px}.company-dash-table{width:100%;border-collapse:collapse;font-size:12px}.company-dash-table th{text-align:left;color:#64748b;font-size:10px;text-transform:uppercase;padding:9px;border-bottom:1px solid #e2e8f0}.company-dash-table td{padding:12px 9px;border-bottom:1px solid #f1f5f9}.company-status{display:inline-flex;padding:5px 8px;border-radius:99px;font-size:10px;font-weight:750}.company-status.ok{background:#dcfce7;color:#15803d}.company-status.info{background:#e0e7ff;color:#4338ca}.company-status.warn{background:#fef3c7;color:#92400e}.company-dash-empty{padding:35px;text-align:center;color:#64748b;font-size:13px}.company-search-summary{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:14px;margin-bottom:14px}.company-search-summary strong{color:#3730a3}.company-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.company-profile-item{padding:13px;background:#f8fafc;border-radius:10px}.company-profile-item small{display:block;color:#64748b;font-size:10px;margin-bottom:4px}.company-profile-item strong{font-size:12px}@media(max-width:850px){.company-dash-layout{grid-template-columns:1fr}.company-dash-sidebar{border-right:0;border-bottom:1px solid #e2e8f0;padding:9px}.company-dash-nav{display:flex;overflow:auto}.company-dash-nav button{white-space:nowrap}.company-dash-kpis{grid-template-columns:repeat(2,1fr)}.company-dash-grid{grid-template-columns:1fr}.company-dash-main{padding:18px}.company-profile-grid{grid-template-columns:1fr}}@media(max-width:560px){.company-dash-header{padding:12px 15px}.company-dash-brand{font-size:16px}.company-dash-primary{display:none}.company-dash-kpis{grid-template-columns:1fr 1fr}.company-dash-kpi .value{font-size:23px}}
 </style>
+
+<style>
+.auth-msg { display: none; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 0 0 12px; text-align: left; line-height: 1.45; }
+.auth-msg.error { display: none; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; }
+.auth-msg.info { display: none; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; }
+</style>
 </head>
 
 <body>
@@ -924,7 +930,7 @@ body {
       <div class="et-admin-brand">⚡ Empresa Talento</div>
       <div style="font-size:11px;color:#64748b;margin-top:3px;font-weight:600;">Panel interno · Datos de demostración</div>
     </div>
-    <button onclick="closeCompanyAdminDashboard()" class="et-admin-btn">← Volver a la web</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button onclick="logoutCompany()" class="et-admin-btn">Cerrar sesión</button><button onclick="closeCompanyAdminDashboard()" class="et-admin-btn">← Volver a la web</button></div>
   </header>
   <main class="et-admin-wrap">
     <div class="et-admin-top">
@@ -1134,8 +1140,8 @@ body {
               <input type="email" id="editEmail" required>
             </div>
             <div class="form-group">
-              <label>Contraseña de Acceso</label>
-              <input type="password" id="editPassword" placeholder="Modificar contraseña...">
+              <label>Nueva contraseña (opcional)</label>
+              <input type="password" id="editPassword" minlength="8" autocomplete="new-password" placeholder="Déjala en blanco si no quieres cambiarla">
             </div>
           </div>
 
@@ -1185,20 +1191,17 @@ body {
             </div>
           </div>
 
+                    <div class="form-group" style="margin-top: 10px;">
+            <label>Categorías principales (puedes marcar varias) *</label>
+            <div class="category-checkbox-grid" id="editCatGrid"></div>
+          </div>
           <div class="form-group" style="margin-top: 10px;">
-            <label>Selecciona tus categorías profesionales activas:</label>
-            <div class="category-checkbox-grid">
-              <label class="category-check-card"><input type="checkbox" class="edit-cat-check" value="camarero"> 🍽️ Camarero / a</label>
-              <label class="category-check-card"><input type="checkbox" class="edit-cat-check" value="cocinero"> 👨‍🍳 Cocinero / a</label>
-              <label class="category-check-card"><input type="checkbox" class="edit-cat-check" value="coctelero"> 🍸 Coctelero / Mixólogo</label>
-              <label class="category-check-card"><input type="checkbox" class="edit-cat-check" value="ayudante_cocina"> 🔪 Ayudante de Cocina</label>
-              <label class="category-check-card"><input type="checkbox" class="edit-cat-check" value="recepcionista"> 🏨 Recepcionista</label>
-              <label class="category-check-card"><input type="checkbox" class="edit-cat-check" value="limpieza"> 🧹 Personal de Limpieza</label>
-              <label class="category-check-card"><input type="checkbox" class="edit-cat-check" value="barman"> 🍺 Barman / Barra</label>
-            </div>
+            <label>Subcategorías (puedes marcar varias)</label>
+            <div class="category-checkbox-grid" id="editSubcatGrid"></div>
+            <p id="editSubcatHint" style="margin:8px 0 0;font-size:12px;color:#64748b;">Elige primero una categoría principal.</p>
           </div>
 
-          <!-- 3. EXPERIENCIA LABORAL -->
+<!-- 3. EXPERIENCIA LABORAL -->
           <div class="register-section-title">3. Actualizar Experiencia Laboral Reciente</div>
           
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px;">
@@ -1264,7 +1267,7 @@ body {
   <div class="company-dashboard">
     <header class="company-dash-header">
       <div><div class="company-dash-brand">⚡ Empresa Talento</div><div style="font-size:10px;color:#64748b;margin-top:2px;">Área privada de empresa</div></div>
-      <div class="company-dash-head-actions"><button class="company-dash-primary" onclick="companyDashGo('buscar')">🔎 Buscar talento</button><button class="company-dash-close" onclick="closeCompanyDashboard()">Salir</button></div>
+      <div class="company-dash-head-actions"><button class="company-dash-primary" onclick="companyDashGo('buscar')">🔎 Buscar talento</button><button class="company-dash-close" onclick="logoutCompany()">Cerrar sesión</button><button class="company-dash-close" onclick="closeCompanyDashboard()">Salir</button></div>
     </header>
     <div class="company-dash-layout">
       <aside class="company-dash-sidebar">
@@ -1281,7 +1284,7 @@ body {
       </aside>
       <main class="company-dash-main">
         <section id="cdsection-inicio" class="company-dash-section active">
-          <h1 class="company-dash-title">Hola, Empresa Demo 👋</h1><p class="company-dash-subtitle">Aquí tienes un resumen de tu actividad en Empresa Talento.</p>
+          <h1 class="company-dash-title" id="companyDashHello">Hola</h1><p class="company-dash-subtitle">Aquí tienes un resumen de tu actividad en Empresa Talento.</p>
           <div class="company-dash-kpis"><div class="company-dash-kpi"><div class="label">BÚSQUEDAS</div><div class="value">12</div><div class="note">+3 este mes</div></div><div class="company-dash-kpi"><div class="label">PRESELECCIONADOS</div><div class="value">8</div><div class="note">2 pendientes</div></div><div class="company-dash-kpi"><div class="label">CONTRATACIONES</div><div class="value">3</div><div class="note">1 activa</div></div><div class="company-dash-kpi"><div class="label">PAGOS</div><div class="value">4</div><div class="note">Sin incidencias</div></div></div>
           <div class="company-dash-grid"><div class="company-dash-card"><h3>Actividad reciente</h3><div class="company-activity">
             <div class="company-activity-item"><div class="company-activity-icon">🔎</div><div><strong>Búsqueda: Electricistas · Barcelona</strong><span>24 profesionales encontrados · hoy, 10:42</span></div></div>
@@ -1295,7 +1298,7 @@ body {
         <section id="cdsection-busquedas" class="company-dash-section"><h1 class="company-dash-title">Mis búsquedas</h1><p class="company-dash-subtitle">Historial de búsquedas y posibilidad de repetirlas.</p><div class="company-dash-card"><table class="company-dash-table"><tr><th>Búsqueda</th><th>Resultados</th><th>Fecha</th><th>Acción</th></tr><tr><td>Electricistas · Barcelona · ≤25 €/h</td><td>24</td><td>Hoy</td><td><button class="company-dash-close" onclick="alert('Búsqueda demo repetida.')">Repetir búsqueda</button></td></tr><tr><td>Personal de eventos · Madrid</td><td>41</td><td>18 sep 2026</td><td><button class="company-dash-close" onclick="alert('Búsqueda demo repetida.')">Repetir búsqueda</button></td></tr><tr><td>Camareros · Barcelona · fines de semana</td><td>63</td><td>04 sep 2026</td><td><button class="company-dash-close" onclick="alert('Búsqueda demo repetida.')">Repetir búsqueda</button></td></tr></table></div></section>
         <section id="cdsection-contrataciones" class="company-dash-section"><h1 class="company-dash-title">Contrataciones</h1><p class="company-dash-subtitle">Seguimiento de servicios y contrataciones realizadas.</p><div class="company-dash-card"><table class="company-dash-table"><tr><th>Servicio</th><th>Profesional</th><th>Periodo</th><th>Importe</th><th>Estado</th></tr><tr><td>Electricista</td><td>Profesional #1042</td><td>30 sep – 02 oct</td><td>185,00 €</td><td><span class="company-status ok">Activa</span></td></tr><tr><td>Mantenimiento</td><td>Profesional #1007</td><td>12 – 14 sep</td><td>320,00 €</td><td><span class="company-status info">Finalizada</span></td></tr><tr><td>Evento corporativo</td><td>Profesional #0981</td><td>06 sep</td><td>240,00 €</td><td><span class="company-status info">Finalizada</span></td></tr></table></div></section>
         <section id="cdsection-pagos" class="company-dash-section"><h1 class="company-dash-title">Pagos y facturación</h1><p class="company-dash-subtitle">Consulta pagos realizados, facturas y método de pago.</p><div class="company-dash-kpis"><div class="company-dash-kpi"><div class="label">TOTAL PAGADO</div><div class="value">745 €</div><div class="note">Últimos 90 días</div></div><div class="company-dash-kpi"><div class="label">FACTURAS</div><div class="value">4</div><div class="note">Disponibles</div></div></div><div class="company-dash-card"><table class="company-dash-table"><tr><th>Factura</th><th>Concepto</th><th>Fecha</th><th>Importe</th><th></th></tr><tr><td>FT-2026-0012</td><td>Preselección talento</td><td>28 sep 2026</td><td>185,00 €</td><td><button class="company-dash-close" onclick="alert('En la versión conectada aquí se descargaría el PDF de la factura.')">Ver factura</button></td></tr><tr><td>FT-2026-0009</td><td>Servicio de personal</td><td>14 sep 2026</td><td>320,00 €</td><td><button class="company-dash-close" onclick="alert('En la versión conectada aquí se descargaría el PDF de la factura.')">Ver factura</button></td></tr></table></div></section>
-        <section id="cdsection-empresa" class="company-dash-section"><h1 class="company-dash-title">Mi empresa</h1><p class="company-dash-subtitle">Datos de empresa, responsable y configuración de facturación.</p><div class="company-dash-card"><div class="company-profile-grid"><div class="company-profile-item"><small>RAZÓN SOCIAL</small><strong>Empresa Demo S.L.</strong></div><div class="company-profile-item"><small>CIF</small><strong>B12345678</strong></div><div class="company-profile-item"><small>PERSONA RESPONSABLE</small><strong>María García López</strong></div><div class="company-profile-item"><small>EMAIL DE ACCESO</small><strong>maria@empresademo.com</strong></div><div class="company-profile-item"><small>EMAIL DE FACTURACIÓN</small><strong>facturacion@empresademo.com</strong></div><div class="company-profile-item"><small>MÉTODO DE PAGO</small><strong>Tarjeta terminada en 4242</strong></div></div><div style="margin-top:16px;padding:12px;background:#f8fafc;border-radius:10px;color:#64748b;font-size:11px">Los datos mostrados son de demostración. La edición y conexión con facturación/pagos reales se incorporará al conectar la plataforma con backend y proveedor de pagos.</div></div></section>
+        <section id="cdsection-empresa" class="company-dash-section"><h1 class="company-dash-title">Mi empresa</h1><p class="company-dash-subtitle">Datos de empresa, responsable y configuración de facturación.</p><div class="company-dash-card"><div class="company-profile-grid"><div class="company-profile-item"><small>RAZÓN SOCIAL</small><strong id="cpRazonSocial">—</strong></div><div class="company-profile-item"><small>CIF</small><strong id="cpCif">—</strong></div><div class="company-profile-item"><small>PERSONA RESPONSABLE</small><strong id="cpResponsable">—</strong></div><div class="company-profile-item"><small>EMAIL DE ACCESO</small><strong id="cpEmail">—</strong></div><div class="company-profile-item"><small>EMAIL DE FACTURACIÓN</small><strong id="cpEmailFacturacion">—</strong></div><div class="company-profile-item"><small>MÉTODO DE PAGO</small><strong id="cpMetodoPago">—</strong></div></div><div style="margin-top:16px;padding:12px;background:#f8fafc;border-radius:10px;color:#64748b;font-size:11px">Estos datos son los de tu cuenta. Las búsquedas, preselecciones, contrataciones y el pago de esta pantalla siguen siendo una demostración. No guardamos el número de tarjeta: solo el método que elegiste al darte de alta.</div></div></section>
       </main>
     </div>
   </div>
@@ -1317,12 +1320,12 @@ body {
 <div id="companyAccessModal" class="overlay" style="z-index:10030;">
   <div class="popup" style="max-width:520px;padding:28px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;">
-      <div><h3 style="margin:0;color:#0f172a;font-size:20px;font-weight:800;">🏢 Área de empresa</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px;">El acceso y registro de empresa se desarrollará en la siguiente fase.</p></div>
+      <div><h3 style="margin:0;color:#0f172a;font-size:20px;font-weight:800;">🏢 Área de empresa</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px;">Entra o crea la cuenta de tu empresa. Hace falta confirmar el correo.</p></div>
       <button onclick="closeCompanyAccessModal()" style="background:none;border:0;font-size:24px;cursor:pointer;color:#94a3b8;">&times;</button>
     </div>
     <div class="role-access-grid">
       <button class="role-access-card" onclick="closeCompanyAccessModal();openCompanyRegisterModal();"><strong>📝 Aún no estoy registrado</strong><span>Crear una cuenta de empresa y empezar a buscar talento.</span></button>
-      <button class="role-access-card" onclick="closeCompanyAccessModal();openCompanyDashboard();"><strong>🔑 Ya estoy inscrito</strong><span>Entrar en mi área privada y gestionar búsquedas, preselecciones, contrataciones y pagos.</span></button>
+      <button class="role-access-card" onclick="openCompanyLoginModal();"><strong>🔑 Ya estoy inscrito</strong><span>Entrar en mi área privada y gestionar búsquedas, preselecciones, contrataciones y pagos.</span></button>
     </div>
     <button onclick="closeCompanyAccessModal();scrollToCompanySection();" style="width:100%;margin-top:14px;padding:12px;border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;border-radius:10px;font-weight:800;cursor:pointer;">🔎 Ver preselector de talento</button>
   </div>
@@ -1344,6 +1347,7 @@ body {
     </div>
 
     <form id="companyRegisterForm" onsubmit="handleCompanyRegistration(event)" style="padding:26px 30px 30px;max-height:70vh;overflow-y:auto;">
+      <div id="companyRegisterMsg" class="auth-msg" role="alert"></div>
       <div class="company-reg-step" data-step="1">
         <div class="register-section-title">1. Datos de la empresa</div>
         <div class="register-form-grid">
@@ -1403,7 +1407,7 @@ body {
 
       <div id="companyRegisterSuccess" style="display:none;text-align:center;padding:35px 15px;">
         <div style="font-size:54px">✅</div><h3 style="color:#0f172a;margin:12px 0 7px">Empresa registrada correctamente</h3>
-        <p style="color:#64748b;max-width:560px;margin:0 auto 20px;font-size:14px">Tu solicitud de alta ha quedado registrada en esta demo. El siguiente paso sería validar los datos y habilitar el área privada de empresa.</p>
+        <p style="color:#64748b;max-width:560px;margin:0 auto 20px;font-size:14px">Te hemos enviado un correo para confirmar la cuenta. Cuando lo abras, entra en «Ya estoy inscrito».</p>
         <button type="button" onclick="closeCompanyRegisterModal();scrollToCompanySection()" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:white;border:0;padding:12px 22px;border-radius:10px;font-weight:800;cursor:pointer">🔎 Volver al preselector</button>
       </div>
 
@@ -1426,6 +1430,7 @@ body {
     </div>
 
     <form id="registerWorkerForm" onsubmit="handleWorkerRegistration(event)" style="overflow-y: auto; max-height: 72vh; padding-right: 8px;">
+      <div id="workerRegisterMsg" class="auth-msg" role="alert"></div>
       
       <div class="register-section-title">1. Información Personal y Credenciales de Acceso</div>
       <div class="register-form-grid">
@@ -1443,7 +1448,7 @@ body {
         </div>
         <div class="form-group">
           <label>Contraseña de Acceso *</label>
-          <input type="password" id="regPassword" placeholder="Crea tu contraseña..." required>
+          <input type="password" id="regPassword" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
         </div>
       </div>
 
@@ -1484,20 +1489,17 @@ body {
         </div>
       </div>
 
+            <div class="form-group" style="margin-top: 6px;">
+        <label>Categorías principales (puedes marcar varias) *</label>
+        <div class="category-checkbox-grid" id="regCatGrid"></div>
+      </div>
       <div class="form-group" style="margin-top: 6px;">
-        <label>Selecciona las categorías profesionales en las que tienes experiencia (Puedes marcar varias):</label>
-        <div class="category-checkbox-grid">
-          <label class="category-check-card"><input type="checkbox" class="reg-cat-check" value="camarero"> 🍽️ Camarero / a</label>
-          <label class="category-check-card"><input type="checkbox" class="reg-cat-check" value="cocinero"> 👨‍🍳 Cocinero / a</label>
-          <label class="category-check-card"><input type="checkbox" class="reg-cat-check" value="coctelero"> 🍸 Coctelero / Mixólogo</label>
-          <label class="category-check-card"><input type="checkbox" class="reg-cat-check" value="ayudante_cocina"> 🔪 Ayudante de Cocina</label>
-          <label class="category-check-card"><input type="checkbox" class="reg-cat-check" value="recepcionista"> 🏨 Recepcionista</label>
-          <label class="category-check-card"><input type="checkbox" class="reg-cat-check" value="limpieza"> 🧹 Personal de Limpieza</label>
-          <label class="category-check-card"><input type="checkbox" class="reg-cat-check" value="barman"> 🍺 Barman / Barra</label>
-        </div>
+        <label>Subcategorías (puedes marcar varias)</label>
+        <div class="category-checkbox-grid" id="regSubcatGrid"></div>
+        <p id="regSubcatHint" style="margin:8px 0 0;font-size:12px;color:#64748b;">Elige primero una categoría principal.</p>
       </div>
 
-      <div class="register-section-title">3. Tus 2 Experiencias Laborales Más Recientes</div>
+<div class="register-section-title">3. Tus 2 Experiencias Laborales Más Recientes</div>
       
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px;">
         <h5 style="margin: 0 0 10px 0; color: #4338ca; font-size: 13px; font-weight: 700;">🔹 Experiencia más reciente ( Slot 1 )</h5>
@@ -1714,14 +1716,16 @@ body {
       <button onclick="closeLoginModal()" style="background: none; border: none; font-size: 22px; cursor: pointer; color: #94a3b8;">&times;</button>
     </div>
     <form onsubmit="handleWorkerLogin(event)" style="display: flex; flex-direction: column; gap: 14px; text-align: left;">
+      <div id="workerLoginMsg" class="auth-msg" role="alert"></div>
       <div class="form-group">
-        <label>Correo Electrónico o Teléfono</label>
-        <input type="text" id="loginId" placeholder="ana.martinez@email.com" required>
+        <label>Correo electrónico</label>
+        <input type="email" id="loginId" placeholder="ana@correo.com" autocomplete="username" required>
       </div>
       <div class="form-group">
-        <label>Contraseña de Acceso</label>
-        <input type="password" id="loginPassword" placeholder="••••••••" required>
+        <label>Contraseña</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
       </div>
+      <button type="button" onclick="enviarRecuperacion('loginId','workerLoginMsg')" style="background:none;border:0;padding:0;color:#4f46e5;font-weight:700;font-size:13px;cursor:pointer;text-align:left;">He olvidado mi contraseña</button>
       <button type="submit" style="width: 100%; padding: 12px; border: none; border-radius: 10px; background: #6366f1; color: white; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px;">
         Ingresar a Mi Área Privada
       </button>
@@ -1820,47 +1824,90 @@ body {
   </div>
 </div>
 
+
+<div id="companyLoginModal" class="overlay" style="z-index:10070;">
+  <div class="popup" style="max-width:440px;padding:28px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:20px;">
+      <h3 style="margin:0;font-size:18px;color:#0f172a;font-weight:700;">🔑 Acceso de empresa</h3>
+      <button onclick="closeCompanyLoginModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8;">&times;</button>
+    </div>
+    <form onsubmit="handleCompanyLogin(event)" style="display:flex;flex-direction:column;gap:14px;text-align:left;">
+      <div id="companyLoginMsg" class="auth-msg" role="alert"></div>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="companyLoginEmail" placeholder="nombre@empresa.com" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="companyLoginPassword" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <button type="button" onclick="enviarRecuperacion('companyLoginEmail','companyLoginMsg')" style="background:none;border:0;padding:0;color:#4f46e5;font-weight:700;font-size:13px;cursor:pointer;text-align:left;">He olvidado mi contraseña</button>
+      <button type="submit" style="width:100%;padding:12px;border:none;border-radius:10px;background:#4f46e5;color:white;font-weight:700;font-size:14px;cursor:pointer;">Entrar en el área de empresa</button>
+    </form>
+  </div>
+</div>
+
+<div id="adminLoginModal" class="overlay" style="z-index:10080;">
+  <div class="popup" style="max-width:440px;padding:28px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:20px;">
+      <h3 style="margin:0;font-size:18px;color:#0f172a;font-weight:700;">📊 Panel interno</h3>
+      <button onclick="closeAdminLoginModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8;">&times;</button>
+    </div>
+    <p style="margin:0 0 14px;color:#64748b;font-size:13px;text-align:left;">Solo el equipo administrador de Empresa Talento.</p>
+    <form onsubmit="handleAdminLogin(event)" style="display:flex;flex-direction:column;gap:14px;text-align:left;">
+      <div id="adminLoginMsg" class="auth-msg" role="alert"></div>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="adminLoginEmail" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="adminLoginPassword" autocomplete="current-password" required>
+      </div>
+      <button type="submit" style="width:100%;padding:12px;border:none;border-radius:10px;background:#0f172a;color:white;font-weight:700;font-size:14px;cursor:pointer;">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<div id="newPasswordModal" class="overlay" style="z-index:10090;">
+  <div class="popup" style="max-width:440px;padding:28px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:20px;">
+      <h3 style="margin:0;font-size:18px;color:#0f172a;font-weight:700;">Nueva contraseña</h3>
+      <button onclick="cerrarModalNuevaContrasena()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8;">&times;</button>
+    </div>
+    <form onsubmit="guardarNuevaContrasena(event)" style="display:flex;flex-direction:column;gap:14px;text-align:left;">
+      <div id="newPasswordMsg" class="auth-msg" role="alert"></div>
+      <p style="margin:0;color:#64748b;font-size:13px;">Elige una contraseña nueva de al menos 8 caracteres. No reutilices la antigua.</p>
+      <div class="form-group">
+        <label>Contraseña nueva</label>
+        <input type="password" id="newPassword" minlength="8" autocomplete="new-password" required>
+      </div>
+      <div class="form-group">
+        <label>Repítela</label>
+        <input type="password" id="newPassword2" minlength="8" autocomplete="new-password" required>
+      </div>
+      <button type="submit" style="width:100%;padding:12px;border:none;border-radius:10px;background:#4f46e5;color:white;font-weight:700;cursor:pointer;">Guardar contraseña</button>
+    </form>
+  </div>
+</div>
+
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/acceso.js"></script>
 
 <script>
-// ==========================================
-// SUPABASE
-// ==========================================
- 
-const SUPABASE_URL = "https://aqkulibjdabcvsdtbwsi.supabase.co";
- 
-const SUPABASE_KEY = "sb_publishable_Duk97cF1rT_bes6d0nG81Q_mYb4Uoiz";
- 
-const supabaseClient = supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-console.log("Supabase conectado");
-console.log(supabaseClient);
 
-function openCompanyAdminDashboard() {
-  document.getElementById("publicView").style.display = "none";
-  document.getElementById("workerPortalView").style.display = "none";
-  document.getElementById("companyAdminView").style.display = "block";
-  window.scrollTo(0, 0);
-}
 
-function closeCompanyAdminDashboard() {
-  document.getElementById("companyAdminView").style.display = "none";
-  document.getElementById("publicView").style.display = "block";
-  window.scrollTo(0, 0);
-}
 
 // ==========================================
 // 1. CONSTANTES Y DATOS INICIALES
 // ==========================================
-const diasSemana = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+var diasSemana = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 const mesesNombres = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
-const cityCoordinatesMap = {
+var cityCoordinatesMap = {
   "madrid": [40.416, -3.703],
   "getafe": [40.308, -3.732],
   "alcalá de henares": [40.481, -3.363],
@@ -1887,13 +1934,11 @@ const allData = [
   {prov:"Barcelona", city:"Terrassa", lat:41.56, lng:2.01, price:10, people:60, availability:["Viernes"]}
 ];
 
-const candidates = [
+var candidates = [
   { 
-    name: "Ana Martínez", 
-    email: "ana.martinez@email.com",
-    phone: "612345678",
-    password: "123",
+    name: "Ana Martínez",
     category: "camarero",
+    subcategories: ["camarero_sala"],
     categories: ["camarero", "barman"],
     prov: "Madrid", 
     city: "Madrid", 
@@ -1917,11 +1962,9 @@ const candidates = [
     reviews: [{ autor: "Restaurante La Pampa", stars: 5, comentario: "Puntual, impecable y excelente trato con el público." }]
   },
   { 
-    name: "Lucía Fernández", 
-    email: "lucia@email.com",
-    phone: "622987654",
-    password: "123",
+    name: "Lucía Fernández",
     category: "cocinero",
+    subcategories: ["cocinero_italiano"],
     categories: ["cocinero", "ayudante_cocina"],
     prov: "Madrid", 
     city: "Getafe", 
@@ -1942,12 +1985,6 @@ const candidates = [
 ];
 
 // ESTADO GLOBAL
-let uploadedPhotoDataUrl = null;
-let uploadedCvFileName = null;
-let editPhotoDataUrl = null;
-let editGalleryDataUrls = [];
-
-let activeWorkerCandidate = null;
 let currentCalYear = 2026;
 let currentCalMonth = 9;
 
@@ -2095,9 +2132,13 @@ function showPublicView() {
 
 function showWorkerPortalView(cand) {
   activeWorkerCandidate = cand;
+  try { sessionStorage.setItem("et_vista", "candidato"); } catch (e) {}
   document.getElementById("publicView").style.display = "none";
   document.getElementById("workerPortalView").style.display = "block";
-  
+  var adminView = document.getElementById("companyAdminView");
+  if (adminView) adminView.style.display = "none";
+  var empresaView = document.getElementById("companyDashboardOverlay");
+  if (empresaView) empresaView.style.display = "none";
   switchWorkerTab('dashboard');
   renderWorkerDashboard(cand);
 }
@@ -2122,26 +2163,8 @@ function switchWorkerTab(tabName) {
   }
 }
 
-function logoutWorker() {
-  activeWorkerCandidate = null;
-  showPublicView();
-  alert("Has cerrado sesión en tu área privada.");
-}
 
 
-function openCompanyDashboard(){
-  const ov=document.getElementById('companyDashboardOverlay');
-  if(!ov) return;
-  document.getElementById('companyAccessModal').style.display='none';
-  ov.style.display='block';
-  companyDashGo('inicio');
-  window.scrollTo(0,0);
-}
-function closeCompanyDashboard(){
-  const ov=document.getElementById('companyDashboardOverlay');
-  if(ov) ov.style.display='none';
-  showPublicView();
-}
 function companyDashGo(section){
   document.querySelectorAll('.company-dash-section').forEach(el=>el.classList.remove('active'));
   document.querySelectorAll('.company-dash-nav button').forEach(el=>el.classList.remove('active'));
@@ -2187,9 +2210,7 @@ function buildRegisterWeekGrid() {
   });
 }
 
-function openCandidateAccessModal(){document.getElementById("candidateAccessModal").style.display="flex";}
 function closeCandidateAccessModal(){document.getElementById("candidateAccessModal").style.display="none";}
-function openCompanyAccessModal(){document.getElementById("companyAccessModal").style.display="flex";}
 function closeCompanyAccessModal(){document.getElementById("companyAccessModal").style.display="none";}
 
 let companyRegStep = 1;
@@ -2232,16 +2253,11 @@ function companyRegNext(){
 }
 function companyRegPrev(){if(companyRegStep>1){companyRegStep--;renderCompanyRegStep();}}
 function toggleBillingAddress(show){document.getElementById('companyBillingAddressWrap').style.display=show?'block':'none';}
-function handleCompanyRegistration(event){
-  event.preventDefault();
-  if(!validateCompanyStep()) return;
-  document.getElementById('companyRegisterNav').style.display='none';
-  document.querySelectorAll('.company-reg-step').forEach(el=>el.style.display='none');
-  document.getElementById('companyRegisterSuccess').style.display='block';
-}
 
 function openRegisterModal() {
   buildRegisterWeekGrid();
+  if (typeof pintarFormulariosCategoria === "function") pintarFormulariosCategoria();
+  if (typeof mostrarMensajeAuth === "function") mostrarMensajeAuth("workerRegisterMsg", "");
 
   const today = new Date();
   const future = new Date();
@@ -2270,341 +2286,16 @@ function scrollToCompanySection() {
   if (sec) sec.scrollIntoView({ behavior: 'smooth' });
 }
 
-function handlePhotoPreview(input) {
-  if (input.files && input.files[0]) {
-    const file = input.files[0];
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      uploadedPhotoDataUrl = e.target.result;
-      document.getElementById("regPhotoLabel").innerHTML = `✅ Foto cargada: <strong>${file.name}</strong>`;
-    };
-    reader.readAsDataURL(file);
-  }
-}
 
-function handleCvSelect(input) {
-  if (input.files && input.files[0]) {
-    uploadedCvFileName = input.files[0].name;
-    document.getElementById("regCvLabel").innerHTML = `📄 CV Adjunto: <strong>${uploadedCvFileName}</strong>`;
-  }
-}
 
-async function handleWorkerRegistration(e) {
-  e.preventDefault();
 
-  const name = document.getElementById("regName").value.trim();
-  const phone = document.getElementById("regPhone").value.trim();
-  const email = document.getElementById("regEmail").value.trim();
-  const password = document.getElementById("regPassword").value;
-  const prov = document.getElementById("regProvincia").value.trim();
-  const city = document.getElementById("regPoblacion").value.trim();
-  const price = parseFloat(document.getElementById("regPrice").value);
-
-  const startDateRange = document.getElementById("regStartDate").value;
-  const endDateRange = document.getElementById("regEndDate").value;
-
-  const selectedCategories = Array.from(document.querySelectorAll('.reg-cat-check:checked')).map(cb => cb.value);
-  if (selectedCategories.length === 0) selectedCategories.push("camarero");
-
-  const exp1Cargo = document.getElementById("regExp1Cargo").value.trim();
-  const exp1Local = document.getElementById("regExp1Local").value.trim();
-  const exp1Periodo = document.getElementById("regExp1Periodo").value.trim();
-  const exp1Desc = document.getElementById("regExp1Desc").value.trim();
-
-  const exp2Cargo = document.getElementById("regExp2Cargo").value.trim();
-  const exp2Local = document.getElementById("regExp2Local").value.trim();
-  const exp2Periodo = document.getElementById("regExp2Periodo").value.trim();
-  const exp2Desc = document.getElementById("regExp2Desc").value.trim();
-
-  const experienceList = [];
-  if (exp1Cargo || exp1Local) experienceList.push({ cargo: exp1Cargo || "Profesional", local: exp1Local || "Empresa 1", periodo: exp1Periodo || "2023 - 2025", desc: exp1Desc || "Servicio y funciones operativas." });
-  if (exp2Cargo || exp2Local) experienceList.push({ cargo: exp2Cargo || "Auxiliar", local: exp2Local || "Empresa 2", periodo: exp2Periodo || "2021 - 2023", desc: exp2Desc || "Atención al cliente y soporte." });
-  if (experienceList.length === 0) experienceList.push({ cargo: "Profesional de Hostelería", local: "Experiencia variada", periodo: "2023 - 2025", desc: "Atención al cliente y alta disponibilidad." });
-
-  const availability = {};
-  const dayCards = document.querySelectorAll("#regWeekContainer .reg-day-card");
-  
-  dayCards.forEach((card, i) => {
-    const inicio = card.querySelector(".reg-inicio").value;
-    const fin = card.querySelector(".reg-fin").value;
-    const partida = card.querySelector(".reg-partida").checked;
-    const inicio2 = card.querySelector(".reg-inicio2").value;
-    const fin2 = card.querySelector(".reg-fin2").value;
-
-    if (inicio || fin || partida) {
-      availability[diasSemana[i]] = {
-        inicio: inicio || "09:00",
-        fin: fin || "17:00",
-        partida: partida,
-        inicio2: inicio2 || "",
-        fin2: fin2 || ""
-      };
-    }
-  });
-
-  if (Object.keys(availability).length === 0) {
-    availability["Lunes"] = { inicio: "09:00", fin: "17:00" };
-    availability["Martes"] = { inicio: "09:00", fin: "17:00" };
-    availability["Miércoles"] = { inicio: "09:00", fin: "17:00" };
-  }
-
-  const cityKey = city.toLowerCase();
-  const coords = cityCoordinatesMap[cityKey] || [40.416 + (Math.random() - 0.5) * 0.1, -3.703 + (Math.random() - 0.5) * 0.1];
-
-  const newCandidate = {
-    name: name,
-    email: email,
-    phone: phone,
-    password: password,
-    category: selectedCategories[0],
-    categories: selectedCategories,
-    prov: prov,
-    city: city,
-    lat: coords[0],
-    lng: coords[1],
-    price: price,
-    photoUrl: uploadedPhotoDataUrl,
-    galleryUrls: [],
-    cvFileName: uploadedCvFileName,
-    startDateRange: startDateRange,
-    endDateRange: endDateRange,
-    availability: availability,
-    customDates: {},
-    experience: experienceList,
-    rating: 5.0,
-    reviews: [{ autor: "Empresa Talento", stars: 5, comentario: "Candidato verificado y recién registrado." }]
-  };
-
-  try {
- 
-const { error } = await supabaseClient
-.from("candidatos")
-.insert([
-{
-nombre: name,
-telefono: phone,
-email: email,
-password: password,
-provincia: prov,
-municipio: city,
-precio: price
-}
-]);
-if (error) {
-console.error(error);
-alert("Error guardando candidato en Supabase");
-return;
-}
- 
-} catch(err) {
- 
-console.error(err);
-alert("Error conectando con Supabase");
-return;
- 
-}
-
-  closeRegisterModal();
-  document.getElementById("registerWorkerForm").reset();
-
-  applyFilters(false);
-  showWorkerPortalView(newCandidate);
-}
-
-async function handleWorkerLogin(e) {
- 
-e.preventDefault();
- 
-const idInput =
-document.getElementById("loginId")
-.value
-.trim()
-.toLowerCase();
- 
-const passInput =
-document.getElementById("loginPassword")
-.value;
- 
-try {
- 
-const { data, error } = await supabaseClient
-.from("candidatos")
-.select("*");
- 
-if (error) {
-console.error(error);
-alert("Error accediendo a Supabase");
-return;
-}
- 
-const found = data.find(c =>
-(
-c.email.toLowerCase() === idInput ||
-c.telefono.includes(idInput)
-)
-&&
-c.password === passInput
-);
- 
-if (found) {
- 
-const workerObject = {
-name: found.nombre,
-email: found.email,
-phone: found.telefono,
-password: found.password,
-prov: found.provincia,
-city: found.municipio,
-price: found.precio,
-categories: ["camarero"],
-availability: {},
-customDates: {},
-experience: []
-};
- 
-closeLoginModal();
-showWorkerPortalView(workerObject);
- 
-} else {
- 
-alert("Credenciales incorrectas");
- 
-}
- 
-} catch(err) {
- 
-console.error(err);
-alert("Error de conexión");
- 
-}
- 
-}
 // ==========================================
 // 6. EDICIÓN DE DATOS DE USUARIO Y FOTOS
 // ==========================================
-function handleEditPhotoPreview(input) {
-  if (input.files && input.files[0]) {
-    const file = input.files[0];
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      editPhotoDataUrl = e.target.result;
-      document.getElementById("editPhotoLabel").innerHTML = `✅ Nueva foto cargada: <strong>${file.name}</strong>`;
-    };
-    reader.readAsDataURL(file);
-  }
-}
 
-function handleEditGalleryPreview(input) {
-  if (input.files) {
-    Array.from(input.files).forEach(file => {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        editGalleryDataUrls.push(e.target.result);
-        renderGalleryGrid();
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-}
 
-function renderGalleryGrid() {
-  const grid = document.getElementById("editGalleryGrid");
-  if (!grid) return;
-  grid.innerHTML = "";
 
-  editGalleryDataUrls.forEach((url, i) => {
-    const img = document.createElement("img");
-    img.src = url;
-    img.className = "photo-thumb";
-    img.title = "Clic para eliminar foto";
-    img.onclick = function() {
-      editGalleryDataUrls.splice(i, 1);
-      renderGalleryGrid();
-    };
-    grid.appendChild(img);
-  });
-}
 
-function populateEditProfileForm(cand) {
-  if (!cand) return;
-
-  document.getElementById("editName").value = cand.name || "";
-  document.getElementById("editPhone").value = cand.phone || "";
-  document.getElementById("editEmail").value = cand.email || "";
-  document.getElementById("editPassword").value = cand.password || "";
-  document.getElementById("editProvincia").value = cand.prov || "";
-  document.getElementById("editPoblacion").value = cand.city || "";
-  document.getElementById("editPrice").value = cand.price || 10;
-
-  const candCats = cand.categories || [cand.category];
-  document.querySelectorAll('.edit-cat-check').forEach(cb => {
-    cb.checked = candCats.includes(cb.value);
-  });
-
-  const exp1 = cand.experience && cand.experience[0] ? cand.experience[0] : {};
-  document.getElementById("editExp1Cargo").value = exp1.cargo || "";
-  document.getElementById("editExp1Local").value = exp1.local || "";
-  document.getElementById("editExp1Periodo").value = exp1.periodo || "";
-  document.getElementById("editExp1Desc").value = exp1.desc || "";
-
-  const exp2 = cand.experience && cand.experience[1] ? cand.experience[1] : {};
-  document.getElementById("editExp2Cargo").value = exp2.cargo || "";
-  document.getElementById("editExp2Local").value = exp2.local || "";
-  document.getElementById("editExp2Periodo").value = exp2.periodo || "";
-  document.getElementById("editExp2Desc").value = exp2.desc || "";
-
-  editPhotoDataUrl = cand.photoUrl || null;
-  editGalleryDataUrls = Array.from(cand.galleryUrls || []);
-  renderGalleryGrid();
-}
-
-function saveWorkerProfileChanges(e) {
-  e.preventDefault();
-  if (!activeWorkerCandidate) return;
-
-  activeWorkerCandidate.name = document.getElementById("editName").value.trim();
-  activeWorkerCandidate.phone = document.getElementById("editPhone").value.trim();
-  activeWorkerCandidate.email = document.getElementById("editEmail").value.trim();
-  
-  const newPass = document.getElementById("editPassword").value;
-  if (newPass) activeWorkerCandidate.password = newPass;
-
-  activeWorkerCandidate.prov = document.getElementById("editProvincia").value.trim();
-  activeWorkerCandidate.city = document.getElementById("editPoblacion").value.trim();
-  activeWorkerCandidate.price = parseFloat(document.getElementById("editPrice").value);
-
-  const selectedCats = Array.from(document.querySelectorAll('.edit-cat-check:checked')).map(cb => cb.value);
-  if (selectedCats.length > 0) {
-    activeWorkerCandidate.categories = selectedCats;
-    activeWorkerCandidate.category = selectedCats[0];
-  }
-
-  if (editPhotoDataUrl) {
-    activeWorkerCandidate.photoUrl = editPhotoDataUrl;
-  }
-  activeWorkerCandidate.galleryUrls = editGalleryDataUrls;
-
-  const exp1Cargo = document.getElementById("editExp1Cargo").value.trim();
-  const exp1Local = document.getElementById("editExp1Local").value.trim();
-  const exp1Periodo = document.getElementById("editExp1Periodo").value.trim();
-  const exp1Desc = document.getElementById("editExp1Desc").value.trim();
-
-  const exp2Cargo = document.getElementById("editExp2Cargo").value.trim();
-  const exp2Local = document.getElementById("editExp2Local").value.trim();
-  const exp2Periodo = document.getElementById("editExp2Periodo").value.trim();
-  const exp2Desc = document.getElementById("editExp2Desc").value.trim();
-
-  const newExpList = [];
-  if (exp1Cargo || exp1Local) newExpList.push({ cargo: exp1Cargo || "Profesional", local: exp1Local || "Local", periodo: exp1Periodo || "2023 - Actualidad", desc: exp1Desc || "" });
-  if (exp2Cargo || exp2Local) newExpList.push({ cargo: exp2Cargo || "Auxiliar", local: exp2Local || "Local 2", periodo: exp2Periodo || "2021 - 2023", desc: exp2Desc || "" });
-  if (newExpList.length > 0) activeWorkerCandidate.experience = newExpList;
-
-  alert("🎉 ¡Tus datos personales y perfil profesional han sido actualizados con éxito!");
-
-  applyFilters(false);
-  renderWorkerDashboard(activeWorkerCandidate);
-  switchWorkerTab('dashboard');
-}
 
 // ==========================================
 // 7. CALENDARIO ANUAL/MENSUAL Y EDICIÓN MASIVA
@@ -2612,16 +2303,24 @@ function saveWorkerProfileChanges(e) {
 function renderWorkerDashboard(cand) {
   if (!cand) return;
 
-  document.getElementById("portalName").innerHTML = `<span>${cand.name}</span> <span style="font-size: 13px; font-weight: 600; color: #6366f1; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 2px 8px; border-radius: 6px;">✏️ Clic para editar</span>`;
-  
-  const catBadges = (cand.categories || [cand.category]).map(c => c.toUpperCase()).join(" • ");
-  document.getElementById("portalLocationCat").innerText = `📍 ${cand.city}, ${cand.prov} | 💼 ${catBadges} | 💰 ${cand.price} €/h`;
+  const esc = typeof escaparHtml === "function" ? escaparHtml : function (s) { return String(s == null ? "" : s); };
+  document.getElementById("portalName").innerHTML = `<span>${esc(cand.name || "Candidato")}</span> <span style="font-size: 13px; font-weight: 600; color: #6366f1; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 2px 8px; border-radius: 6px;">✏️ Clic para editar</span>`;
+  const catsPortal = (cand.categories || [cand.category]).filter(Boolean);
+  const subsPortal = cand.subcategories || [];
+  const nomCat = typeof nombreCategoria === "function" ? catsPortal.map(nombreCategoria).join(" • ") : catsPortal.join(" • ");
+  const nomSub = typeof nombreSubcategoria === "function" ? subsPortal.map(nombreSubcategoria).join(" • ") : subsPortal.join(" • ");
+  document.getElementById("portalLocationCat").textContent = `📍 ${cand.city || ""}, ${cand.prov || ""} | 💼 ${nomCat}${nomSub ? " · " + nomSub : ""} | 💰 ${cand.price} €/h`;
 
   const avatarDiv = document.getElementById("portalAvatar");
-  if (cand.photoUrl) {
-    avatarDiv.innerHTML = `<img src="${cand.photoUrl}" alt="${cand.name}">`;
+  const fotoPortal = typeof urlImagenSegura === "function" ? urlImagenSegura(cand.photoUrl) : "";
+  avatarDiv.textContent = "";
+  if (fotoPortal) {
+    const imgPortal = document.createElement("img");
+    imgPortal.src = fotoPortal;
+    imgPortal.alt = cand.name || "Foto de perfil";
+    avatarDiv.appendChild(imgPortal);
   } else {
-    avatarDiv.innerText = "👤";
+    avatarDiv.textContent = "👤";
   }
 
   document.getElementById("dashAppearancesCount").innerText = Math.floor(Math.random() * 25) + 18;
@@ -2635,7 +2334,7 @@ function renderWorkerDashboard(cand) {
   logDiv.innerHTML = `
     <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">
       <div>
-        <strong style="font-size: 14px; color: #0f172a;">Restaurante La Pampa (${cand.city})</strong>
+        <strong style="font-size: 14px; color: #0f172a;">Restaurante La Pampa (${esc(cand.city || '')})</strong>
         <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">Comprobó tu disponibilidad para los próximos turnos.</p>
       </div>
       <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">Hoy, 15:10</span>
@@ -2800,7 +2499,7 @@ function closeEditSingleDayModal() {
   document.getElementById("editSingleDayModal").style.display = "none";
 }
 
-function saveSingleDayAvailability(e) {
+async function saveSingleDayAvailability(e) {
   e.preventDefault();
   const dateStr = document.getElementById("editDayDateStr").value;
   const status = document.getElementById("editDayStatus").value;
@@ -2822,11 +2521,15 @@ function saveSingleDayAvailability(e) {
   if (!activeWorkerCandidate.customDates) activeWorkerCandidate.customDates = {};
   activeWorkerCandidate.customDates[dateStr] = customObj;
 
-  alert(`✅ Disponibilidad actualizada para la fecha ${dateStr}.`);
-
   closeEditSingleDayModal();
   buildDynamicCalendarGrid(activeWorkerCandidate);
   applyFilters(false);
+  if (typeof persistirCalendarioCandidato === "function") {
+    const guardado = await persistirCalendarioCandidato();
+    if (guardado) alert(`✅ Disponibilidad actualizada para la fecha ${dateStr}.`);
+  } else {
+    alert(`✅ Disponibilidad actualizada para la fecha ${dateStr}.`);
+  }
 }
 
 function openBulkEditModal() {
@@ -2848,7 +2551,7 @@ function toggleBulkHoursInputs(val) {
   document.getElementById("bulkSplitHours").classList.toggle("hidden", val !== "partida");
 }
 
-function applyBulkAvailabilityUpdate(e) {
+async function applyBulkAvailabilityUpdate(e) {
   e.preventDefault();
 
   const start = new Date(document.getElementById("bulkStartDate").value);
@@ -2894,10 +2597,15 @@ function applyBulkAvailabilityUpdate(e) {
     curr.setDate(curr.getDate() + 1);
   }
 
-  alert(`⚡ Se ha aplicado la nueva disponibilidad a ${count} días en el rango seleccionado.`);
   closeBulkEditModal();
   buildDynamicCalendarGrid(activeWorkerCandidate);
   applyFilters(false);
+  if (typeof persistirCalendarioCandidato === "function") {
+    const guardado = await persistirCalendarioCandidato();
+    if (guardado) alert(`⚡ Se ha aplicado la nueva disponibilidad a ${count} días en el rango seleccionado.`);
+  } else {
+    alert(`⚡ Se ha aplicado la nueva disponibilidad a ${count} días en el rango seleccionado.`);
+  }
 }
 
 // ==========================================
@@ -3009,7 +2717,7 @@ function applyFilters(shouldZoom = true) {
         totalCriteria += 2;
         let dayScore = 0;
         selectedDays.forEach(day => {
-          const cDay = c.availability[day.name];
+          const cDay = (c.availability || {})[day.name];
           if (cDay) {
             let matchesHours = true;
             if (day.inicio && cDay.inicio && cDay.inicio > day.inicio) matchesHours = false;
@@ -3046,8 +2754,8 @@ function applyFilters(shouldZoom = true) {
         personCount:1,
         icon:L.divIcon({html:`<div class="bubble" title="Talento disponible (${c.matchPercentage}% coincidencia)">•</div>`,className:""})
       });
-      const catBadgesHtml=(c.categories||[c.category]).map(cat=>`<span style="font-size:9px;padding:2px 5px;background:#e0e7ff;color:#4f46e5;border-radius:4px;font-weight:700;text-transform:uppercase;">${cat}</span>`).join(" ");
-      marker.bindPopup(`<div style="font-family:'Inter',sans-serif;min-width:180px;line-height:1.4;"><h4 style="margin:0 0 4px;color:#0f172a;font-size:14px;font-weight:700;">Talento disponible</h4><div style="display:flex;gap:4px;flex-wrap:wrap;">${catBadgesHtml}</div><p style="margin:6px 0 0;font-size:12px;color:#475569;"><strong>Zona:</strong> ${c.city}<br><strong>Tarifa:</strong> ${c.price} €/h<br><strong>Coincidencia:</strong> ${c.matchPercentage}%<br>🔒 Datos personales protegidos</p></div>`);
+      const catBadgesHtml=(c.categories||[c.category]).filter(Boolean).map(cat=>`<span style="font-size:9px;padding:2px 5px;background:#e0e7ff;color:#4f46e5;border-radius:4px;font-weight:700;">${escaparHtml(typeof nombreCategoria==="function"?nombreCategoria(cat):cat)}</span>`).join(" ");
+      marker.bindPopup(`<div style="font-family:'Inter',sans-serif;min-width:180px;line-height:1.4;"><h4 style="margin:0 0 4px;color:#0f172a;font-size:14px;font-weight:700;">Talento disponible</h4><div style="display:flex;gap:4px;flex-wrap:wrap;">${catBadgesHtml}</div><p style="margin:6px 0 0;font-size:12px;color:#475569;"><strong>Zona:</strong> ${escaparHtml(c.city)}<br><strong>Tarifa:</strong> ${escaparHtml(c.price)} €/h<br><strong>Coincidencia:</strong> ${escaparHtml(c.matchPercentage)}%<br>🔒 Datos personales protegidos</p></div>`);
       populationLayer.addLayer(marker);
       bounds.push([c.lat, c.lng]);
     });
@@ -3067,7 +2775,8 @@ function renderCandidatesList() {
   const countContainer = document.getElementById("resultsCount");
   const paymentPrompt = document.getElementById("paymentPrompt");
 
-  countContainer.innerHTML = `Hemos encontrado <strong>${lastSearchResults.length}</strong> profesionales que encajan con tu búsqueda.`;
+  const notaDemo = (typeof candidatosRealesActivos !== "undefined" && candidatosRealesActivos) ? "" : " Estás viendo ejemplos, no personas reales.";
+  countContainer.innerHTML = `Hemos encontrado <strong>${lastSearchResults.length}</strong> profesionales que encajan con tu búsqueda.${notaDemo}`;
   listContainer.innerHTML = "";
 
   if (lastSearchResults.length === 0) {
@@ -3085,8 +2794,8 @@ function renderCandidatesList() {
     else if(c.matchPercentage>=50) matchClass="match-medium";
 
     const labels={camarero:"Camarero/a",cocinero:"Cocinero/a",coctelero:"Coctelero/a",ayudante_cocina:"Ayudante de cocina",recepcionista:"Recepcionista",limpieza:"Personal de limpieza",barman:"Barman / Barra",promotor:"Promotor/a",promotor_tecnologico:"Promotor/a tecnológico",promotor_pae:"Promotor/a PAE",azafata:"Azafata/o",azafata_imagen:"Azafata/o de imagen",eventos:"Personal de eventos"};
-    const cats=(c.categories||[c.category]).map(x=>labels[x]||x);
-    const badges=cats.map(x=>`<span class="candidate-badge">${x}</span>`).join("");
+    const cats=(c.categories||[c.category]).filter(Boolean).map(x => typeof nombreCategoria==="function" ? nombreCategoria(x) : (labels[x]||x));
+    const badges=cats.map(x=>`<span class="candidate-badge">${escaparHtml(x)}</span>`).join("");
 
     const row=document.createElement("div");
     row.className="candidate-row";
@@ -3096,7 +2805,7 @@ function renderCandidatesList() {
           <div>
             <div style="font-weight:800;color:#0f172a;">Profesional disponible #${randomId}</div>
             <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">${badges}</div>
-            <div style="margin-top:7px;font-size:12px;color:#64748b;">📍 ${c.city} · 💶 ${c.price} €/h</div>
+            <div style="margin-top:7px;font-size:12px;color:#64748b;">📍 ${escaparHtml(c.city)} · 💶 ${escaparHtml(c.price)} €/h</div>
           </div>
           <div class="candidate-match" style="align-items:flex-end;">
             <span class="match-percent ${matchClass}">${c.matchPercentage}% Coincidencia</span>
@@ -3117,21 +2826,27 @@ function openExperienceModal(index, randomId) {
   currentExpCandidateRandomId = randomId;
   
   const c = lastSearchResults[index];
-  const isUnlocked = batchUnlocked || unlockedCandidates.has(c.name);
+  const claveCandidato = c.id || ("demo-" + index);
+  const isUnlocked = batchUnlocked || unlockedCandidates.has(claveCandidato);
 
   document.getElementById("expModalCandName").innerHTML = `
     <span>Candidato #${randomId}</span> 
-    <span class="${isUnlocked ? '' : 'blurred-text'}">${c.name}</span>
+    <span class="${isUnlocked ? '' : 'blurred-text'}">${escaparHtml(c.name || "")}</span>
   `;
 
   const avatarDiv = document.getElementById("expModalAvatar");
-  if (c.photoUrl) {
-    avatarDiv.innerHTML = `<img src="${c.photoUrl}">`;
+  const fotoExp = typeof urlImagenSegura === "function" ? urlImagenSegura(c.photoUrl) : "";
+  if (fotoExp) {
+    avatarDiv.textContent = "";
+    const imgExp = document.createElement("img");
+    imgExp.src = fotoExp;
+    imgExp.alt = "";
+    avatarDiv.appendChild(imgExp);
   } else {
-    avatarDiv.innerText = "👤";
+    avatarDiv.textContent = "👤";
   }
 
-  const catBadgesHtml = (c.categories || [c.category]).map(cat => `<span class="candidate-badge">${cat.toUpperCase()}</span>`).join("");
+  const catBadgesHtml = (c.categories || [c.category]).filter(Boolean).map(cat => `<span class="candidate-badge">${escaparHtml(typeof nombreCategoria==="function"?nombreCategoria(cat):cat)}</span>`).join("");
   document.getElementById("expModalCategoryBadges").innerHTML = catBadgesHtml + `<span style="font-size: 13px; font-weight: 600; color: #d97706; margin-left: 6px;">⭐ ${(c.rating || 4.8).toFixed(1)}</span>`;
   
   document.getElementById("expModalLocation").innerText = `📍 ${c.city}, ${c.prov} | Tarifa: ${c.price} €/h`;
@@ -3148,11 +2863,11 @@ function openExperienceModal(index, randomId) {
       expDiv.style.borderRadius = "8px";
       expDiv.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
-          <strong style="font-size: 14px; color: #334155;">${exp.cargo}</strong>
-          <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">${exp.periodo}</span>
+          <strong style="font-size: 14px; color: #334155;">${escaparHtml(exp.cargo || "")}</strong>
+          <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">${escaparHtml(exp.periodo || "")}</span>
         </div>
-        <div style="font-size: 12px; color: #6366f1; font-weight: 600; margin-bottom: 4px;">${exp.local}</div>
-        <p style="margin: 0; font-size: 12px; color: #64748b; line-height: 1.4;">${exp.desc}</p>
+        <div style="font-size: 12px; color: #6366f1; font-weight: 600; margin-bottom: 4px;">${escaparHtml(exp.local || "")}</div>
+        <p style="margin: 0; font-size: 12px; color: #64748b; line-height: 1.4;">${escaparHtml(exp.desc || "")}</p>
       `;
       expList.appendChild(expDiv);
     });
@@ -3173,10 +2888,10 @@ function openExperienceModal(index, randomId) {
       
       revDiv.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-          <span style="font-size: 12px; font-weight: 600; color: #475569;">${rev.autor}</span>
+          <span style="font-size: 12px; font-weight: 600; color: #475569;">${escaparHtml(rev.autor || "")}</span>
           <span style="font-size: 12px; color: #d97706;">${starsHtml}</span>
         </div>
-        <p style="margin: 0; font-size: 12px; color: #64748b; font-style: italic;">"${rev.comentario}"</p>
+        <p style="margin: 0; font-size: 12px; color: #64748b; font-style: italic;">"${escaparHtml(rev.comentario || "")}"</p>
       `;
       revList.appendChild(revDiv);
     });
@@ -3187,7 +2902,7 @@ function openExperienceModal(index, randomId) {
     unlockContainer.innerHTML = `<span class="unlocked-badge">✅ Contacto desbloqueado</span>`;
   } else {
     unlockContainer.innerHTML = `
-      <button onclick="openSinglePaymentGateway('${c.name}', ${randomId})" style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;">
+      <button onclick="openSinglePaymentGateway(${Number(index) || 0}, ${Number(randomId) || 0})" style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;">
         🔓 Desbloquear por 4,99 €
       </button>
     `;
@@ -3212,8 +2927,9 @@ function openBatchPaymentGateway() {
   document.getElementById("paymentModal").style.display = "flex";
 }
 
-function openSinglePaymentGateway(name, randomId) {
-  paymentTarget = { type: "single", name: name, randomId: randomId, price: 4.99 };
+function openSinglePaymentGateway(index, randomId) {
+  const elegido = lastSearchResults[index] || {};
+  paymentTarget = { type: "single", name: elegido.id || ("demo-" + index), randomId: randomId, price: 4.99 };
 
   document.getElementById("paymentCandidateName").innerText = `Candidato #${randomId}`;
   document.getElementById("paymentPriceDisplay").innerText = `4,99 €`;
@@ -3262,10 +2978,13 @@ function openResultsPopup() {
 loadGeographicData();
 initCompanyWeekFilter();
 applyFilters(true);
+if (typeof pintarFormulariosCategoria === "function") pintarFormulariosCategoria();
 
 document.getElementById("buscarBtn").addEventListener("click", function() {
   openResultsPopup();
 });
+
+if (typeof iniciarAuth === "function") iniciarAuth();
 
 </script>
 
