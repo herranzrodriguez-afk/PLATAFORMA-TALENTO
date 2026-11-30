@@ -33,64 +33,18 @@ var editPhotoFile = null;
 var editGalleryItems = [];
 var catalogo = [];
 
-var ICONOS_CATEGORIA = {
-  promotor: "📣",
-  demostrador: "🧪",
-  camarero: "🍽️",
-  cocinero: "👨‍🍳",
-  azafata: "🎩",
-  barman: "🍺",
-  coctelero: "🍸",
-  ayudante_cocina: "🔪",
-  recepcionista: "🏨",
-  limpieza: "🧹"
-};
-
-var CATALOGO_RESPALDO = [
-  { id: "promotor", nombre: "Promotor / a", subcategorias: [
-    { id: "promotor_electronica", nombre: "Promotor de electrónica" },
-    { id: "promotor_alimentacion", nombre: "Promotor de alimentación" }
-  ]},
-  { id: "demostrador", nombre: "Demostrador / a", subcategorias: [
-    { id: "demostrador_producto", nombre: "Demostrador de producto" }
-  ]},
-  { id: "camarero", nombre: "Camarero / a", subcategorias: [
-    { id: "camarero_sala", nombre: "Camarero de sala" },
-    { id: "camarero_barra", nombre: "Camarero de barra" }
-  ]},
-  { id: "cocinero", nombre: "Cocinero / a", subcategorias: [
-    { id: "cocinero_italiano", nombre: "Cocinero italiano" },
-    { id: "cocinero_eventos", nombre: "Cocinero de eventos" }
-  ]},
-  { id: "azafata", nombre: "Azafata / o", subcategorias: [
-    { id: "azafata_imagen", nombre: "Azafata de imagen" },
-    { id: "azafata_congresos", nombre: "Azafata de congresos" }
-  ]},
-  { id: "barman", nombre: "Barman", subcategorias: [
-    { id: "barman_discoteca", nombre: "Barman de discoteca" },
-    { id: "barman_cocteleria", nombre: "Barman de coctelería" }
-  ]},
-  { id: "coctelero", nombre: "Coctelero / a", subcategorias: [
-    { id: "coctelero_sala", nombre: "Coctelero de sala" }
-  ]},
-  { id: "ayudante_cocina", nombre: "Ayudante de cocina", subcategorias: [
-    { id: "ayudante_partida", nombre: "Ayudante de partida" }
-  ]},
-  { id: "recepcionista", nombre: "Recepcionista", subcategorias: [
-    { id: "recepcionista_hotel", nombre: "Recepcionista de hotel" }
-  ]},
-  { id: "limpieza", nombre: "Personal de limpieza", subcategorias: [
-    { id: "limpieza_habitaciones", nombre: "Limpieza de habitaciones" }
-  ]}
-];
-
-catalogo = CATALOGO_RESPALDO.map(function (cat) {
+var catalogo = (typeof CATALOGO_RESPALDO !== "undefined" ? CATALOGO_RESPALDO : []).map(function (cat) {
   return {
     id: cat.id,
     nombre: cat.nombre,
-    subcategorias: cat.subcategorias.map(function (sub) { return { id: sub.id, nombre: sub.nombre }; })
+    icono: cat.icono || "",
+    subcategorias: (cat.subcategorias || []).map(function (sub) {
+      return { id: sub.id, nombre: sub.nombre, alias: sub.alias || "", requisitos: (sub.requisitos || []).slice() };
+    })
   };
 });
+var requisitosCatalogo = (typeof REQUISITOS_RESPALDO !== "undefined") ? REQUISITOS_RESPALDO.slice() : [];
+var candidatosPublicos = [];
 
 function escaparHtml(valor) {
   return String(valor == null ? "" : valor).replace(/[&<>"']/g, function (c) {
@@ -168,7 +122,10 @@ function exigirCliente() {
 }
 
 function iconoCategoria(id) {
-  return ICONOS_CATEGORIA[id] || "•";
+  for (var i = 0; i < (catalogo || []).length; i++) {
+    if (catalogo[i].id === id && catalogo[i].icono) return catalogo[i].icono;
+  }
+  return "•";
 }
 
 function nombreCategoria(id) {
@@ -268,8 +225,15 @@ function pintarBloqueCategorias(catGridId, subGridId, hintId, claseCat, claseSub
 }
 
 function pintarFormulariosCategoria() {
-  pintarBloqueCategorias("regCatGrid", "regSubcatGrid", "regSubcatHint", "reg-cat-check", "reg-sub-check");
-  pintarBloqueCategorias("editCatGrid", "editSubcatGrid", "editSubcatHint", "edit-cat-check", "edit-sub-check");
+  if (document.getElementById("regCatGrid")) {
+    pintarBloqueCategorias("regCatGrid", "regSubcatGrid", "regSubcatHint", "reg-cat-check", "reg-sub-check");
+  }
+  if (document.getElementById("editCatGrid")) {
+    pintarBloqueCategorias("editCatGrid", "editSubcatGrid", "editSubcatHint", "edit-cat-check", "edit-sub-check");
+  }
+  if (typeof pintarAsistenteAlta === "function" && document.getElementById("asistenteAlta")) pintarAsistenteAlta();
+  if (typeof pintarEditorOficios === "function" && document.getElementById("asistenteEdicion")) pintarEditorOficios();
+  if (typeof pintarBuscadorVisual === "function") pintarBuscadorVisual();
 }
 
 function marcarCategoriasEdicion(cand) {
@@ -281,25 +245,43 @@ function marcarCategoriasEdicion(cand) {
 
 async function cargarCatalogo() {
   if (!supabaseClient) return;
-  var catsRes = await supabaseClient.from("categorias").select("id, nombre, orden").eq("activa", true).order("orden");
+  var catsRes = await supabaseClient.from("categorias").select("id, nombre, orden, icono").eq("activa", true).order("orden");
   if (catsRes.error) {
     console.warn("Catálogo no disponible:", catsRes.error.message);
     return;
   }
-  var subsRes = await supabaseClient.from("subcategorias").select("id, categoria_id, nombre, orden").eq("activa", true).order("orden");
+  var subsRes = await supabaseClient.from("subcategorias").select("id, categoria_id, nombre, orden, alias").eq("activa", true).order("orden");
+  if (subsRes.error) {
+    subsRes = await supabaseClient.from("subcategorias").select("id, categoria_id, nombre, orden").eq("activa", true).order("orden");
+  }
   if (subsRes.error) {
     console.warn("Subcategorías no disponibles:", subsRes.error.message);
     return;
+  }
+  var reqs = await supabaseClient.from("requisitos").select("id, nombre");
+  var vinculos = await supabaseClient.from("subcategoria_requisitos").select("subcategoria_id, requisito_id");
+  if (!reqs.error && reqs.data) requisitosCatalogo = reqs.data;
+  var porSub = {};
+  if (!vinculos.error && vinculos.data) {
+    vinculos.data.forEach(function (v) {
+      if (!porSub[v.subcategoria_id]) porSub[v.subcategoria_id] = [];
+      porSub[v.subcategoria_id].push(v.requisito_id);
+    });
   }
   var subs = subsRes.data || [];
   catalogo = (catsRes.data || []).map(function (cat) {
     return {
       id: cat.id,
       nombre: cat.nombre,
-      subcategorias: subs.filter(function (s) { return s.categoria_id === cat.id; })
+      icono: cat.icono || "",
+      subcategorias: subs.filter(function (s) { return s.categoria_id === cat.id; }).map(function (s) {
+        return { id: s.id, nombre: s.nombre, alias: s.alias || "", requisitos: porSub[s.id] || [] };
+      })
     };
   });
   pintarFormulariosCategoria();
+  if (typeof pintarBuscadorVisual === "function") pintarBuscadorVisual();
+  if (typeof pintarAsistenteAlta === "function") pintarAsistenteAlta();
 }
 
 function coordsDeMunicipio(city) {
@@ -329,6 +311,42 @@ function mensajeArchivo(file, tipo) {
     return "El currículum tiene que ser PDF o Word.";
   }
   return "";
+}
+
+async function crearMiniaturaPublica(file) {
+  try {
+    var bitmap = await createImageBitmap(file);
+    var pequeno = document.createElement("canvas");
+    pequeno.width = 24;
+    pequeno.height = 24;
+    pequeno.getContext("2d").drawImage(bitmap, 0, 0, 24, 24);
+    var salida = document.createElement("canvas");
+    salida.width = 72;
+    salida.height = 72;
+    var ctx = salida.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(pequeno, 0, 0, 72, 72);
+    var blob = await new Promise(function (resolve) { salida.toBlob(resolve, "image/jpeg", 0.55); });
+    if (!blob) return null;
+    return new File([blob], "perfil-publico.jpg", { type: "image/jpeg" });
+  } catch (e) {
+    return null;
+  }
+}
+
+async function subirMiniaturaPublica(userId, file) {
+  var mini = await crearMiniaturaPublica(file);
+  if (!mini || !supabaseClient) return null;
+  var ruta = userId + "/perfil.jpg";
+  var subida = await supabaseClient.storage.from("candidatos-publicos").upload(ruta, mini, {
+    upsert: true,
+    contentType: "image/jpeg"
+  });
+  if (subida.error) {
+    console.warn("Miniatura pública no disponible:", subida.error.message);
+    return null;
+  }
+  return ruta;
 }
 
 async function subirArchivoCandidato(userId, file, carpeta) {
@@ -367,6 +385,15 @@ function candidatoDesdeFila(fila, email) {
   var subcategorias = (fila.candidato_subcategorias || []).map(function (s) { return s.subcategoria_id; });
   if (!categorias.length && fila.categorias) categorias = fila.categorias;
   if (!subcategorias.length && fila.subcategorias) subcategorias = fila.subcategorias;
+  var oficios = {};
+  (fila.candidato_subcategorias || []).forEach(function (s) {
+    if (!s.subcategoria_id) return;
+    oficios[s.subcategoria_id] = { experiencia: s.experiencia || "menos_1", requisitos: [] };
+  });
+  (fila.candidato_requisitos || []).forEach(function (r) {
+    if (!oficios[r.subcategoria_id]) oficios[r.subcategoria_id] = { experiencia: "menos_1", requisitos: [] };
+    oficios[r.subcategoria_id].requisitos.push(r.requisito_id);
+  });
   return {
     id: fila.user_id || fila.id,
     name: fila.nombre || "",
@@ -391,6 +418,8 @@ function candidatoDesdeFila(fila, email) {
     availability: fila.disponibilidad || {},
     customDates: fila.fechas_concretas || {},
     experience: Array.isArray(fila.experiencia) ? fila.experiencia : [],
+    oficios: oficios,
+    fotoPublica: fila.foto_publica_ruta || "",
     rating: null,
     reviews: []
   };
@@ -406,6 +435,9 @@ function candidatoPublicoDesdeFila(fila) {
     category: categorias[0] || "",
     categories: categorias,
     subcategories: fila.subcategorias || [],
+    experiencia: fila.experiencia && !Array.isArray(fila.experiencia) ? fila.experiencia : {},
+    requisitos: fila.requisitos || [],
+    fotoPublica: fila.foto_publica_ruta || "",
     prov: fila.provincia || "",
     city: fila.municipio || "",
     lat: Number(fila.latitud),
@@ -446,7 +478,7 @@ async function cargarPerfilUsuario(session) {
   if (perfilRes.data.rol === "candidato") {
     var fichaRes = await supabaseClient
       .from("perfiles_candidato")
-      .select("*, candidato_categorias(categoria_id), candidato_subcategorias(subcategoria_id)")
+      .select("*, candidato_categorias(categoria_id), candidato_subcategorias(subcategoria_id, experiencia), candidato_requisitos(subcategoria_id, requisito_id)")
       .eq("user_id", user.id)
       .maybeSingle();
     if (fichaRes.error) {
@@ -577,19 +609,24 @@ async function iniciarAuthInterno() {
 }
 
 async function cargarCandidatosPublicos() {
-  if (!supabaseClient || typeof candidates === "undefined") return;
-  var res = await supabaseClient
-    .from("v_candidatos_publicos")
-    .select("id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin");
+  if (!supabaseClient) return;
+  var columnasNuevas = "id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin, experiencia, requisitos, foto_publica_ruta";
+  var columnasBase = "id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin";
+  var res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas);
+  if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasBase);
   if (res.error) {
     console.warn("Buscador público no disponible:", res.error.message);
+    if (typeof buscarTalento === "function") buscarTalento(false);
     return;
   }
-  if (!res.data || !res.data.length) return;
-  candidates.splice(0, candidates.length);
-  res.data.map(candidatoPublicoDesdeFila).forEach(function (c) { candidates.push(c); });
-  candidatosRealesActivos = true;
-  if (typeof applyFilters === "function") applyFilters(false);
+  candidatosPublicos = (res.data || []).map(candidatoPublicoDesdeFila);
+  if (typeof candidates !== "undefined") {
+    candidates.splice(0, candidates.length);
+    candidatosPublicos.forEach(function (c) { candidates.push(c); });
+  }
+  candidatosRealesActivos = candidatosPublicos.length > 0;
+  if (typeof buscarTalento === "function") buscarTalento(false);
+  else if (typeof applyFilters === "function") applyFilters(false);
 }
 
 function leerDisponibilidadRegistro() {
@@ -620,6 +657,7 @@ function leerDisponibilidadRegistro() {
 }
 
 function leerExperiencias(prefijo) {
+  if (!document.getElementById(prefijo + "1Cargo")) return [];
   var lista = [];
   [1, 2].forEach(function (n) {
     var cargo = document.getElementById(prefijo + n + "Cargo").value.trim();
@@ -672,23 +710,42 @@ async function guardarFichaCandidato(uid, campos) {
     cv_ruta: campos.cv_ruta || null,
     cv_nombre: campos.cv_nombre || null
   };
+  if (campos.foto_publica_ruta) fila.foto_publica_ruta = campos.foto_publica_ruta;
 
   var existe = await supabaseClient.from("perfiles_candidato").select("user_id").eq("user_id", uid).maybeSingle();
   if (existe.error) throw existe.error;
   var guardado = existe.data
     ? await supabaseClient.from("perfiles_candidato").update(fila).eq("user_id", uid)
     : await supabaseClient.from("perfiles_candidato").insert(Object.assign({ user_id: uid }, fila));
+  if (guardado.error && fila.foto_publica_ruta && /foto_publica_ruta/.test(guardado.error.message || "")) {
+    delete fila.foto_publica_ruta;
+    guardado = existe.data
+      ? await supabaseClient.from("perfiles_candidato").update(fila).eq("user_id", uid)
+      : await supabaseClient.from("perfiles_candidato").insert(Object.assign({ user_id: uid }, fila));
+  }
   if (guardado.error) throw guardado.error;
 
-  var cats = await supabaseClient.rpc("guardar_categorias_candidato", {
-    p_categorias: campos.categorias || [],
-    p_subcategorias: campos.subcategorias || []
+  var cats = await supabaseClient.rpc("guardar_seleccion_candidato", {
+    p_seleccion: {
+      categorias: campos.categorias || [],
+      oficios: campos.oficios || (campos.subcategorias || []).map(function (id) { return { id: id, experiencia: "menos_1", requisitos: [] }; })
+    }
   });
+  if (cats.error && /could not find|schema cache|does not exist|PGRST202/i.test(cats.error.message || "")) {
+    cats = await supabaseClient.rpc("guardar_categorias_candidato", {
+      p_categorias: campos.categorias || [],
+      p_subcategorias: (campos.oficios || []).map(function (o) { return o.id; }).concat(campos.subcategorias || [])
+    });
+  }
   if (cats.error) throw cats.error;
 }
 
 async function handleWorkerRegistration(e) {
   e.preventDefault();
+  if (typeof pasoAltaActual === "function" && pasoAltaActual() < 4) {
+    if (typeof cambiarPasoAlta === "function") cambiarPasoAlta(1);
+    return;
+  }
   if (!exigirCliente()) return;
   mostrarMensajeAuth("workerRegisterMsg", "");
   var nombre = document.getElementById("regName").value.trim();
@@ -698,8 +755,10 @@ async function handleWorkerRegistration(e) {
   var provincia = document.getElementById("regProvincia").value.trim();
   var municipio = document.getElementById("regPoblacion").value.trim();
   var tarifa = parseFloat(document.getElementById("regPrice").value);
-  var categorias = idsMarcados("reg-cat-check");
-  var subcategorias = idsMarcados("reg-sub-check");
+  var seleccion = (typeof leerSeleccionAlta === "function") ? leerSeleccionAlta() : null;
+  var categorias = seleccion ? seleccion.categorias : idsMarcados("reg-cat-check");
+  var subcategorias = seleccion ? seleccion.oficios.map(function (o) { return o.id; }) : idsMarcados("reg-sub-check");
+  var oficios = seleccion ? seleccion.oficios : subcategorias.map(function (id) { return { id: id, experiencia: "menos_1", requisitos: [] }; });
   if (password.length < 8) {
     mostrarMensajeAuth("workerRegisterMsg", "La contraseña debe tener al menos 8 caracteres.");
     return;
@@ -726,6 +785,7 @@ async function handleWorkerRegistration(e) {
     tarifa_hora: tarifa,
     categorias: categorias,
     subcategorias: subcategorias,
+    oficios: oficios,
     disponibilidad: leerDisponibilidadRegistro(),
     fecha_inicio: document.getElementById("regStartDate").value,
     fecha_fin: document.getElementById("regEndDate").value,
@@ -754,6 +814,7 @@ async function handleWorkerRegistration(e) {
       document.getElementById("registerWorkerForm").reset();
       uploadedPhotoFile = null;
       uploadedCvFile = null;
+      if (typeof olvidarBorradorAlta === "function") olvidarBorradorAlta();
       closeRegisterModal();
       openLoginModal();
       mostrarMensajeAuth("workerLoginMsg", "Cuenta creada. Revisa tu correo, pulsa el enlace de confirmación y después entra. La foto y el CV podrás subirlos al entrar, si no se han guardado ahora.", "info");
@@ -770,6 +831,7 @@ async function handleWorkerRegistration(e) {
       tarifa_hora: tarifa,
       categorias: categorias,
       subcategorias: subcategorias,
+      oficios: oficios,
       disponibilidad: metadatos.disponibilidad,
       fecha_inicio: metadatos.fecha_inicio,
       fecha_fin: metadatos.fecha_fin,
@@ -779,7 +841,10 @@ async function handleWorkerRegistration(e) {
       cv_nombre: null,
       galeria_rutas: []
     };
-    if (uploadedPhotoFile) campos.foto_ruta = await subirArchivoCandidato(alta.data.session.user.id, uploadedPhotoFile, "foto");
+    if (uploadedPhotoFile) {
+      campos.foto_ruta = await subirArchivoCandidato(alta.data.session.user.id, uploadedPhotoFile, "foto");
+      campos.foto_publica_ruta = await subirMiniaturaPublica(alta.data.session.user.id, uploadedPhotoFile);
+    }
     if (uploadedCvFile) {
       campos.cv_ruta = await subirArchivoCandidato(alta.data.session.user.id, uploadedCvFile, "cv");
       campos.cv_nombre = uploadedCvFile.name;
@@ -789,6 +854,7 @@ async function handleWorkerRegistration(e) {
     document.getElementById("registerWorkerForm").reset();
     uploadedPhotoFile = null;
     uploadedCvFile = null;
+    if (typeof olvidarBorradorAlta === "function") olvidarBorradorAlta();
     closeRegisterModal();
     try { sessionStorage.setItem("et_vista", "candidato"); } catch (err) { /* ignore */ }
     if (activeWorkerCandidate && typeof showWorkerPortalView === "function") showWorkerPortalView(activeWorkerCandidate);
@@ -979,6 +1045,7 @@ async function abrirDashboardEmpresa() {
   document.getElementById("publicView").style.display = "none";
   document.getElementById("companyDashboardOverlay").style.display = "block";
   if (typeof companyDashGo === "function") companyDashGo("inicio");
+  if (typeof cargarBusquedasGuardadas === "function") cargarBusquedasGuardadas();
   window.scrollTo(0, 0);
 }
 
@@ -1355,6 +1422,7 @@ function populateEditProfileForm(cand) {
   renderGalleryGrid();
   var fotoLabel = document.getElementById("editPhotoLabel");
   if (fotoLabel) fotoLabel.textContent = cand.photoPath ? "Hay una foto guardada. Pulsa para cambiarla." : "Haz clic para cambiar tu foto de perfil";
+  if (typeof cargarEditorOficios === "function") cargarEditorOficios(cand);
 }
 
 async function saveWorkerProfileChanges(e) {
@@ -1368,8 +1436,10 @@ async function saveWorkerProfileChanges(e) {
   var provincia = document.getElementById("editProvincia").value.trim();
   var municipio = document.getElementById("editPoblacion").value.trim();
   var tarifa = parseFloat(document.getElementById("editPrice").value);
-  var categorias = idsMarcados("edit-cat-check");
-  var subcategorias = idsMarcados("edit-sub-check");
+  var seleccion = (typeof leerSeleccionEdicion === "function") ? leerSeleccionEdicion() : null;
+  var categorias = seleccion ? seleccion.categorias : idsMarcados("edit-cat-check");
+  var subcategorias = seleccion ? seleccion.oficios.map(function (o) { return o.id; }) : idsMarcados("edit-sub-check");
+  var oficios = seleccion ? seleccion.oficios : [];
   if (!categorias.length) {
     alert("Elige al menos una categoría principal.");
     return;
@@ -1392,9 +1462,13 @@ async function saveWorkerProfileChanges(e) {
       if (item.file) galeria.push(await subirArchivoCandidato(currentProfile.id, item.file, "galeria"));
       else if (item.ruta) galeria.push(item.ruta);
     }
-    if (editPhotoFile) foto = await subirArchivoCandidato(currentProfile.id, editPhotoFile, "foto");
+    var publica = activeWorkerCandidate.fotoPublica || null;
+    if (editPhotoFile) {
+      foto = await subirArchivoCandidato(currentProfile.id, editPhotoFile, "foto");
+      publica = await subirMiniaturaPublica(currentProfile.id, editPhotoFile) || publica;
+    }
     var coords = coordsDeMunicipio(municipio);
-    var update = await supabaseClient.from("perfiles_candidato").update({
+    var payloadPerfil = {
       nombre: nombre,
       telefono: telefono,
       provincia: provincia,
@@ -1405,17 +1479,28 @@ async function saveWorkerProfileChanges(e) {
       experiencia: leerExperiencias("editExp"),
       foto_ruta: foto,
       galeria_rutas: galeria
-    }).eq("user_id", currentProfile.id);
+    };
+    if (publica) payloadPerfil.foto_publica_ruta = publica;
+    var update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
+    if (update.error && payloadPerfil.foto_publica_ruta) {
+      delete payloadPerfil.foto_publica_ruta;
+      update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
+    }
     if (update.error) throw update.error;
     var perfil = await supabaseClient.from("perfiles").update({
       nombre: nombre,
       telefono: telefono
     }).eq("id", currentProfile.id);
     if (perfil.error) throw perfil.error;
-    var cats = await supabaseClient.rpc("guardar_categorias_candidato", {
-      p_categorias: categorias,
-      p_subcategorias: subcategorias
+    var cats = await supabaseClient.rpc("guardar_seleccion_candidato", {
+      p_seleccion: { categorias: categorias, oficios: oficios }
     });
+    if (cats.error && /could not find|schema cache|does not exist|PGRST202/i.test(cats.error.message || "")) {
+      cats = await supabaseClient.rpc("guardar_categorias_candidato", {
+        p_categorias: categorias,
+        p_subcategorias: subcategorias
+      });
+    }
     if (cats.error) throw cats.error;
     var avisoCorreo = false;
     if (email && email !== currentProfile.email) {

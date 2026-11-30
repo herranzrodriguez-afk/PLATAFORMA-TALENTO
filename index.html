@@ -833,6 +833,51 @@ body {
 .auth-msg.error { display: none; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; }
 .auth-msg.info { display: none; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; }
 </style>
+<style>
+.cat-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:16px;padding:14px;min-height:84px;cursor:pointer;font:inherit;color:#0f172a}
+.cat-card strong{font-size:14px;line-height:1.3}
+.cat-card-icon{font-size:22px}
+.cat-card.is-on{border-color:#4f46e5;background:#eef2ff;box-shadow:0 0 0 2px #c7d2fe}
+.chip-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.oficio-chip{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:650;cursor:pointer;color:#334155}
+.oficio-chip.is-on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.wizard-progress{display:flex;gap:6px;overflow:auto;margin-bottom:12px}
+.wizard-progress span{flex:1;min-width:72px;text-align:center;font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;border-radius:999px;padding:7px 6px}
+.wizard-progress .is-current{background:#4f46e5;color:#fff}
+.wizard-progress .is-done{background:#c7d2fe;color:#312e81}
+.wizard-step-title{margin:0 0 12px;font-size:16px;font-weight:800;color:#0f172a}
+.wizard-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px;border-top:1px solid #e2e8f0;padding-top:14px}
+.wizard-primary,.wizard-secondary{border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;font-size:14px}
+.wizard-primary{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:0}
+.wizard-secondary{background:#f8fafc;color:#334155;border:1px solid #cbd5e1}
+.wizard-hint{color:#64748b;font-size:13px;margin:8px 0}
+.exp-block{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:10px}
+.exp-block strong{display:block;margin-bottom:8px}
+.exp-choices{display:flex;flex-wrap:wrap;gap:8px}
+.req-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:8px;color:#334155}
+.sugerencias{display:flex;flex-direction:column;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-top:6px;background:#fff}
+.sugerencias button{text-align:left;background:#fff;border:0;border-bottom:1px solid #f1f5f9;padding:12px 14px;cursor:pointer;font-size:14px}
+.vista-toggle{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.vista-toggle button{border:1px solid #c7d2fe;background:#fff;color:#4338ca;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer}
+.vista-toggle button.is-on{background:#4f46e5;color:#fff}
+.result-card{display:flex;gap:12px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-bottom:10px}
+.result-photo{width:72px;height:72px;border-radius:14px;overflow:hidden;background:#e2e8f0;display:grid;place-items:center;flex:none;filter:blur(0)}
+.result-photo img{width:100%;height:100%;object-fit:cover;filter:blur(6px);transform:scale(1.3)}
+.result-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.result-tags span{background:#eef2ff;color:#3730a3;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700}
+.result-card p{margin:0;color:#64748b;font-size:13px}
+.result-match{font-size:12px;font-weight:800;color:#4f46e5;margin:6px 0}
+.saved-search{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9}
+#busquedaTexto{width:100%;padding:14px 16px;border:1px solid #cbd5e1;border-radius:14px;font-size:16px}
+@media(min-width:800px){.cat-cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){
+  #registerModal{align-items:stretch}
+  #registerModal .popup{max-width:none;width:100%;min-height:100%;border-radius:0;padding:16px}
+  #registerWorkerForm{max-height:none}
+  .filters{display:grid;grid-template-columns:1fr}
+}
+</style>
 </head>
 
 <body>
@@ -872,50 +917,36 @@ body {
       <button onclick="openCompanyAccessModal()" style="background:white;color:#4f46e5;border:1px solid #c7d2fe;padding:6px 14px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;">Soy empresa</button>
     </div>
 
-    <div class="filters">
-      <select id="categoria">
-        <option value="">Todas las categorías</option>
-        <option value="camarero">Camarero / Camarera</option>
-        <option value="cocinero">Cocinero / Cocinera</option>
-        <option value="coctelero">Coctelero / Mixólogo</option>
-        <option value="ayudante_cocina">Ayudante de Cocina</option>
-        <option value="recepcionista">Recepcionista</option>
-        <option value="limpieza">Personal de Limpieza</option>
-        <option value="barman">Barman / Barra</option>
-      </select>
-
+    <label for="busquedaTexto" style="display:block;font-size:13px;font-weight:700;color:#334155;margin-bottom:6px;">¿Qué perfil buscas?</label>
+    <input id="busquedaTexto" type="search" placeholder="Escribe un oficio, por ejemplo cocinero italiano" autocomplete="off">
+    <div id="busquedaSugerencias" class="sugerencias" hidden></div>
+    <div id="busquedaTarjetas" class="cat-cards" style="margin-top:14px;"></div>
+    <div id="busquedaChips" class="chip-list"></div>
+    <div class="filters" style="margin-top:16px;">
       <input id="provincia" list="provincias" placeholder="Provincia">
-      <datalist id="provincias">
-        <option value="Madrid">
-        <option value="Barcelona">
-      </datalist>
-
-      <input id="poblacion" list="poblaciones" placeholder="Población">
-      <datalist id="poblaciones">
-        <option value="Madrid">
-        <option value="Getafe">
-        <option value="Alcalá de Henares">
-        <option value="Móstoles">
-        <option value="Leganés">
-        <option value="Barcelona">
-        <option value="Hospitalet">
-        <option value="Badalona">
-        <option value="Sabadell">
-        <option value="Terrassa">
-      </datalist>
-
-      <input id="fechaInicio" type="date" placeholder="Fecha inicio">
-      <input id="fechaFin" type="date" placeholder="Fecha fin">
-      <input id="precio" type="number" placeholder="€/hora máx.">
+      <datalist id="provincias"><option value="Madrid"><option value="Barcelona"></datalist>
+      <input id="poblacion" list="poblaciones" placeholder="Municipio">
+      <datalist id="poblaciones"></datalist>
+      <select id="distanciaKm"><option value="">Cualquier distancia</option><option value="10">Hasta 10 km</option><option value="25">Hasta 25 km</option><option value="50">Hasta 50 km</option></select>
+      <input id="fechaInicio" type="date" aria-label="Fecha inicio">
+      <input id="fechaFin" type="date" aria-label="Fecha fin">
+      <input id="precio" type="number" min="6" placeholder="€/hora máx.">
+      <select id="experienciaMin" aria-label="Experiencia mínima"><option value="">Experiencia mínima</option><option value="menos_1">Menos de 1 año</option><option value="de_1_a_3">Al menos 1 año</option><option value="mas_3">Más de 3 años</option></select>
     </div>
-
-    <!-- Calendario Semanal de Disponibilidad (Filtro para Empresa) -->
+    <div id="filtroRequisitos" class="chip-list"></div>
+    <p id="notaDistancia" hidden style="font-size:12px;color:#b45309;">No hemos podido calcular la distancia de ese municipio. El filtro de kilómetros no se ha aplicado.</p>
     <div class="week" id="week"></div>
-
-    <div style="text-align:center; margin-top: 30px;">
-      <button id="buscarBtn">BUSCAR CANDIDATOS</button>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px;">
+      <button id="buscarBtn" type="button">BUSCAR CANDIDATOS</button>
+      <button id="guardarBusquedaBtn" type="button" class="wizard-secondary">Guardar búsqueda</button>
     </div>
-
+    <div class="vista-toggle" role="tablist">
+      <button type="button" data-vista="lista" class="is-on">Lista</button>
+      <button type="button" data-vista="mapa">Mapa</button>
+    </div>
+    <p id="resultadosCuenta" style="text-align:center;color:#475569;font-size:14px;"></p>
+    <div id="resultadosLista"></div>
+    <p id="mapaVacio" hidden style="text-align:center;color:#64748b;font-size:13px;">Cuando haya candidatos con zona, el mapa mostrará cuántos hay en cada municipio.</p>
     <div id="map"></div>
 
   </section>
@@ -1191,60 +1222,7 @@ body {
             </div>
           </div>
 
-                    <div class="form-group" style="margin-top: 10px;">
-            <label>Categorías principales (puedes marcar varias) *</label>
-            <div class="category-checkbox-grid" id="editCatGrid"></div>
-          </div>
-          <div class="form-group" style="margin-top: 10px;">
-            <label>Subcategorías (puedes marcar varias)</label>
-            <div class="category-checkbox-grid" id="editSubcatGrid"></div>
-            <p id="editSubcatHint" style="margin:8px 0 0;font-size:12px;color:#64748b;">Elige primero una categoría principal.</p>
-          </div>
-
-<!-- 3. EXPERIENCIA LABORAL -->
-          <div class="register-section-title">3. Actualizar Experiencia Laboral Reciente</div>
-          
-          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px;">
-            <h5 style="margin: 0 0 10px 0; color: #4338ca; font-size: 13px; font-weight: 700;">🔹 Experiencia más reciente ( Slot 1 )</h5>
-            <div class="register-form-grid">
-              <div class="form-group">
-                <label>Cargo desempeñando</label>
-                <input type="text" id="editExp1Cargo">
-              </div>
-              <div class="form-group">
-                <label>Empresa / Local</label>
-                <input type="text" id="editExp1Local">
-              </div>
-              <div class="form-group">
-                <label>Periodo</label>
-                <input type="text" id="editExp1Periodo">
-              </div>
-            </div>
-            <div class="form-group" style="margin-top: 4px;">
-              <input type="text" id="editExp1Desc">
-            </div>
-          </div>
-
-          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 24px;">
-            <h5 style="margin: 0 0 10px 0; color: #4338ca; font-size: 13px; font-weight: 700;">🔹 Segunda experiencia más reciente ( Slot 2 )</h5>
-            <div class="register-form-grid">
-              <div class="form-group">
-                <label>Cargo desempeñando</label>
-                <input type="text" id="editExp2Cargo">
-              </div>
-              <div class="form-group">
-                <label>Empresa / Local</label>
-                <input type="text" id="editExp2Local">
-              </div>
-              <div class="form-group">
-                <label>Periodo</label>
-                <input type="text" id="editExp2Periodo">
-              </div>
-            </div>
-            <div class="form-group" style="margin-top: 4px;">
-              <input type="text" id="editExp2Desc">
-            </div>
-          </div>
+                    <div id="asistenteEdicion"></div>
 
           <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
             <button type="button" onclick="switchWorkerTab('dashboard')" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer;">Cancelar</button>
@@ -1295,7 +1273,7 @@ body {
         </section>
         <section id="cdsection-buscar" class="company-dash-section"><h1 class="company-dash-title">Buscar talento</h1><p class="company-dash-subtitle">Utiliza el preselector de Empresa Talento para encontrar profesionales según tus necesidades.</p><div class="company-search-summary"><div><strong>Buscador de talento disponible</strong><div style="font-size:11px;color:#64748b;margin-top:3px">Categoría · ubicación · disponibilidad · experiencia · tarifa</div></div><button class="company-dash-primary" onclick="closeCompanyDashboard();scrollToCompanySection();">Abrir buscador</button></div><div class="company-dash-card"><h3>Última búsqueda</h3><table class="company-dash-table"><tr><th>Búsqueda</th><th>Resultados</th><th>Fecha</th><th></th></tr><tr><td>Electricistas · Barcelona · hasta 25 €/h</td><td>24</td><td>Hoy</td><td><button class="company-dash-close" onclick="alert('Búsqueda demo cargada. En la versión conectada se aplicarían automáticamente los filtros.')">Repetir</button></td></tr></table></div></section>
         <section id="cdsection-preseleccion" class="company-dash-section"><h1 class="company-dash-title">Mis preseleccionados</h1><p class="company-dash-subtitle">Profesionales que has guardado durante tus búsquedas.</p><div class="company-dash-card"><table class="company-dash-table"><tr><th>Profesional</th><th>Categoría</th><th>Ubicación</th><th>Coincidencia</th><th>Estado</th></tr><tr><td><strong>Profesional #1042</strong></td><td>Electricista</td><td>Barcelona</td><td>92%</td><td><span class="company-status info">Pendiente</span></td></tr><tr><td><strong>Profesional #1018</strong></td><td>Electricista</td><td>Badalona</td><td>87%</td><td><span class="company-status ok">Contactado</span></td></tr><tr><td><strong>Profesional #1007</strong></td><td>Mantenimiento</td><td>Barcelona</td><td>81%</td><td><span class="company-status warn">En revisión</span></td></tr></table></div></section>
-        <section id="cdsection-busquedas" class="company-dash-section"><h1 class="company-dash-title">Mis búsquedas</h1><p class="company-dash-subtitle">Historial de búsquedas y posibilidad de repetirlas.</p><div class="company-dash-card"><table class="company-dash-table"><tr><th>Búsqueda</th><th>Resultados</th><th>Fecha</th><th>Acción</th></tr><tr><td>Electricistas · Barcelona · ≤25 €/h</td><td>24</td><td>Hoy</td><td><button class="company-dash-close" onclick="alert('Búsqueda demo repetida.')">Repetir búsqueda</button></td></tr><tr><td>Personal de eventos · Madrid</td><td>41</td><td>18 sep 2026</td><td><button class="company-dash-close" onclick="alert('Búsqueda demo repetida.')">Repetir búsqueda</button></td></tr><tr><td>Camareros · Barcelona · fines de semana</td><td>63</td><td>04 sep 2026</td><td><button class="company-dash-close" onclick="alert('Búsqueda demo repetida.')">Repetir búsqueda</button></td></tr></table></div></section>
+        <section id="cdsection-busquedas" class="company-dash-section"><h1 class="company-dash-title">Mis búsquedas</h1><p class="company-dash-subtitle">Las que guardes desde el buscador. Repítelas cuando quieras.</p><div class="company-dash-card"><div id="listaBusquedasEmpresa"><p style="margin:0;color:#64748b;font-size:13px;">Todavía no has guardado ninguna búsqueda.</p></div></div></section>
         <section id="cdsection-contrataciones" class="company-dash-section"><h1 class="company-dash-title">Contrataciones</h1><p class="company-dash-subtitle">Seguimiento de servicios y contrataciones realizadas.</p><div class="company-dash-card"><table class="company-dash-table"><tr><th>Servicio</th><th>Profesional</th><th>Periodo</th><th>Importe</th><th>Estado</th></tr><tr><td>Electricista</td><td>Profesional #1042</td><td>30 sep – 02 oct</td><td>185,00 €</td><td><span class="company-status ok">Activa</span></td></tr><tr><td>Mantenimiento</td><td>Profesional #1007</td><td>12 – 14 sep</td><td>320,00 €</td><td><span class="company-status info">Finalizada</span></td></tr><tr><td>Evento corporativo</td><td>Profesional #0981</td><td>06 sep</td><td>240,00 €</td><td><span class="company-status info">Finalizada</span></td></tr></table></div></section>
         <section id="cdsection-pagos" class="company-dash-section"><h1 class="company-dash-title">Pagos y facturación</h1><p class="company-dash-subtitle">Consulta pagos realizados, facturas y método de pago.</p><div class="company-dash-kpis"><div class="company-dash-kpi"><div class="label">TOTAL PAGADO</div><div class="value">745 €</div><div class="note">Últimos 90 días</div></div><div class="company-dash-kpi"><div class="label">FACTURAS</div><div class="value">4</div><div class="note">Disponibles</div></div></div><div class="company-dash-card"><table class="company-dash-table"><tr><th>Factura</th><th>Concepto</th><th>Fecha</th><th>Importe</th><th></th></tr><tr><td>FT-2026-0012</td><td>Preselección talento</td><td>28 sep 2026</td><td>185,00 €</td><td><button class="company-dash-close" onclick="alert('En la versión conectada aquí se descargaría el PDF de la factura.')">Ver factura</button></td></tr><tr><td>FT-2026-0009</td><td>Servicio de personal</td><td>14 sep 2026</td><td>320,00 €</td><td><button class="company-dash-close" onclick="alert('En la versión conectada aquí se descargaría el PDF de la factura.')">Ver factura</button></td></tr></table></div></section>
         <section id="cdsection-empresa" class="company-dash-section"><h1 class="company-dash-title">Mi empresa</h1><p class="company-dash-subtitle">Datos de empresa, responsable y configuración de facturación.</p><div class="company-dash-card"><div class="company-profile-grid"><div class="company-profile-item"><small>RAZÓN SOCIAL</small><strong id="cpRazonSocial">—</strong></div><div class="company-profile-item"><small>CIF</small><strong id="cpCif">—</strong></div><div class="company-profile-item"><small>PERSONA RESPONSABLE</small><strong id="cpResponsable">—</strong></div><div class="company-profile-item"><small>EMAIL DE ACCESO</small><strong id="cpEmail">—</strong></div><div class="company-profile-item"><small>EMAIL DE FACTURACIÓN</small><strong id="cpEmailFacturacion">—</strong></div><div class="company-profile-item"><small>MÉTODO DE PAGO</small><strong id="cpMetodoPago">—</strong></div></div><div style="margin-top:16px;padding:12px;background:#f8fafc;border-radius:10px;color:#64748b;font-size:11px">Estos datos son los de tu cuenta. Las búsquedas, preselecciones, contrataciones y el pago de esta pantalla siguen siendo una demostración. No guardamos el número de tarjeta: solo el método que elegiste al darte de alta.</div></div></section>
@@ -1429,146 +1407,9 @@ body {
       <button onclick="closeRegisterModal()" style="background: none; border: none; font-size: 26px; cursor: pointer; color: #94a3b8;">&times;</button>
     </div>
 
-    <form id="registerWorkerForm" onsubmit="handleWorkerRegistration(event)" style="overflow-y: auto; max-height: 72vh; padding-right: 8px;">
+    <form id="registerWorkerForm" onsubmit="handleWorkerRegistration(event)" style="overflow-y:auto;max-height:72vh;padding-right:4px;">
       <div id="workerRegisterMsg" class="auth-msg" role="alert"></div>
-      
-      <div class="register-section-title">1. Información Personal y Credenciales de Acceso</div>
-      <div class="register-form-grid">
-        <div class="form-group">
-          <label>Nombre y Apellidos *</label>
-          <input type="text" id="regName" placeholder="Ej. Ana Martínez López" required>
-        </div>
-        <div class="form-group">
-          <label>Teléfono de Contacto *</label>
-          <input type="tel" id="regPhone" placeholder="Ej. 612 345 678" required>
-        </div>
-        <div class="form-group">
-          <label>Correo Electrónico (Usuario) *</label>
-          <input type="email" id="regEmail" placeholder="ana.martinez@email.com" required>
-        </div>
-        <div class="form-group">
-          <label>Contraseña de Acceso *</label>
-          <input type="password" id="regPassword" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
-        </div>
-      </div>
-
-      <div class="register-form-grid" style="margin-top: 6px;">
-        <div class="form-group">
-          <label>Fotografía de Perfil (Opcional)</label>
-          <div class="upload-box" onclick="document.getElementById('regPhotoInput').click()">
-            <div style="font-size: 22px; margin-bottom: 2px;">📷</div>
-            <span id="regPhotoLabel" style="font-size: 12px; color: #64748b; font-weight: 600;">Haz clic para subir foto de perfil</span>
-            <input type="file" id="regPhotoInput" accept="image/*" onchange="handlePhotoPreview(this)">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Currículum Vitae (Opcional - PDF/Word)</label>
-          <div class="upload-box" onclick="document.getElementById('regCvInput').click()">
-            <div style="font-size: 22px; margin-bottom: 2px;">📄</div>
-            <span id="regCvLabel" style="font-size: 12px; color: #64748b; font-weight: 600;">Haz clic para adjuntar tu CV</span>
-            <input type="file" id="regCvInput" accept=".pdf,.doc,.docx" onchange="handleCvSelect(this)">
-          </div>
-        </div>
-      </div>
-
-      <div class="register-section-title">2. Ubicación y Categorías Profesionales (Múltiple)</div>
-      
-      <div class="register-form-grid">
-        <div class="form-group">
-          <label>Provincia *</label>
-          <input id="regProvincia" list="provincias" placeholder="Ej. Madrid" required>
-        </div>
-        <div class="form-group">
-          <label>Municipio / Población *</label>
-          <input id="regPoblacion" list="poblaciones" placeholder="Ej. Getafe" required>
-        </div>
-        <div class="form-group">
-          <label>Tarifa deseada (€/hora) *</label>
-          <input type="number" id="regPrice" min="6" max="50" step="0.5" placeholder="Ej. 11" required>
-        </div>
-      </div>
-
-            <div class="form-group" style="margin-top: 6px;">
-        <label>Categorías principales (puedes marcar varias) *</label>
-        <div class="category-checkbox-grid" id="regCatGrid"></div>
-      </div>
-      <div class="form-group" style="margin-top: 6px;">
-        <label>Subcategorías (puedes marcar varias)</label>
-        <div class="category-checkbox-grid" id="regSubcatGrid"></div>
-        <p id="regSubcatHint" style="margin:8px 0 0;font-size:12px;color:#64748b;">Elige primero una categoría principal.</p>
-      </div>
-
-<div class="register-section-title">3. Tus 2 Experiencias Laborales Más Recientes</div>
-      
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px;">
-        <h5 style="margin: 0 0 10px 0; color: #4338ca; font-size: 13px; font-weight: 700;">🔹 Experiencia más reciente ( Slot 1 )</h5>
-        <div class="register-form-grid">
-          <div class="form-group">
-            <label>Cargo desempeñando</label>
-            <input type="text" id="regExp1Cargo" placeholder="Ej. Camarero de Sala Principal">
-          </div>
-          <div class="form-group">
-            <label>Empresa / Local</label>
-            <input type="text" id="regExp1Local" placeholder="Ej. Restaurante La Pampa">
-          </div>
-          <div class="form-group">
-            <label>Periodo</label>
-            <input type="text" id="regExp1Periodo" placeholder="Ej. 2023 - 2025">
-          </div>
-        </div>
-        <div class="form-group" style="margin-top: 4px;">
-          <input type="text" id="regExp1Desc" placeholder="Descripción breve de funciones desempeñadas...">
-        </div>
-      </div>
-
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 16px;">
-        <h5 style="margin: 0 0 10px 0; color: #4338ca; font-size: 13px; font-weight: 700;">🔹 Segunda experiencia más reciente ( Slot 2 )</h5>
-        <div class="register-form-grid">
-          <div class="form-group">
-            <label>Cargo desempeñando</label>
-            <input type="text" id="regExp2Cargo" placeholder="Ej. Ayudante de Barra / Terraza">
-          </div>
-          <div class="form-group">
-            <label>Empresa / Local</label>
-            <input type="text" id="regExp2Local" placeholder="Ej. Cafetería Central">
-          </div>
-          <div class="form-group">
-            <label>Periodo</label>
-            <input type="text" id="regExp2Periodo" placeholder="Ej. 2021 - 2023">
-          </div>
-        </div>
-        <div class="form-group" style="margin-top: 4px;">
-          <input type="text" id="regExp2Desc" placeholder="Descripción breve de funciones desempeñadas...">
-        </div>
-      </div>
-
-      <div class="register-section-title">4. Rango de Fechas a Precargar y Disponibilidad Semanal</div>
-      
-      <div class="register-form-grid" style="margin-bottom: 14px;">
-        <div class="form-group">
-          <label>Fecha Inicio de Disponibilidad *</label>
-          <input type="date" id="regStartDate" required>
-        </div>
-        <div class="form-group">
-          <label>Fecha Fin de Disponibilidad *</label>
-          <input type="date" id="regEndDate" required>
-        </div>
-      </div>
-
-      <p style="font-size: 12px; color: #64748b; margin: 0 0 12px 0; text-align: left;">Indica el patrón horario semanal que se aplicará en el rango de fechas seleccionado:</p>
-      
-      <div class="reg-week-grid" id="regWeekContainer">
-        <!-- Rellenado por JS -->
-      </div>
-
-      <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; margin-top: 10px; display: flex; justify-content: flex-end; gap: 12px; align-items: center;">
-        <button type="button" onclick="closeRegisterModal()" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer;">Cancelar</button>
-        <button type="submit" style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; border: none; padding: 12px 32px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);">
-          ✅ Publicar Perfil y Enviar Candidatura
-        </button>
-      </div>
-
+      <div id="asistenteAlta"></div>
     </form>
   </div>
 </div>
@@ -1895,7 +1736,10 @@ body {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/catalogo.js"></script>
 <script src="js/acceso.js"></script>
+<script src="js/asistente.js"></script>
+<script src="js/busqueda.js"></script>
 
 <script>
 
@@ -2255,17 +2099,9 @@ function companyRegPrev(){if(companyRegStep>1){companyRegStep--;renderCompanyReg
 function toggleBillingAddress(show){document.getElementById('companyBillingAddressWrap').style.display=show?'block':'none';}
 
 function openRegisterModal() {
-  buildRegisterWeekGrid();
-  if (typeof pintarFormulariosCategoria === "function") pintarFormulariosCategoria();
+  if (typeof pintarAsistenteAlta === "function") pintarAsistenteAlta();
+  if (typeof buildRegisterWeekGrid === "function") buildRegisterWeekGrid();
   if (typeof mostrarMensajeAuth === "function") mostrarMensajeAuth("workerRegisterMsg", "");
-
-  const today = new Date();
-  const future = new Date();
-  future.setMonth(today.getMonth() + 3);
-
-  document.getElementById("regStartDate").value = today.toISOString().split('T')[0];
-  document.getElementById("regEndDate").value = future.toISOString().split('T')[0];
-
   document.getElementById("registerModal").style.display = "flex";
 }
 
@@ -2614,6 +2450,10 @@ async function applyBulkAvailabilityUpdate(e) {
 let lastSearchResults = [];
 
 function applyFilters(shouldZoom = true) {
+  if (typeof buscarTalento === "function") {
+    buscarTalento(!!shouldZoom);
+    return;
+  }
   const prov = document.getElementById("provincia").value.trim().toLowerCase();
   const pob = document.getElementById("poblacion").value.trim().toLowerCase();
   const precio = parseFloat(document.getElementById("precio").value);
@@ -2945,10 +2785,10 @@ function processSimulatedPayment(e) {
   
   if (paymentTarget.type === "batch") {
     batchUnlocked = true;
-    alert(`¡Pago simulado con éxito! Se han desbloqueado los datos de contacto de todo el lote.`);
+    alert("Pago simulado. El contacto real sigue oculto hasta que el cobro esté conectado.");
   } else if (paymentTarget.type === "single") {
     unlockedCandidates.add(paymentTarget.name);
-    alert(`¡Pago simulado con éxito! Se han desbloqueado los datos de contacto del Candidato #${paymentTarget.randomId}.`);
+    alert("Pago simulado. El teléfono y el correo de este profesional siguen ocultos.");
   }
   
   renderCandidatesList();
@@ -2979,8 +2819,15 @@ loadGeographicData();
 initCompanyWeekFilter();
 applyFilters(true);
 if (typeof pintarFormulariosCategoria === "function") pintarFormulariosCategoria();
+if (typeof iniciarBuscador === "function") iniciarBuscador();
 
 document.getElementById("buscarBtn").addEventListener("click", function() {
+  if (typeof buscarTalento === "function") {
+    buscarTalento(true);
+    var destino = document.getElementById("resultadosCuenta");
+    if (destino) destino.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   openResultsPopup();
 });
 
