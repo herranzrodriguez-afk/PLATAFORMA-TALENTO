@@ -834,17 +834,18 @@ body {
 .auth-msg.info { display: none; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; }
 </style>
 <style>
-.cat-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.cat-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:16px;padding:14px;min-height:84px;cursor:pointer;font:inherit;color:#0f172a}
-.cat-card strong{font-size:14px;line-height:1.3}
-.cat-card-icon{font-size:22px}
+.cat-cards{display:block;margin-top:10px}
+.cat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.cat-card{display:flex;flex-direction:row;align-items:center;gap:6px;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 10px;min-height:0;cursor:pointer;font:inherit;color:#0f172a}
+.cat-card strong{font-size:12.5px;line-height:1.25;font-weight:750}
+.cat-card-icon{font-size:16px;flex:none}
 .cat-card{position:relative}
 .cat-card.is-on,.cat-card.is-open{border-color:#4f46e5;background:#eef2ff;box-shadow:0 0 0 2px #c7d2fe}
 .cat-card.has-sel{border-color:#a5b4fc}
 .cat-card.is-open.has-sel{border-color:#4f46e5}
-.cat-card-check{position:absolute;top:8px;right:10px;color:#4f46e5;font-weight:800}
-.chip-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.oficio-chip{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:650;cursor:pointer;color:#334155}
+.cat-card-check{margin-left:auto;color:#4f46e5;font-weight:800;font-size:12px}
+.chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.oficio-chip{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:650;cursor:pointer;color:#334155}
 .oficio-chip.is-on{background:#4f46e5;color:#fff;border-color:#4f46e5}
 .wizard-progress{display:flex;gap:6px;overflow:auto;margin-bottom:12px}
 .wizard-progress span{flex:1;min-width:72px;text-align:center;font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;border-radius:999px;padding:7px 6px}
@@ -860,7 +861,8 @@ body {
 .exp-block strong{display:block;margin-bottom:8px}
 .exp-choices{display:flex;flex-wrap:wrap;gap:8px}
 .req-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:8px;color:#334155}
-.sugerencias{display:flex;flex-direction:column;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-top:6px;background:#fff}
+.sugerencias{display:flex;flex-direction:column;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-top:6px;background:#fff;position:relative;z-index:5}
+.sugerencias[hidden]{display:none !important}
 .sugerencias button{text-align:left;background:#fff;border:0;border-bottom:1px solid #f1f5f9;padding:12px 14px;cursor:pointer;font-size:14px}
 .vista-toggle{display:flex;gap:8px;justify-content:center;margin:16px 0}
 .vista-toggle button{border:1px solid #c7d2fe;background:#fff;color:#4338ca;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer}
@@ -874,7 +876,7 @@ body {
 .sel-tag-name{display:block;font-size:13px;font-weight:800;line-height:1.2}
 .sel-tag-cat{display:block;font-size:11px;font-weight:650;line-height:1.2;color:#4f46e5}
 .sel-tag button{width:36px;height:36px;border:0;border-radius:999px;background:#fff;color:#4338ca;font-size:20px;line-height:1;cursor:pointer}
-.oficio-group{margin-top:10px;border:1px solid #e2e8f0;border-radius:16px;background:#f8fafc;padding:10px 12px}
+.oficio-group{margin:0 0 8px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;padding:8px 10px}
 .oficio-group-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .oficio-group-toggle{display:flex;align-items:center;gap:8px;flex:1 1 180px;text-align:left;background:transparent;border:0;padding:6px 0;font:inherit;font-weight:800;color:#0f172a;cursor:pointer}
 .oficio-group-chev{margin-left:auto;font-size:12px;font-weight:700;color:#64748b}
@@ -892,7 +894,13 @@ body {
 .result-card p{margin:0;color:#64748b;font-size:13px}
 .result-match{font-size:12px;font-weight:800;color:#4f46e5;margin:6px 0}
 .saved-search{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9}
-@media(min-width:800px){.cat-cards{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.cat-row{grid-template-columns:repeat(3,1fr)}}
+.ciudad-campo{position:relative}
+.ciudad-campo .sugerencias{position:absolute;left:0;right:0;top:100%;z-index:30;max-height:240px;overflow:auto;box-shadow:0 12px 24px rgba(15,23,42,.12)}
+.tarifa-caja{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:12px}
+.tarifa-caja p{margin:0 0 8px;font-size:13px;color:#334155}
+.tarifa-linea{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tarifa-linea input{width:110px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
 @media(max-width:700px){
   #registerModal{align-items:stretch}
   #registerModal .popup{max-width:none;width:100%;min-height:100%;border-radius:0;padding:16px}
@@ -942,10 +950,9 @@ body {
     <label for="busquedaTexto" style="display:block;font-size:13px;font-weight:700;color:#334155;margin-bottom:6px;">¿Qué perfil buscas?</label>
     <div id="selectorBusqueda"></div>
     <div class="filters" style="margin-top:16px;">
-      <input id="provincia" list="provincias" placeholder="Provincia">
-      <datalist id="provincias"><option value="Madrid"><option value="Barcelona"></datalist>
-      <input id="poblacion" list="poblaciones" placeholder="Municipio">
-      <datalist id="poblaciones"></datalist>
+      <input id="provincia" list="provincias" placeholder="Provincia" autocomplete="off">
+      <datalist id="provincias"></datalist>
+      <input id="poblacion" placeholder="Ciudad" autocomplete="off">
       <select id="distanciaKm"><option value="">Cualquier distancia</option><option value="10">Hasta 10 km</option><option value="25">Hasta 25 km</option><option value="50">Hasta 50 km</option></select>
       <input id="fechaInicio" type="date" aria-label="Fecha inicio">
       <input id="fechaFin" type="date" aria-label="Fecha fin">
@@ -953,7 +960,8 @@ body {
       <select id="experienciaMin" aria-label="Experiencia mínima"><option value="">Experiencia mínima</option><option value="menos_1">Menos de 1 año</option><option value="de_1_a_3">Al menos 1 año</option><option value="mas_3">Más de 3 años</option></select>
     </div>
     <div id="filtroRequisitos" class="chip-list"></div>
-    <p id="notaDistancia" hidden style="font-size:12px;color:#b45309;">No hemos podido calcular la distancia de ese municipio. El filtro de kilómetros no se ha aplicado.</p>
+    <div id="filtroDesplazamiento" class="chip-list"></div>
+    <p id="notaDistancia" hidden style="font-size:12px;color:#b45309;">No hemos podido calcular la distancia de esa ciudad. El filtro de kilómetros no se ha aplicado.</p>
     <div class="week" id="week"></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px;">
       <button id="buscarBtn" type="button">BUSCAR CANDIDATOS</button>
@@ -965,7 +973,7 @@ body {
     </div>
     <p id="resultadosCuenta" style="text-align:center;color:#475569;font-size:14px;"></p>
     <div id="resultadosLista"></div>
-    <p id="mapaVacio" hidden style="text-align:center;color:#64748b;font-size:13px;">Cuando haya candidatos con zona, el mapa mostrará cuántos hay en cada municipio.</p>
+    <p id="mapaVacio" hidden style="text-align:center;color:#64748b;font-size:13px;">Cuando haya candidatos con zona, el mapa mostrará cuántos hay en cada ciudad.</p>
     <div id="map"></div>
 
   </section>
@@ -1170,7 +1178,7 @@ body {
       
       <div style="background: white; border: 1px solid #e2e8f0; border-radius: 20px; padding: 32px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
         <h2 style="margin: 0 0 6px 0; font-size: 22px; color: #0f172a; font-weight: 800;">✏️ Edición de Perfil y Datos Personales</h2>
-        <p style="margin: 0 0 24px 0; font-size: 14px; color: #64748b;">Modifica tus datos personales, tarifa deseada, foto de perfil, book de fotos y experiencias laborales.</p>
+        <p style="margin: 0 0 24px 0; font-size: 14px; color: #64748b;">Modifica tus datos, la ciudad, el desplazamiento y los oficios. La tarifa va con cada oficio. La foto es opcional.</p>
 
         <form onsubmit="saveWorkerProfileChanges(event)">
           
@@ -1198,10 +1206,10 @@ body {
           <!-- FOTOS -->
           <div class="register-form-grid" style="margin-top: 10px;">
             <div class="form-group">
-              <label>Foto de Perfil Principal</label>
+              <label>Foto de perfil (opcional)</label>
               <div class="upload-box" onclick="document.getElementById('editPhotoInput').click()">
                 <div style="font-size: 24px; margin-bottom: 2px;">📷</div>
-                <span id="editPhotoLabel" style="font-size: 12px; color: #64748b; font-weight: 600;">Haz clic para cambiar tu foto de perfil</span>
+                <span id="editPhotoLabel" style="font-size: 12px; color: #64748b; font-weight: 600;">Foto opcional. Pulsa para cambiarla</span>
                 <input type="file" id="editPhotoInput" accept="image/*" onchange="handleEditPhotoPreview(this)">
               </div>
             </div>
@@ -1225,21 +1233,23 @@ body {
           </div>
 
           <!-- 2. UBICACIÓN Y TARIFAS -->
-          <div class="register-section-title">2. Ubicación, Tarifa y Categorías</div>
+          <div class="register-section-title">2. Ubicación y oficios</div>
           <div class="register-form-grid">
             <div class="form-group">
               <label>Provincia *</label>
-              <input id="editProvincia" list="provincias" required>
+              <input id="editProvincia" list="provincias" autocomplete="off" required>
             </div>
             <div class="form-group">
-              <label>Municipio / Población *</label>
-              <input id="editPoblacion" list="poblaciones" required>
-            </div>
-            <div class="form-group">
-              <label>Precio / Tarifa Hora Deseada (€/h) *</label>
-              <input type="number" id="editPrice" min="6" max="50" step="0.5" required>
+              <label>Ciudad *</label>
+              <input id="editPoblacion" autocomplete="off" required>
             </div>
           </div>
+          <div class="form-group" style="margin-top:8px;">
+            <label>Radio de desplazamiento</label>
+            <div id="editRadios" class="exp-choices"></div>
+          </div>
+          <label class="req-check"><input type="checkbox" id="editCarnet"> Tengo carnet de conducir</label>
+          <label class="req-check"><input type="checkbox" id="editCoche"> Tengo coche para desplazarme</label>
 
                     <div id="asistenteEdicion"></div>
 
@@ -1758,6 +1768,7 @@ body {
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/catalogo.js"></script>
+<script src="js/ciudades.js"></script>
 <script src="js/acceso.js"></script>
 <script src="js/asistente.js"></script>
 <script src="js/selector.js"></script>
@@ -1876,74 +1887,8 @@ const populationLayer = L.markerClusterGroup({
 });
 map.addLayer(populationLayer);
 
-let allProvinces = [{ code: "28", label: "Madrid" }, { code: "08", label: "Barcelona" }];
-let allMunicipalities = [
-  { parent_code: "28", label: "Madrid" },
-  { parent_code: "28", label: "Getafe" },
-  { parent_code: "28", label: "Alcalá de Henares" },
-  { parent_code: "28", label: "Móstoles" },
-  { parent_code: "28", label: "Leganés" },
-  { parent_code: "08", label: "Barcelona" },
-  { parent_code: "08", label: "Hospitalet" },
-  { parent_code: "08", label: "Badalona" },
-  { parent_code: "08", label: "Sabadell" },
-  { parent_code: "08", label: "Terrassa" }
-];
-
-async function loadGeographicData() {
-  try {
-    const provRes = await fetch("https://raw.githubusercontent.com/frontid/ComunidadesProvinciasPoblaciones/master/provincias.json");
-    if (provRes.ok) {
-      allProvinces = await provRes.json();
-      const provDatalist = document.getElementById("provincias");
-      if (provDatalist) {
-        provDatalist.innerHTML = "";
-        allProvinces.sort((a,b) => a.label.localeCompare(b.label)).forEach(p => {
-          const opt = document.createElement("option");
-          opt.value = p.label;
-          provDatalist.appendChild(opt);
-        });
-      }
-    }
-
-    const pobRes = await fetch("https://raw.githubusercontent.com/frontid/ComunidadesProvinciasPoblaciones/master/poblaciones.json");
-    if (pobRes.ok) {
-      allMunicipalities = await pobRes.json();
-      updateMunicipalitiesDatalist();
-    }
-  } catch (err) {
-    console.warn("Usando datos geográficos locales.", err);
-  }
-}
-
-function updateMunicipalitiesDatalist() {
-  const provValue = document.getElementById("provincia").value.trim().toLowerCase();
-  const pobDatalist = document.getElementById("poblaciones");
-  pobDatalist.innerHTML = "";
-
-  const matchedProv = allProvinces.find(p => p.label.toLowerCase() === provValue);
-
-  let filteredMuns = allMunicipalities;
-  if (matchedProv) {
-    filteredMuns = allMunicipalities.filter(m => m.parent_code === matchedProv.code);
-  }
-
-  filteredMuns.sort((a, b) => a.label.localeCompare(b.label));
-  let count = 0;
-
-  filteredMuns.forEach(m => {
-    if (count < 250) {
-      const opt = document.createElement("option");
-      opt.value = m.label;
-      pobDatalist.appendChild(opt);
-      count++;
-    }
-  });
-}
-
-document.getElementById("provincia").addEventListener("input", () => {
-  updateMunicipalitiesDatalist();
-  applyFilters(true);
+document.getElementById("provincia").addEventListener("change", () => {
+  applyFilters(false);
 });
 
 // ==========================================
@@ -2838,7 +2783,7 @@ function openResultsPopup() {
 // ==========================================
 // 10. INICIALIZACIÓN GENERAL DE LA APLICACIÓN
 // ==========================================
-loadGeographicData();
+if (typeof prepararCamposCiudad === "function") prepararCamposCiudad();
 initCompanyWeekFilter();
 applyFilters(true);
 if (typeof pintarFormulariosCategoria === "function") pintarFormulariosCategoria();

@@ -388,7 +388,11 @@ function candidatoDesdeFila(fila, email) {
   var oficios = {};
   (fila.candidato_subcategorias || []).forEach(function (s) {
     if (!s.subcategoria_id) return;
-    oficios[s.subcategoria_id] = { experiencia: s.experiencia || "menos_1", requisitos: [] };
+    oficios[s.subcategoria_id] = {
+      experiencia: s.experiencia || "menos_1",
+      requisitos: [],
+      tarifa: s.tarifa_hora != null ? Number(s.tarifa_hora) : (fila.tarifa_hora != null ? Number(fila.tarifa_hora) : null)
+    };
   });
   (fila.candidato_requisitos || []).forEach(function (r) {
     if (!oficios[r.subcategoria_id]) oficios[r.subcategoria_id] = { experiencia: "menos_1", requisitos: [] };
@@ -420,6 +424,9 @@ function candidatoDesdeFila(fila, email) {
     experience: Array.isArray(fila.experiencia) ? fila.experiencia : [],
     oficios: oficios,
     fotoPublica: fila.foto_publica_ruta || "",
+    radio: fila.radio_desplazamiento || [],
+    carnetConducir: fila.carnet_conducir === true,
+    cochePropio: fila.coche_propio === true,
     rating: null,
     reviews: []
   };
@@ -451,7 +458,11 @@ function candidatoPublicoDesdeFila(fila) {
     endDateRange: fila.fecha_fin || "",
     experience: [],
     reviews: [],
-    esDemo: fila.es_demo === true
+    esDemo: fila.es_demo === true,
+    tarifas: fila.tarifas && typeof fila.tarifas === "object" && !Array.isArray(fila.tarifas) ? fila.tarifas : {},
+    radio: fila.radio_desplazamiento || [],
+    carnetConducir: fila.carnet_conducir,
+    cochePropio: fila.coche_propio
   };
 }
 
@@ -479,7 +490,7 @@ async function cargarPerfilUsuario(session) {
   if (perfilRes.data.rol === "candidato") {
     var fichaRes = await supabaseClient
       .from("perfiles_candidato")
-      .select("*, candidato_categorias(categoria_id), candidato_subcategorias(subcategoria_id, experiencia), candidato_requisitos(subcategoria_id, requisito_id)")
+      .select("*, candidato_categorias(categoria_id), candidato_subcategorias(subcategoria_id, experiencia, tarifa_hora), candidato_requisitos(subcategoria_id, requisito_id)")
       .eq("user_id", user.id)
       .maybeSingle();
     if (fichaRes.error) {
@@ -613,7 +624,9 @@ async function cargarCandidatosPublicos() {
   if (!supabaseClient) return;
   var columnasNuevas = "id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin, experiencia, requisitos, foto_publica_ruta";
   var columnasBase = "id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin";
-  var res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas + ", es_demo");
+  var columnasTarifas = columnasNuevas + ", es_demo, radio_desplazamiento, carnet_conducir, coche_propio, tarifas";
+  var res = await supabaseClient.from("v_candidatos_publicos").select(columnasTarifas);
+  if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas + ", es_demo");
   if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas);
   if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasBase);
   if (res.error) {
@@ -713,17 +726,27 @@ async function guardarFichaCandidato(uid, campos) {
     cv_nombre: campos.cv_nombre || null
   };
   if (campos.foto_publica_ruta) fila.foto_publica_ruta = campos.foto_publica_ruta;
+  fila.radio_desplazamiento = campos.radio || [];
+  fila.carnet_conducir = !!campos.carnet;
+  fila.coche_propio = !!campos.coche;
 
   var existe = await supabaseClient.from("perfiles_candidato").select("user_id").eq("user_id", uid).maybeSingle();
   if (existe.error) throw existe.error;
-  var guardado = existe.data
-    ? await supabaseClient.from("perfiles_candidato").update(fila).eq("user_id", uid)
-    : await supabaseClient.from("perfiles_candidato").insert(Object.assign({ user_id: uid }, fila));
-  if (guardado.error && fila.foto_publica_ruta && /foto_publica_ruta/.test(guardado.error.message || "")) {
-    delete fila.foto_publica_ruta;
-    guardado = existe.data
+  async function guardarFila() {
+    return existe.data
       ? await supabaseClient.from("perfiles_candidato").update(fila).eq("user_id", uid)
       : await supabaseClient.from("perfiles_candidato").insert(Object.assign({ user_id: uid }, fila));
+  }
+  var guardado = await guardarFila();
+  if (guardado.error && fila.foto_publica_ruta && /foto_publica_ruta/.test(guardado.error.message || "")) {
+    delete fila.foto_publica_ruta;
+    guardado = await guardarFila();
+  }
+  if (guardado.error && /radio_desplazamiento|carnet_conducir|coche_propio/.test(guardado.error.message || "")) {
+    delete fila.radio_desplazamiento;
+    delete fila.carnet_conducir;
+    delete fila.coche_propio;
+    guardado = await guardarFila();
   }
   if (guardado.error) throw guardado.error;
 
@@ -754,13 +777,26 @@ async function handleWorkerRegistration(e) {
   var telefono = document.getElementById("regPhone").value.trim();
   var email = document.getElementById("regEmail").value.trim();
   var password = document.getElementById("regPassword").value;
-  var provincia = document.getElementById("regProvincia").value.trim();
   var municipio = document.getElementById("regPoblacion").value.trim();
-  var tarifa = parseFloat(document.getElementById("regPrice").value);
+  var provincia = document.getElementById("regProvincia").value.trim();
+  var ciudad = typeof resolverCiudad === "function" ? resolverCiudad(municipio, provincia) : null;
+  if (!ciudad) {
+    mostrarMensajeAuth("workerRegisterMsg", "Elige una ciudad de la lista.");
+    return;
+  }
+  provincia = ciudad.provincia;
+  municipio = ciudad.nombre;
   var seleccion = (typeof leerSeleccionAlta === "function") ? leerSeleccionAlta() : null;
   var categorias = seleccion ? seleccion.categorias : idsMarcados("reg-cat-check");
   var subcategorias = seleccion ? seleccion.oficios.map(function (o) { return o.id; }) : idsMarcados("reg-sub-check");
-  var oficios = seleccion ? seleccion.oficios : subcategorias.map(function (id) { return { id: id, experiencia: "menos_1", requisitos: [] }; });
+  var oficios = seleccion ? seleccion.oficios : subcategorias.map(function (id) { return { id: id, experiencia: "menos_1", requisitos: [], tarifa: null }; });
+  var tarifa = typeof tarifaRepresentativa === "function"
+    ? tarifaRepresentativa(oficios, borradorAlta && borradorAlta.tarifaComun)
+    : null;
+  if (!tarifa) {
+    mostrarMensajeAuth("workerRegisterMsg", "Indica cuánto quieres cobrar por hora en el paso de experiencia.");
+    return;
+  }
   if (password.length < 8) {
     mostrarMensajeAuth("workerRegisterMsg", "La contraseña debe tener al menos 8 caracteres.");
     return;
@@ -785,6 +821,9 @@ async function handleWorkerRegistration(e) {
     latitud: coords[0],
     longitud: coords[1],
     tarifa_hora: tarifa,
+    radio_desplazamiento: (borradorAlta && borradorAlta.radio) || [],
+    carnet_conducir: !!(borradorAlta && borradorAlta.carnet),
+    coche_propio: !!(borradorAlta && borradorAlta.coche),
     categorias: categorias,
     subcategorias: subcategorias,
     oficios: oficios,
@@ -831,6 +870,9 @@ async function handleWorkerRegistration(e) {
       latitud: coords[0],
       longitud: coords[1],
       tarifa_hora: tarifa,
+      radio: metadatos.radio_desplazamiento,
+      carnet: metadatos.carnet_conducir,
+      coche: metadatos.coche_propio,
       categorias: categorias,
       subcategorias: subcategorias,
       oficios: oficios,
@@ -1401,7 +1443,6 @@ function populateEditProfileForm(cand) {
   document.getElementById("editPassword").value = "";
   document.getElementById("editProvincia").value = cand.prov || "";
   document.getElementById("editPoblacion").value = cand.city || "";
-  document.getElementById("editPrice").value = cand.price || "";
   marcarCategoriasEdicion(cand);
   var exp1 = cand.experience && cand.experience[0] ? cand.experience[0] : {};
   document.getElementById("editExp1Cargo").value = exp1.cargo || "";
@@ -1432,13 +1473,28 @@ async function saveWorkerProfileChanges(e) {
   var telefono = document.getElementById("editPhone").value.trim();
   var email = document.getElementById("editEmail").value.trim();
   var nuevaClave = document.getElementById("editPassword").value;
-  var provincia = document.getElementById("editProvincia").value.trim();
   var municipio = document.getElementById("editPoblacion").value.trim();
-  var tarifa = parseFloat(document.getElementById("editPrice").value);
+  var provincia = document.getElementById("editProvincia").value.trim();
+  var ciudad = typeof resolverCiudad === "function" ? resolverCiudad(municipio, provincia) : null;
+  if (!ciudad) {
+    alert("Elige una ciudad de la lista.");
+    return;
+  }
+  provincia = ciudad.provincia;
+  municipio = ciudad.nombre;
   var seleccion = (typeof leerSeleccionEdicion === "function") ? leerSeleccionEdicion() : null;
   var categorias = seleccion ? seleccion.categorias : idsMarcados("edit-cat-check");
   var subcategorias = seleccion ? seleccion.oficios.map(function (o) { return o.id; }) : idsMarcados("edit-sub-check");
   var oficios = seleccion ? seleccion.oficios : [];
+  var tarifa = typeof tarifaRepresentativa === "function" ? tarifaRepresentativa(oficios, null) : null;
+  if (!tarifa) {
+    alert("Indica una tarifa entre 6 y 50 €/hora en tus oficios.");
+    return;
+  }
+  if (!(borradorEdicion.radio || []).length) {
+    alert("Indica hasta dónde te desplazas.");
+    return;
+  }
   if (!categorias.length) {
     alert("Elige al menos una categoría principal.");
     return;
@@ -1475,14 +1531,23 @@ async function saveWorkerProfileChanges(e) {
       latitud: coords[0],
       longitud: coords[1],
       tarifa_hora: tarifa,
+      radio_desplazamiento: (borradorEdicion && borradorEdicion.radio) || [],
+      carnet_conducir: document.getElementById("editCarnet") ? document.getElementById("editCarnet").checked : false,
+      coche_propio: document.getElementById("editCoche") ? document.getElementById("editCoche").checked : false,
       experiencia: leerExperiencias("editExp"),
       foto_ruta: foto,
       galeria_rutas: galeria
     };
     if (publica) payloadPerfil.foto_publica_ruta = publica;
     var update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
-    if (update.error && payloadPerfil.foto_publica_ruta) {
+    if (update.error && payloadPerfil.foto_publica_ruta && /foto_publica_ruta/.test(update.error.message || "")) {
       delete payloadPerfil.foto_publica_ruta;
+      update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
+    }
+    if (update.error && /radio_desplazamiento|carnet_conducir|coche_propio/.test(update.error.message || "")) {
+      delete payloadPerfil.radio_desplazamiento;
+      delete payloadPerfil.carnet_conducir;
+      delete payloadPerfil.coche_propio;
       update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
     }
     if (update.error) throw update.error;
