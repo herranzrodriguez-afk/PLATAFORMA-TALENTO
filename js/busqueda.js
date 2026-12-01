@@ -1,5 +1,6 @@
 // Buscador de empresas sobre la vista pública (sin teléfono ni correo).
 var filtrosElegidos = { categorias: [], subcategorias: [], abiertas: [] };
+var requisitosMarcados = [];
 var modoResultados = "lista";
 var centroBusqueda = null;
 
@@ -10,8 +11,8 @@ function leerFiltrosBusqueda() {
   }
   var distancia = val("distanciaKm");
   var precio = parseFloat(val("precio"));
-  var requisitos = [];
-  document.querySelectorAll(".filtro-req:checked").forEach(function (el) { requisitos.push(el.value); });
+  podarRequisitosActivos();
+  var requisitos = requisitosMarcados.slice();
   var dias = [];
   document.querySelectorAll("#week .day-card").forEach(function (card, i) {
     var inicio = card.querySelector(".inicio") && card.querySelector(".inicio").value;
@@ -403,6 +404,68 @@ function pintarMapaBusqueda(lista, activos, shouldZoom) {
   }
 }
 
+function oficiosCubiertosPorFiltro() {
+  var ids = [];
+  (catalogo || []).forEach(function (cat) {
+    if (typeof familiaEntera === "function" && familiaEntera(filtrosElegidos, cat, "busqueda")) {
+      (cat.subcategorias || []).forEach(function (sub) { ids.push(sub.id); });
+      return;
+    }
+    if (typeof oficiosMarcados === "function") {
+      oficiosMarcados(filtrosElegidos, cat).forEach(function (id) { ids.push(id); });
+    }
+  });
+  return ids;
+}
+
+function requisitosAplicables() {
+  var vistos = {};
+  var salida = [];
+  oficiosCubiertosPorFiltro().forEach(function (id) {
+    var sub = null;
+    (catalogo || []).forEach(function (cat) {
+      (cat.subcategorias || []).forEach(function (item) { if (item.id === id) sub = item; });
+    });
+    (sub && sub.requisitos || []).forEach(function (reqId) {
+      if (reqId === "carne_c" || vistos[reqId]) return;
+      vistos[reqId] = true;
+      salida.push(reqId);
+    });
+  });
+  return salida;
+}
+
+function podarRequisitosActivos() {
+  var validos = {};
+  requisitosAplicables().forEach(function (id) { validos[id] = true; });
+  requisitosMarcados = requisitosMarcados.filter(function (id) { return validos[id] && id !== "carne_c"; });
+}
+
+function pintarFiltrosRequisito() {
+  var reqs = document.getElementById("filtroRequisitos");
+  if (!reqs) return;
+  podarRequisitosActivos();
+  reqs.textContent = "";
+  requisitosAplicables().forEach(function (id) {
+    var nombre = typeof requisitoPorId === "function" ? requisitoPorId(id).nombre : id;
+    var label = document.createElement("label");
+    label.className = "req-check";
+    var box = document.createElement("input");
+    box.type = "checkbox";
+    box.className = "filtro-req";
+    box.value = id;
+    box.checked = requisitosMarcados.indexOf(id) !== -1;
+    box.onchange = function () {
+      var pos = requisitosMarcados.indexOf(id);
+      if (box.checked && pos === -1) requisitosMarcados.push(id);
+      if (!box.checked && pos !== -1) requisitosMarcados.splice(pos, 1);
+    };
+    label.appendChild(box);
+    label.appendChild(document.createTextNode(" " + nombre));
+    reqs.appendChild(label);
+  });
+}
+
 function pintarBuscadorVisual() {
   if (!filtrosElegidos.abiertas) filtrosElegidos.abiertas = [];
   if (typeof pintarSelectorOficios === "function") {
@@ -410,26 +473,11 @@ function pintarBuscadorVisual() {
       modo: "busqueda",
       inputId: "busquedaTexto",
       placeholder: "Escribe un oficio, por ejemplo cocinero italiano",
-      aria: "Qué perfil buscas"
+      aria: "Qué perfil buscas",
+      alCambiar: function () { pintarFiltrosRequisito(); }
     });
   }
-  var reqs = document.getElementById("filtroRequisitos");
-  if (reqs && !reqs.dataset.listo) {
-    reqs.dataset.listo = "1";
-    var lista = (typeof REQUISITOS_RESPALDO !== "undefined") ? REQUISITOS_RESPALDO : [];
-    if (typeof requisitosCatalogo !== "undefined" && requisitosCatalogo.length) lista = requisitosCatalogo;
-    lista.forEach(function (req) {
-      var label = document.createElement("label");
-      label.className = "req-check";
-      var box = document.createElement("input");
-      box.type = "checkbox";
-      box.className = "filtro-req";
-      box.value = req.id;
-      label.appendChild(box);
-      label.appendChild(document.createTextNode(" " + req.nombre));
-      reqs.appendChild(label);
-    });
-  }
+  pintarFiltrosRequisito();
   var despl = document.getElementById("filtroDesplazamiento");
   if (despl && !despl.dataset.listo && typeof ET_RADIOS !== "undefined") {
     despl.dataset.listo = "1";
@@ -583,9 +631,8 @@ function aplicarBusquedaGuardada(f) {
   var coche = document.getElementById("filtroCoche");
   if (carnet) carnet.checked = !!f.carnet;
   if (coche) coche.checked = !!f.coche;
-  document.querySelectorAll(".filtro-req").forEach(function (el) {
-    el.checked = (f.requisitos || []).indexOf(el.value) !== -1;
-  });
+  requisitosMarcados = (f.requisitos || []).filter(function (id) { return id !== "carne_c"; });
+  podarRequisitosActivos();
   pintarBuscadorVisual();
   if (typeof closeCompanyDashboard === "function") closeCompanyDashboard();
   if (typeof scrollToCompanySection === "function") scrollToCompanySection();
