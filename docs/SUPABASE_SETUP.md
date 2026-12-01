@@ -27,13 +27,13 @@ Más abajo, en el paso 4, está cómo avisarlas (invitar por correo para que pon
 
 Si la tabla estaba vacía, no tienes a quién avisar. Aun así aplica las migraciones: la segunda borra la columna por si más adelante apareciera en un respaldo que alguien importe.
 
-## 1. Crear las tablas (tres consultas)
+## 1. Crear las tablas (cinco consultas)
 
 Abre el editor SQL:
 
 https://supabase.com/dashboard/project/aqkulibjdabcvsdtbwsi/sql/new
 
-Hay tres archivos en la carpeta `supabase/migrations/` del proyecto. Pégalos **enteros**, uno por uno, y pulsa **Run** después de cada uno. Espera a que diga Success antes del siguiente.
+Hay cinco archivos en la carpeta `supabase/migrations/` del proyecto. Pégalos **enteros**, uno por uno, y pulsa **Run** después de cada uno. Espera a que diga Success antes del siguiente. Si ya ejecutaste los tres primeros, solo tienes que añadir el 4 y el 5.
 
 1. `20261130160000_acceso_y_perfiles.sql`  
    Crea perfiles, el catálogo de categorías, las reglas de quién puede leer qué, y la vista pública del buscador (sin teléfono ni correo).
@@ -41,6 +41,10 @@ Hay tres archivos en la carpeta `supabase/migrations/` del proyecto. Pégalos **
    Copia los candidatos antiguos **sin** la contraseña a `candidatos_archivo` y borra las columnas que parecen una clave. Cierra la tabla vieja para que la web no pueda leerla.
 3. `20261130162000_archivos_privados.sql`  
    Crea el almacén privado de fotos y currículums. Cada persona solo entra en su carpeta.
+4. `20261130170000_catalogo_busqueda.sql`  
+   Sustituye el catálogo provisional por las familias de oficio (hostelería, promoción, eventos, retail, logística, limpieza, recepción, seguridad e industria), los requisitos (manipulador, TIP, carné C, carretillero), la experiencia por oficio y las búsquedas guardadas.
+5. `20261130171000_foto_publica.sql`  
+   Crea el almacén `candidatos-publicos` para una miniatura muy pequeña y borrosa que sale en las tarjetas. Si falla, el buscador sigue funcionando sin foto. En Storage → New bucket: nombre `candidatos-publicos`, **público**, límite 500 KB, y vuelve a ejecutar el archivo.
 
 Si la tercera consulta falla, las dos primeras pueden quedarse hechas. En ese caso crea el almacén a mano:
 
@@ -162,16 +166,13 @@ Esa marca no se puede poner desde el formulario. Si alguien la intenta cambiar d
 
 Puedes ser empresa y administrador a la vez. El área de empresa y el panel interno son entradas distintas.
 
-## 5. Catálogo de categorías (provisional)
+## 5. Catálogo de oficios
 
-El sector es de externalización de personal, no solo hostelería. Hay dos niveles:
+El alta y el buscador leen las tablas. La lista de partida (la del archivo 4) cubre hostelería, promoción, eventos, retail, logística, limpieza, recepción, seguridad e industria. Puedes cambiar nombres, desactivar filas o añadir oficios: la web enseña lo que esté con `activa` en true.
 
-- **categorias**: categoría principal (promotor, camarero, azafata…).
-- **subcategorias**: detalle (promotor de electrónica, cocinero italiano, barman de discoteca…).
+Cada subcategoría puede pedir un requisito (`requisitos` y `subcategoria_requisitos`): por ejemplo el carné de manipulador, el TIP, el carné C o el de carretillero. El candidato marca si lo tiene. No sube el documento todavía.
 
-Un candidato puede marcar varias categorías y varias subcategorías. El formulario de alta y el de “Editar mis datos” leen esta lista de la base de datos.
-
-Lo que hay ahora es un **marcador de posición** para que el formulario no esté vacío. La lista definitiva la pondrás tú. No está escrita en el JavaScript como lista oficial: si cambias las tablas, la web enseña lo que haya en Supabase.
+El código `id` no se cambia después (es el enlace con las fichas). El `nombre` y el `alias` sí. El `alias` sirve para que al escribir «cocinero italiano» salga «Cocinero de cocina italiana».
 
 Para editarla: Table Editor.
 
@@ -238,7 +239,7 @@ Tampoco hace falta `SUPABASE_URL`: ya está en `index.html`.
 
 Hazlo en una ventana de incógnito, en `https://yomeapunto.es` cuando el dominio ya apunte, o en la dirección de Vercel mientras tanto.
 
-1. **Soy candidato → Aún no estoy registrado.** Tienen que salir categorías y, al marcar una, sus subcategorías (Promotor de electrónica, Cocinero italiano, etc.).
+1. **Soy candidato → Aún no estoy registrado.** El alta va por pasos: familias grandes, oficios en pastillas, experiencia y carnés, zona y calendario, y al final la foto y el contacto. «Guardar y seguir después» recuerda el avance en ese móvil o ordenador.
 2. Completa el alta. Tiene que pedirte confirmar el correo. La contraseña no aparece en ninguna tabla tuya: en Table Editor, `perfiles_candidato` no tiene columna de contraseña.
 3. Abre el enlace del correo y entra. Recarga la página con F5: tienes que seguir dentro.
 4. Cambia la tarifa o una subcategoría, guarda, cierra sesión y vuelve a entrar. El cambio tiene que seguir ahí.
@@ -247,15 +248,15 @@ Hazlo en una ventana de incógnito, en `https://yomeapunto.es` cuando el dominio
 7. Con la cuenta de empresa, pulsa **Ver afluencia**. No debe entrar. Después del `update` del paso 4, sí.
 8. En el navegador, pestaña Red, no tiene que haber una petición que descargue `password` ni la tabla entera `candidatos`.
 
-El mapa, mientras no haya fichas completas, sigue enseñando ejemplos (y lo dice en el listado). Cuando hay candidatos reales con provincia, municipio y tarifa, el listado filtrado usa esos datos públicos, sin nombre ni teléfono.
+En el buscador, escribe `cocinero italiano`: tiene que sugerir Cocinero de cocina italiana. El mapa, sin filtros, agrupa cuántos candidatos reales hay por municipio. No enseña teléfonos. «Desbloquear contacto» sigue siendo un pago simulado: después del aviso, el contacto continúa oculto. Una empresa con sesión puede pulsar «Guardar búsqueda»; el aviso automático cuando entre alguien nuevo todavía no se envía.
+
+Para probar la preview de Vercel de esta rama: abre el enlace de despliegue del pull request (o `https://project-ob5e5.vercel.app` cuando esté publicada), en el móvil, en una ventana de incógnito.
 
 ## 9. Qué sigue siendo de demostración
 
-Para el siguiente bloque, no para este:
-
-- El buscador de dos niveles (filtrar por subcategoría) y las burbujas grandes del mapa (siguen siendo cifras de ejemplo).
-- Preseleccionados, historial de búsquedas, contrataciones y facturas del área de empresa.
-- El pago con tarjeta (sigue simulado; no se cobra y no desbloquea el contacto de verdad).
+- El pago con tarjeta: no se cobra y no enseña el teléfono ni el correo.
+- El aviso por email cuando un candidato nuevo encaja con una búsqueda guardada.
+- Preseleccionados, contrataciones y facturas del área de empresa.
 - Las cifras del panel de afluencia.
 - Métricas del candidato (apariciones, visitas) y el texto de “perfil verificado”.
 - Editar la ficha de empresa después del alta (se guarda al registrarse y se muestra; el formulario de edición vendrá después).
@@ -263,7 +264,7 @@ Para el siguiente bloque, no para este:
 
 ## Si algo sale mal
 
-- **“relation does not exist” o “schema cache”** al registrarte: no se han aplicado las consultas del paso 1, o falta recargar el proyecto un minuto. Vuelve a mirar que las tres digan Success.
+- **“relation does not exist” o “schema cache”** al registrarte: no se han aplicado las consultas del paso 1, o falta recargar el proyecto un minuto. Vuelve a mirar que las cinco digan Success.
 - **El enlace del correo dice que ha caducado o no abre la web:** revisa la Site URL, las Redirect URLs y que las plantillas del paso 3 sigan teniendo `token_hash` y `{{ .SiteURL }}`.
 - **El alta dice que el correo ya existe:** entra, o usa “He olvidado mi contraseña”. No crees otra cuenta con otra clave vieja.
 - **No ves categorías nuevas:** recarga la web. Salen las filas con `activa` en true.
