@@ -1,5 +1,5 @@
 // Buscador de empresas sobre la vista pública (sin teléfono ni correo).
-var filtrosElegidos = { categorias: [], subcategorias: [] };
+var filtrosElegidos = { categorias: [], subcategorias: [], abiertas: [] };
 var modoResultados = "lista";
 var centroBusqueda = null;
 
@@ -76,22 +76,52 @@ function solapaFechas(c, inicio, fin) {
   return ok / dias;
 }
 
+function familiasCompletasFiltro(f) {
+  var completas = [];
+  (f.categorias || []).forEach(function (catId) {
+    var cat = null;
+    (catalogo || []).some(function (item) { if (item.id === catId) cat = item; });
+    if (!cat) {
+      if (!(f.subcategorias || []).length) completas.push(catId);
+      return;
+    }
+    var tieneHijo = (cat.subcategorias || []).some(function (sub) {
+      return (f.subcategorias || []).indexOf(sub.id) !== -1;
+    });
+    if (!tieneHijo) completas.push(catId);
+  });
+  return completas;
+}
+
+function normalizarFiltrosGuardados(f) {
+  f = f || {};
+  var cats = (f.categorias || []).slice();
+  var subs = (f.subcategorias || []).slice();
+  if ((f.version || 0) >= 2 || !subs.length) return { categorias: cats, subcategorias: subs };
+  if (typeof categoriaDeSubcategoria !== "function") return { categorias: cats, subcategorias: subs };
+  var padres = {};
+  subs.forEach(function (id) {
+    var cat = categoriaDeSubcategoria(id);
+    if (cat) padres[cat.id] = true;
+  });
+  if (!Object.keys(padres).length) return { categorias: cats, subcategorias: subs };
+  return { categorias: cats.filter(function (id) { return padres[id]; }), subcategorias: subs };
+}
+
 function puntuarCandidato(c, f) {
   var total = 0;
   var logrado = 0;
   var coincide = true;
   var subs = c.subcategories || [];
   var cats = c.categories || [];
-  if (f.subcategorias.length) {
+  var completas = familiasCompletasFiltro(f);
+  var nOficios = (f.subcategorias || []).length;
+  if (nOficios || completas.length) {
     total += 4;
-    var comunes = f.subcategorias.filter(function (id) { return subs.indexOf(id) !== -1; });
-    if (comunes.length) logrado += 4 * (comunes.length / f.subcategorias.length);
-    else coincide = false;
-  } else if (f.categorias.length) {
-    total += 4;
-    var comunesCat = f.categorias.filter(function (id) { return cats.indexOf(id) !== -1; });
-    if (comunesCat.length) logrado += 4 * (comunesCat.length / f.categorias.length);
-    else coincide = false;
+    var aciertosOficio = (f.subcategorias || []).filter(function (id) { return subs.indexOf(id) !== -1; }).length;
+    var aciertosFam = completas.filter(function (id) { return cats.indexOf(id) !== -1; }).length;
+    if (!(aciertosOficio + aciertosFam)) coincide = false;
+    else logrado += 4 * ((aciertosOficio + aciertosFam) / (nOficios + completas.length));
   }
   if (f.provincia || f.municipio) {
     total += 3;
@@ -131,7 +161,8 @@ function puntuarCandidato(c, f) {
     var cumple = f.subcategorias.filter(function (id) {
       return subs.indexOf(id) !== -1 && experienciaCubre(expMap[id], f.experiencia);
     }).length;
-    if (!cumple) coincide = false;
+    var familiaOk = completas.some(function (id) { return cats.indexOf(id) !== -1; });
+    if (!cumple && !familiaOk) coincide = false;
     else logrado += 2 * (cumple / f.subcategorias.length);
   }
   if (f.requisitos.length) {
@@ -194,6 +225,17 @@ async function buscarTalento(shouldZoom) {
   pintarMapaBusqueda(activos ? lista : base, activos, shouldZoom);
 }
 
+function crearBadgeDemo(enFoto) {
+  var badge = document.createElement("span");
+  badge.className = "demo-badge" + (enFoto ? " demo-badge-foto" : "");
+  badge.textContent = "DEMO";
+  return badge;
+}
+
+function htmlBadgeDemo() {
+  return '<span class="demo-badge">DEMO</span>';
+}
+
 function pintarResultados(lista, activos) {
   var cont = document.getElementById("resultadosLista");
   var cuenta = document.getElementById("resultadosCuenta");
@@ -219,9 +261,14 @@ function pintarResultados(lista, activos) {
       foto.textContent = "👤";
     }
     var cuerpo = document.createElement("div");
+    var filaTitulo = document.createElement("div");
+    filaTitulo.className = "result-title";
     var titulo = document.createElement("strong");
     titulo.textContent = "Profesional disponible";
-    cuerpo.appendChild(titulo);
+    filaTitulo.appendChild(titulo);
+    if (c.esDemo) filaTitulo.appendChild(crearBadgeDemo(false));
+    cuerpo.appendChild(filaTitulo);
+    if (c.esDemo) foto.appendChild(crearBadgeDemo(true));
     var oficios = document.createElement("div");
     oficios.className = "result-tags";
     (c.subcategories || []).slice(0, 3).forEach(function (id) {
@@ -271,10 +318,11 @@ function pintarMapaBusqueda(lista, activos, shouldZoom) {
     lista.forEach(function (c) {
       if (!c.lat || !c.lng) return;
       var clave = (c.city || "") + "|" + (c.prov || "");
-      if (!grupos[clave]) grupos[clave] = { city: c.city, prov: c.prov, lat: 0, lng: 0, n: 0 };
+      if (!grupos[clave]) grupos[clave] = { city: c.city, prov: c.prov, lat: 0, lng: 0, n: 0, demo: 0 };
       grupos[clave].lat += Number(c.lat);
       grupos[clave].lng += Number(c.lng);
       grupos[clave].n += 1;
+      if (c.esDemo) grupos[clave].demo += 1;
     });
     Object.keys(grupos).forEach(function (clave) {
       var g = grupos[clave];
@@ -284,7 +332,8 @@ function pintarMapaBusqueda(lista, activos, shouldZoom) {
         personCount: g.n,
         icon: L.divIcon({ html: '<div class="bubble" title="' + escaparHtml(g.city) + '">' + g.n + "</div>", className: "" })
       });
-      marker.bindPopup("<strong>" + escaparHtml(g.city || "Zona") + "</strong><br>" + g.n + " profesionales");
+      var demoZona = g.demo ? "<br>" + htmlBadgeDemo() + " " + g.demo + (g.demo === 1 ? " perfil de demostración" : " perfiles de demostración") : "";
+      marker.bindPopup("<strong>" + escaparHtml(g.city || "Zona") + "</strong><br>" + g.n + " profesionales" + demoZona);
       populationLayer.addLayer(marker);
       bounds.push([lat, lng]);
     });
@@ -296,7 +345,8 @@ function pintarMapaBusqueda(lista, activos, shouldZoom) {
         icon: L.divIcon({ html: '<div class="bubble" title="Profesional">•</div>', className: "" })
       });
       var oficio = (c.subcategories && c.subcategories[0] && typeof nombreSubcategoria === "function") ? nombreSubcategoria(c.subcategories[0]) : "Profesional";
-      marker.bindPopup("<strong>" + escaparHtml(oficio) + "</strong><br>" + escaparHtml(c.city || "") + "<br>" + escaparHtml(c.price) + " €/h · " + escaparHtml(c.matchPercentage) + "%<br>Contacto protegido");
+      var demoPopup = c.esDemo ? " " + htmlBadgeDemo() : "";
+      marker.bindPopup("<strong>" + escaparHtml(oficio) + "</strong>" + demoPopup + "<br>" + escaparHtml(c.city || "") + "<br>" + escaparHtml(c.price) + " €/h · " + escaparHtml(c.matchPercentage) + "%<br>Contacto protegido");
       populationLayer.addLayer(marker);
       bounds.push([Number(c.lat), Number(c.lng)]);
     });
@@ -307,48 +357,15 @@ function pintarMapaBusqueda(lista, activos, shouldZoom) {
 }
 
 function pintarBuscadorVisual() {
-  var tarjetas = document.getElementById("busquedaTarjetas");
-  if (!tarjetas) return;
-  tarjetas.textContent = "";
-  (catalogo || []).forEach(function (cat) {
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "cat-card" + (filtrosElegidos.categorias.indexOf(cat.id) !== -1 ? " is-on" : "");
-    btn.innerHTML = '<span class="cat-card-icon"></span><strong></strong>';
-    btn.querySelector(".cat-card-icon").textContent = cat.icono || "•";
-    btn.querySelector("strong").textContent = cat.nombre;
-    btn.onclick = function () {
-      var i = filtrosElegidos.categorias.indexOf(cat.id);
-      if (i === -1) filtrosElegidos.categorias.push(cat.id);
-      else {
-        filtrosElegidos.categorias.splice(i, 1);
-        filtrosElegidos.subcategorias = filtrosElegidos.subcategorias.filter(function (id) {
-          return !(cat.subcategorias || []).some(function (s) { return s.id === id; });
-        });
-      }
-      pintarBuscadorVisual();
-    };
-    tarjetas.appendChild(btn);
-  });
-  var chips = document.getElementById("busquedaChips");
-  if (!chips) return;
-  chips.textContent = "";
-  (catalogo || []).forEach(function (cat) {
-    if (filtrosElegidos.categorias.indexOf(cat.id) === -1) return;
-    (cat.subcategorias || []).forEach(function (sub) {
-      var chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "oficio-chip" + (filtrosElegidos.subcategorias.indexOf(sub.id) !== -1 ? " is-on" : "");
-      chip.textContent = sub.nombre;
-      chip.onclick = function () {
-        var i = filtrosElegidos.subcategorias.indexOf(sub.id);
-        if (i === -1) filtrosElegidos.subcategorias.push(sub.id);
-        else filtrosElegidos.subcategorias.splice(i, 1);
-        pintarBuscadorVisual();
-      };
-      chips.appendChild(chip);
+  if (!filtrosElegidos.abiertas) filtrosElegidos.abiertas = [];
+  if (typeof pintarSelectorOficios === "function") {
+    pintarSelectorOficios("selectorBusqueda", filtrosElegidos, {
+      modo: "busqueda",
+      inputId: "busquedaTexto",
+      placeholder: "Escribe un oficio, por ejemplo cocinero italiano",
+      aria: "Qué perfil buscas"
     });
-  });
+  }
   var reqs = document.getElementById("filtroRequisitos");
   if (reqs && !reqs.dataset.listo) {
     reqs.dataset.listo = "1";
@@ -368,40 +385,8 @@ function pintarBuscadorVisual() {
   }
 }
 
-function elegirSugerencia(item) {
-  if (item.tipo === "categoria") {
-    if (filtrosElegidos.categorias.indexOf(item.id) === -1) filtrosElegidos.categorias.push(item.id);
-  } else {
-    if (item.categoriaId && filtrosElegidos.categorias.indexOf(item.categoriaId) === -1) filtrosElegidos.categorias.push(item.categoriaId);
-    if (filtrosElegidos.subcategorias.indexOf(item.id) === -1) filtrosElegidos.subcategorias.push(item.id);
-  }
-  var caja = document.getElementById("busquedaTexto");
-  var lista = document.getElementById("busquedaSugerencias");
-  if (caja) caja.value = "";
-  if (lista) lista.hidden = true;
-  pintarBuscadorVisual();
-}
-
 function iniciarBuscador() {
   pintarBuscadorVisual();
-  var caja = document.getElementById("busquedaTexto");
-  var lista = document.getElementById("busquedaSugerencias");
-  if (caja && lista && !caja.dataset.wired) {
-    caja.dataset.wired = "1";
-    caja.addEventListener("input", function () {
-      var items = (typeof buscarEnCatalogo === "function") ? buscarEnCatalogo(caja.value) : [];
-      lista.textContent = "";
-      if (!items.length) { lista.hidden = true; return; }
-      lista.hidden = false;
-      items.forEach(function (item) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = item.tipo === "categoria" ? item.nombre : (item.nombre + " · " + item.categoria);
-        btn.onclick = function () { elegirSugerencia(item); };
-        lista.appendChild(btn);
-      });
-    });
-  }
   document.querySelectorAll(".vista-toggle button").forEach(function (btn) {
     btn.onclick = function () {
       modoResultados = btn.dataset.vista;
@@ -438,6 +423,7 @@ async function guardarBusquedaActual() {
     empresa_id: currentProfile.id,
     nombre: nombre,
     filtros: {
+      version: 2,
       categorias: f.categorias,
       subcategorias: f.subcategorias,
       provincia: f.provincia,
@@ -492,8 +478,16 @@ async function cargarBusquedasGuardadas() {
 }
 
 function aplicarBusquedaGuardada(f) {
-  filtrosElegidos.categorias = (f.categorias || []).slice();
-  filtrosElegidos.subcategorias = (f.subcategorias || []).slice();
+  var normal = normalizarFiltrosGuardados(f);
+  filtrosElegidos.categorias = normal.categorias;
+  filtrosElegidos.subcategorias = normal.subcategorias;
+  var abiertas = {};
+  normal.categorias.forEach(function (id) { abiertas[id] = true; });
+  normal.subcategorias.forEach(function (id) {
+    var cat = typeof categoriaDeSubcategoria === "function" ? categoriaDeSubcategoria(id) : null;
+    if (cat) abiertas[cat.id] = true;
+  });
+  filtrosElegidos.abiertas = Object.keys(abiertas);
   function set(id, valor) {
     var el = document.getElementById(id);
     if (el) el.value = valor || "";

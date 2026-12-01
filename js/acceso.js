@@ -450,7 +450,8 @@ function candidatoPublicoDesdeFila(fila) {
     startDateRange: fila.fecha_inicio || "",
     endDateRange: fila.fecha_fin || "",
     experience: [],
-    reviews: []
+    reviews: [],
+    esDemo: fila.es_demo === true
   };
 }
 
@@ -612,7 +613,8 @@ async function cargarCandidatosPublicos() {
   if (!supabaseClient) return;
   var columnasNuevas = "id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin, experiencia, requisitos, foto_publica_ruta";
   var columnasBase = "id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin";
-  var res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas);
+  var res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas + ", es_demo");
+  if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas);
   if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasBase);
   if (res.error) {
     console.warn("Buscador público no disponible:", res.error.message);
@@ -742,7 +744,7 @@ async function guardarFichaCandidato(uid, campos) {
 
 async function handleWorkerRegistration(e) {
   e.preventDefault();
-  if (typeof pasoAltaActual === "function" && pasoAltaActual() < 4) {
+  if (typeof pasoAltaActual === "function" && pasoAltaActual() < 3) {
     if (typeof cambiarPasoAlta === "function") cambiarPasoAlta(1);
     return;
   }
@@ -983,15 +985,12 @@ function openCandidateAccessModal() {
     showWorkerPortalView(activeWorkerCandidate);
     return;
   }
-  document.getElementById("candidateAccessModal").style.display = "flex";
+  if (typeof closeCandidateAccessModal === "function") closeCandidateAccessModal();
+  if (typeof openLoginModal === "function") openLoginModal();
 }
 
 function openCompanyAccessModal() {
-  if (currentProfile && currentProfile.rol === "empresa") {
-    abrirDashboardEmpresa();
-    return;
-  }
-  document.getElementById("companyAccessModal").style.display = "flex";
+  openCompanyLoginModal();
 }
 
 function openCompanyLoginModal() {
