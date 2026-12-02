@@ -2,14 +2,12 @@
 var filtrosElegidos = { categorias: [], subcategorias: [], abiertas: [] };
 var requisitosMarcados = [];
 var modoResultados = "lista";
-var centroBusqueda = null;
 
 function leerFiltrosBusqueda() {
   function val(id) {
     var el = document.getElementById(id);
     return el ? String(el.value || "").trim() : "";
   }
-  var distancia = val("distanciaKm");
   var precio = parseFloat(val("precio"));
   podarRequisitosActivos();
   var requisitos = requisitosMarcados.slice();
@@ -38,7 +36,6 @@ function leerFiltrosBusqueda() {
     subcategorias: filtrosElegidos.subcategorias.slice(),
     provincia: provinciaTxt,
     municipio: ciudadTxt,
-    distanciaKm: distancia ? Number(distancia) : 0,
     fechaInicio: val("fechaInicio"),
     fechaFin: val("fechaFin"),
     precioMax: isNaN(precio) ? 0 : precio,
@@ -52,15 +49,7 @@ function leerFiltrosBusqueda() {
 }
 
 function filtrosActivos(f) {
-  return f.categorias.length || f.subcategorias.length || f.provincia || f.municipio || f.distanciaKm || f.fechaInicio || f.fechaFin || f.precioMax || f.experiencia || f.requisitos.length || f.dias.length || (f.radios && f.radios.length) || f.carnet || f.coche;
-}
-
-function haversineKm(aLat, aLng, bLat, bLng) {
-  var r = 6371;
-  var dLat = (bLat - aLat) * Math.PI / 180;
-  var dLng = (bLng - aLng) * Math.PI / 180;
-  var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(aLat * Math.PI / 180) * Math.cos(bLat * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-  return 2 * r * Math.asin(Math.min(1, Math.sqrt(x)));
+  return f.categorias.length || f.subcategorias.length || f.provincia || f.municipio || f.fechaInicio || f.fechaFin || f.precioMax || f.experiencia || f.requisitos.length || f.dias.length || (f.radios && f.radios.length) || f.carnet || f.coche;
 }
 
 function solapaFechas(c, inicio, fin) {
@@ -160,12 +149,6 @@ function puntuarCandidato(c, f) {
     else if (f.provincia && provOk) logrado += 1.5;
     else coincide = false;
   }
-  if (f.distanciaKm && centroBusqueda && c.lat && c.lng) {
-    total += 2;
-    var km = haversineKm(centroBusqueda.lat, centroBusqueda.lng, Number(c.lat), Number(c.lng));
-    if (km <= f.distanciaKm) logrado += 2;
-    else coincide = false;
-  }
   if (f.precioMax) {
     total += 2;
     var tarifaCandidato = tarifaVisible(c, f);
@@ -222,43 +205,8 @@ function puntuarCandidato(c, f) {
   return { coincide: coincide, porcentaje: porcentaje };
 }
 
-async function resolverCentroBusqueda(f) {
-  centroBusqueda = null;
-  if (!f.distanciaKm || !f.municipio) return;
-  var clave = normalizarTexto(f.municipio + " " + f.provincia);
-  if (!window.__geoCache) window.__geoCache = {};
-  if (window.__geoCache[clave]) {
-    centroBusqueda = window.__geoCache[clave];
-    return;
-  }
-  try {
-    var url = "https://geocoding-api.open-meteo.com/v1/search?count=5&language=es&countryCode=ES&name=" + encodeURIComponent(f.municipio);
-    var res = await fetch(url);
-    if (!res.ok) return;
-    var data = await res.json();
-    var lista = data.results || [];
-    var elegido = lista[0];
-    if (f.provincia) {
-      var prov = normalizarTexto(f.provincia);
-      var match = lista.find(function (r) { return normalizarTexto(r.admin1 || "").indexOf(prov) !== -1 || prov.indexOf(normalizarTexto(r.admin1 || "")) !== -1; });
-      if (match) elegido = match;
-    }
-    if (elegido) {
-      centroBusqueda = { lat: elegido.latitude, lng: elegido.longitude };
-      window.__geoCache[clave] = centroBusqueda;
-    }
-  } catch (e) {
-    centroBusqueda = null;
-  }
-}
-
 async function buscarTalento(shouldZoom) {
   var f = leerFiltrosBusqueda();
-  await resolverCentroBusqueda(f);
-  var nota = document.getElementById("notaDistancia");
-  if (nota) {
-    nota.hidden = !(f.distanciaKm && f.municipio && !centroBusqueda);
-  }
   var base = candidatosPublicos || [];
   var activos = filtrosActivos(f);
   var lista = base.map(function (c) {
@@ -550,7 +498,6 @@ async function guardarBusquedaActual() {
       subcategorias: f.subcategorias,
       provincia: f.provincia,
       municipio: f.municipio,
-      distanciaKm: f.distanciaKm,
       fechaInicio: f.fechaInicio,
       fechaFin: f.fechaFin,
       precioMax: f.precioMax,
@@ -619,7 +566,6 @@ function aplicarBusquedaGuardada(f) {
   }
   set("provincia", f.provincia);
   set("poblacion", f.municipio);
-  set("distanciaKm", f.distanciaKm || "");
   set("fechaInicio", f.fechaInicio);
   set("fechaFin", f.fechaFin);
   set("precio", f.precioMax || "");
