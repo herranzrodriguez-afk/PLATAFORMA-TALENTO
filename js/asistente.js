@@ -1,6 +1,11 @@
 // Asistente de alta del candidato y editor de oficios del portal.
-var borradorAlta = { paso: 0, categorias: [], oficios: {} };
-var borradorEdicion = { categorias: [], oficios: {} };
+var borradorAlta = { paso: 0, version: 2, categorias: [], oficios: {}, abiertas: [], radio: [], carnet: false, coche: false, tarifaModo: "todos", tarifaComun: null, tarifasRecordadas: {} };
+var borradorEdicion = { categorias: [], oficios: {}, abiertas: [], radio: [], carnet: false, coche: false, tarifaModo: "todos", tarifaComun: null, tarifasRecordadas: {} };
+var ET_RADIOS = [
+  { id: "misma_ciudad", nombre: "Misma ciudad" },
+  { id: "fuera_ciudad", nombre: "Fuera de mi ciudad" },
+  { id: "fuera_provincia", nombre: "Fuera de mi provincia" }
+];
 var CLAVE_BORRADOR = "et_borrador_alta_v1";
 
 function oficioVacio(id) {
@@ -11,8 +16,43 @@ function oficioVacio(id) {
   return { experiencia: "menos_1", requisitos: (sub && sub.requisitos) ? sub.requisitos.slice() : [] };
 }
 
+function estadoDeOficios(mapa) {
+  if (borradorAlta && borradorAlta.oficios === mapa) return borradorAlta;
+  if (borradorEdicion && borradorEdicion.oficios === mapa) return borradorEdicion;
+  return null;
+}
+
+function recordarTarifa(estado, id, valor) {
+  if (!estado.tarifasRecordadas) estado.tarifasRecordadas = {};
+  var n = Number(valor);
+  if (valor == null || valor === "" || isNaN(n)) delete estado.tarifasRecordadas[id];
+  else estado.tarifasRecordadas[id] = n;
+}
+
+function aplicarTarifaComun(estado) {
+  var n = Number(estado.tarifaComun);
+  if (isNaN(n)) return;
+  Object.keys(estado.oficios || {}).forEach(function (id) {
+    if (estado.oficios[id]) estado.oficios[id].tarifa = n;
+    recordarTarifa(estado, id, n);
+  });
+}
+
+function tarifaValida(valor) {
+  var n = Number(valor);
+  return !isNaN(n) && n >= 6 && n <= 50;
+}
+
 function asegurarOficio(mapa, id) {
-  if (!mapa[id]) mapa[id] = oficioVacio(id);
+  if (!mapa[id]) {
+    mapa[id] = oficioVacio(id);
+    var estado = estadoDeOficios(mapa);
+    if (estado && estado.tarifasRecordadas && estado.tarifasRecordadas[id] != null) {
+      mapa[id].tarifa = estado.tarifasRecordadas[id];
+    } else if (estado && estado.tarifaModo !== "detalle" && tarifaValida(estado.tarifaComun)) {
+      mapa[id].tarifa = Number(estado.tarifaComun);
+    }
+  }
   return mapa[id];
 }
 
@@ -25,6 +65,14 @@ function pintarAsistenteAlta() {
     var guardado = null;
     try { guardado = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || "null"); } catch (e) { guardado = null; }
     if (guardado && guardado.categorias) {
+      if (guardado.version !== 2 && typeof guardado.paso === "number" && guardado.paso > 0) guardado.paso = guardado.paso - 1;
+      if (guardado.paso > 3) guardado.paso = 3;
+      guardado.version = 2;
+      if (!guardado.oficios) guardado.oficios = {};
+      if (!guardado.abiertas) guardado.abiertas = [];
+      if (!guardado.radio) guardado.radio = [];
+      if (!guardado.tarifasRecordadas) guardado.tarifasRecordadas = {};
+      if (!guardado.tarifaModo) guardado.tarifaModo = "todos";
       borradorAlta = guardado;
       var aviso = document.getElementById("altaBorradorAviso");
       if (aviso) aviso.hidden = false;
@@ -38,17 +86,16 @@ function plantillaAsistente() {
     + '<div id="altaBorradorAviso" hidden style="background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;">Seguimos con el alta que guardaste en este dispositivo.</div>'
     + '<div id="altaProgreso" class="wizard-progress"></div>'
     + '<p id="altaPasoTitulo" class="wizard-step-title"></p>'
-    + '<div class="wizard-panel" data-paso="0"><div id="altaCards" class="cat-cards"></div></div>'
-    + '<div class="wizard-panel" data-paso="1">'
-    + '<input id="altaFiltroOficio" type="search" placeholder="Busca un oficio, por ejemplo cocinero italiano" style="width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;">'
-    + '<div id="altaChips" class="chip-list"></div></div>'
-    + '<div class="wizard-panel" data-paso="2"><div id="altaExperiencia"></div></div>'
-    + '<div class="wizard-panel" data-paso="3">'
+    + '<div class="wizard-panel" data-paso="0"><div id="altaSelector"></div></div>'
+    + '<div class="wizard-panel" data-paso="1"><div id="altaExperiencia"></div></div>'
+    + '<div class="wizard-panel" data-paso="2">'
     + '<div class="register-form-grid">'
-    + '<div class="form-group"><label>Provincia *</label><input id="regProvincia" list="provincias" placeholder="Ej. Madrid"></div>'
-    + '<div class="form-group"><label>Municipio *</label><input id="regPoblacion" list="poblaciones" placeholder="Ej. Getafe"></div>'
-    + '<div class="form-group"><label>Tarifa deseada (€/hora) *</label><input id="regPrice" type="number" min="6" max="50" step="0.5" placeholder="Ej. 11"></div>'
+    + '<div class="form-group"><label>Provincia *</label><input id="regProvincia" list="provincias" placeholder="Ej. Almería" autocomplete="off"></div>'
+    + '<div class="form-group"><label>Ciudad *</label><input id="regPoblacion" placeholder="Escribe y elige, por ejemplo Roquetas" autocomplete="off"></div>'
     + '</div>'
+    + '<div class="form-group" style="margin-top:10px;"><label>Radio de desplazamiento *</label><p class="wizard-hint" style="margin-top:0;">Puedes marcar más de una.</p><div id="regRadios" class="exp-choices"></div></div>'
+    + '<label class="req-check"><input type="checkbox" id="regCarnet"> Tengo carnet de conducir</label>'
+    + '<label class="req-check"><input type="checkbox" id="regCoche"> Tengo coche para desplazarme</label>'
     + '<div class="register-form-grid" style="margin-top:10px;">'
     + '<div class="form-group"><label>Disponible desde *</label><input id="regStartDate" type="date"></div>'
     + '<div class="form-group"><label>Disponible hasta *</label><input id="regEndDate" type="date"></div>'
@@ -56,7 +103,7 @@ function plantillaAsistente() {
     + '<p style="font-size:12px;color:#64748b;">Horario semanal que se repetirá en esas fechas. Luego podrás cambiar días sueltos en tu calendario.</p>'
     + '<div class="reg-week-grid" id="regWeekContainer"></div>'
     + '</div>'
-    + '<div class="wizard-panel" data-paso="4">'
+    + '<div class="wizard-panel" data-paso="3">'
     + '<p style="font-size:13px;color:#64748b;margin-top:0;">Tu teléfono y tu correo no los ve ninguna empresa hasta que pague por desbloquear el contacto.</p>'
     + '<div class="register-form-grid">'
     + '<div class="form-group"><label>Nombre y apellidos *</label><input id="regName" type="text" autocomplete="name"></div>'
@@ -65,7 +112,7 @@ function plantillaAsistente() {
     + '<div class="form-group"><label>Contraseña *</label><input id="regPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>'
     + '</div>'
     + '<div class="register-form-grid" style="margin-top:8px;">'
-    + '<div class="form-group"><label>Foto de perfil</label><div class="upload-box" onclick="document.getElementById(\'regPhotoInput\').click()"><span id="regPhotoLabel">Haz clic para subir una foto</span><input type="file" id="regPhotoInput" accept="image/*" onchange="handlePhotoPreview(this)"></div></div>'
+    + '<div class="form-group"><label>Foto de perfil (opcional)</label><div class="upload-box" onclick="document.getElementById(\'regPhotoInput\').click()"><span id="regPhotoLabel">Sin foto también puedes crear el perfil</span><input type="file" id="regPhotoInput" accept="image/*" onchange="handlePhotoPreview(this)"></div></div>'
     + '<div class="form-group"><label>Currículum (opcional)</label><div class="upload-box" onclick="document.getElementById(\'regCvInput\').click()"><span id="regCvLabel">PDF o Word</span><input type="file" id="regCvInput" accept=".pdf,.doc,.docx" onchange="handleCvSelect(this)"></div></div>'
     + '</div></div>'
     + '<div class="wizard-nav">'
@@ -80,10 +127,10 @@ function pintarPasoAlta() {
   if (!root || root.dataset.listo !== "1") return;
   var paso = borradorAlta.paso || 0;
   var progreso = document.getElementById("altaProgreso");
-  var titulos = ["Elige una o varias familias de oficio", "Marca los oficios que sabes hacer", "Años de experiencia y carnés", "Zona, tarifa y disponibilidad", "Foto y datos de contacto"];
+  var titulos = ["Busca tus oficios o abre una familia", "Experiencia, carnés y tarifa", "Zona y disponibilidad", "Foto y datos de contacto"];
   if (progreso) {
     progreso.innerHTML = "";
-    ["Oficios", "Detalle", "Experiencia", "Zona", "Contacto"].forEach(function (nombre, i) {
+    ["Oficios", "Experiencia", "Zona", "Contacto"].forEach(function (nombre, i) {
       var span = document.createElement("span");
       span.textContent = (i + 1) + ". " + nombre;
       if (i === paso) span.className = "is-current";
@@ -99,11 +146,17 @@ function pintarPasoAlta() {
   var atras = document.getElementById("altaAtras");
   var seguir = document.getElementById("altaSeguir");
   if (atras) atras.hidden = paso === 0;
-  if (seguir) seguir.textContent = paso === 4 ? "Crear mi perfil" : "Continuar";
-  if (paso === 0) pintarTarjetasOficio("altaCards", borradorAlta);
-  if (paso === 1) pintarChipsOficio("altaChips", "altaFiltroOficio", borradorAlta);
-  if (paso === 2) pintarExperienciaOficio("altaExperiencia", borradorAlta);
-  if (paso === 3 && typeof buildRegisterWeekGrid === "function") {
+  if (seguir) seguir.textContent = paso === 3 ? "Crear mi perfil" : "Continuar";
+  if (paso === 0 && typeof pintarSelectorOficios === "function") {
+    pintarSelectorOficios("altaSelector", borradorAlta, {
+      modo: "perfil",
+      inputId: "altaFiltroOficio",
+      placeholder: "Busca un oficio, por ejemplo cocinero italiano",
+      aria: "Buscar oficio para el alta"
+    });
+  }
+  if (paso === 1) pintarExperienciaOficio("altaExperiencia", borradorAlta);
+  if (paso === 2 && typeof buildRegisterWeekGrid === "function") {
     var cont = document.getElementById("regWeekContainer");
     if (cont && !cont.children.length) buildRegisterWeekGrid();
     var hoy = new Date();
@@ -113,10 +166,14 @@ function pintarPasoAlta() {
     var end = document.getElementById("regEndDate");
     if (ini && !ini.value) ini.value = borradorAlta.fechaInicio || hoy.toISOString().slice(0, 10);
     if (end && !end.value) end.value = borradorAlta.fechaFin || fin.toISOString().slice(0, 10);
-    ["regProvincia", "regPoblacion", "regPrice"].forEach(function (id) {
+    ["regProvincia", "regPoblacion"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el && !el.value && borradorAlta[id]) el.value = borradorAlta[id];
     });
+    pintarRadiosDesplazamiento("regRadios", borradorAlta);
+    enlazarCheckAlta("regCarnet", "carnet");
+    enlazarCheckAlta("regCoche", "coche");
+    if (typeof prepararCamposCiudad === "function") prepararCamposCiudad();
   }
   if (!root.dataset.wired) {
     root.dataset.wired = "1";
@@ -130,7 +187,7 @@ function cambiarPasoAlta(delta) {
   if (delta > 0 && !validarPasoAlta(borradorAlta.paso || 0)) return;
   recogerCamposAlta();
   var siguiente = (borradorAlta.paso || 0) + delta;
-  if (siguiente > 4) {
+  if (siguiente > 3) {
     document.getElementById("registerWorkerForm").requestSubmit();
     return;
   }
@@ -140,18 +197,29 @@ function cambiarPasoAlta(delta) {
 
 function validarPasoAlta(paso) {
   mostrarMensajeAuth("workerRegisterMsg", "");
-  if (paso === 0 && !borradorAlta.categorias.length) {
-    mostrarMensajeAuth("workerRegisterMsg", "Elige al menos una familia de oficio.");
+  if (paso === 0 && !Object.keys(borradorAlta.oficios || {}).length) {
+    mostrarMensajeAuth("workerRegisterMsg", "Elige al menos un oficio. Puedes buscarlo o marcar toda la familia.");
     return false;
   }
-  if (paso === 1 && !Object.keys(borradorAlta.oficios).length) {
-    mostrarMensajeAuth("workerRegisterMsg", "Marca al menos un oficio.");
+  if (paso === 1 && !validarTarifas(borradorAlta)) {
+    mostrarMensajeAuth("workerRegisterMsg", "Indica una tarifa entre 6 y 50 €/hora. Puedes usar la misma para todos los oficios o detallar cada uno.");
     return false;
   }
-  if (paso === 3) {
+  if (paso === 2) {
     recogerCamposAlta();
-    if (!borradorAlta.regProvincia || !borradorAlta.regPoblacion || !borradorAlta.regPrice) {
-      mostrarMensajeAuth("workerRegisterMsg", "Indica provincia, municipio y tarifa por hora.");
+    var ciudad = typeof resolverCiudad === "function" ? resolverCiudad(borradorAlta.regPoblacion, borradorAlta.regProvincia) : null;
+    if (!borradorAlta.regProvincia || !ciudad) {
+      mostrarMensajeAuth("workerRegisterMsg", "Elige la provincia y una ciudad de la lista. Si escribes «ro» en Almería, elige Roquetas de Mar.");
+      return false;
+    }
+    borradorAlta.regPoblacion = ciudad.nombre;
+    borradorAlta.regProvincia = ciudad.provincia;
+    var pob = document.getElementById("regPoblacion");
+    var prov = document.getElementById("regProvincia");
+    if (pob) pob.value = ciudad.nombre;
+    if (prov) prov.value = ciudad.provincia;
+    if (!borradorAlta.radio || !borradorAlta.radio.length) {
+      mostrarMensajeAuth("workerRegisterMsg", "Indica hasta dónde te desplazas. Puedes marcar más de una opción.");
       return false;
     }
     if (!document.getElementById("regStartDate").value || !document.getElementById("regEndDate").value) {
@@ -163,14 +231,65 @@ function validarPasoAlta(paso) {
 }
 
 function recogerCamposAlta() {
-  ["regProvincia", "regPoblacion", "regPrice", "regName", "regPhone", "regEmail"].forEach(function (id) {
+  ["regProvincia", "regPoblacion", "regName", "regPhone", "regEmail"].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) borradorAlta[id] = el.value.trim();
   });
+  var carnet = document.getElementById("regCarnet");
+  var coche = document.getElementById("regCoche");
+  if (carnet) borradorAlta.carnet = carnet.checked;
+  if (coche) borradorAlta.coche = coche.checked;
   var ini = document.getElementById("regStartDate");
   var fin = document.getElementById("regEndDate");
   if (ini) borradorAlta.fechaInicio = ini.value;
   if (fin) borradorAlta.fechaFin = fin.value;
+}
+
+function enlazarCheckAlta(id, campo) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  if (el.dataset.wired !== "1") {
+    el.dataset.wired = "1";
+    el.addEventListener("change", function () { borradorAlta[campo] = el.checked; });
+  }
+  if (document.activeElement !== el) el.checked = !!borradorAlta[campo];
+}
+
+function pintarRadiosDesplazamiento(contenedorId, estado) {
+  var cont = document.getElementById(contenedorId);
+  if (!cont) return;
+  if (!estado.radio) estado.radio = [];
+  cont.textContent = "";
+  ET_RADIOS.forEach(function (op) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "oficio-chip" + (estado.radio.indexOf(op.id) !== -1 ? " is-on" : "");
+    b.textContent = op.nombre;
+    b.onclick = function () {
+      var i = estado.radio.indexOf(op.id);
+      if (i === -1) estado.radio.push(op.id);
+      else estado.radio.splice(i, 1);
+      pintarRadiosDesplazamiento(contenedorId, estado);
+    };
+    cont.appendChild(b);
+  });
+}
+
+function validarTarifas(estado) {
+  if (!estado) return false;
+  if (estado.tarifaModo === "detalle") {
+    return Object.keys(estado.oficios || {}).every(function (id) { return tarifaValida(estado.oficios[id] && estado.oficios[id].tarifa); });
+  }
+  if (!tarifaValida(estado.tarifaComun)) return false;
+  aplicarTarifaComun(estado);
+  return true;
+}
+
+function tarifaRepresentativa(oficios, comun) {
+  var nums = (oficios || []).map(function (o) { return Number(o.tarifa); }).filter(function (n) { return !isNaN(n) && n > 0; });
+  if (nums.length) return Math.min.apply(null, nums);
+  var c = Number(comun);
+  return isNaN(c) ? null : c;
 }
 
 function guardarBorradorAlta() {
@@ -186,99 +305,25 @@ function guardarBorradorAlta() {
 function leerSeleccionAlta() {
   var oficios = Object.keys(borradorAlta.oficios || {}).map(function (id) {
     var item = borradorAlta.oficios[id];
-    return { id: id, experiencia: item.experiencia || "menos_1", requisitos: item.requisitos || [] };
+    return { id: id, experiencia: item.experiencia || "menos_1", requisitos: item.requisitos || [], tarifa: item.tarifa != null && item.tarifa !== "" ? Number(item.tarifa) : null };
   });
   return { categorias: (borradorAlta.categorias || []).slice(), oficios: oficios };
 }
 
 function pasoAltaActual() {
-  return document.getElementById("asistenteAlta") ? (borradorAlta.paso || 0) : 4;
+  return document.getElementById("asistenteAlta") ? (borradorAlta.paso || 0) : 3;
 }
 
 function olvidarBorradorAlta() {
   try { localStorage.removeItem(CLAVE_BORRADOR); } catch (e) {}
 }
 
-function pintarTarjetasOficio(contenedorId, estado) {
-  var cont = document.getElementById(contenedorId);
-  if (!cont) return;
-  cont.textContent = "";
-  (catalogo || []).forEach(function (cat) {
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "cat-card" + (estado.categorias.indexOf(cat.id) !== -1 ? " is-on" : "");
-    btn.innerHTML = '<span class="cat-card-icon"></span><strong></strong>';
-    btn.querySelector(".cat-card-icon").textContent = cat.icono || "•";
-    btn.querySelector("strong").textContent = cat.nombre;
-    btn.onclick = function () {
-      var i = estado.categorias.indexOf(cat.id);
-      if (i === -1) estado.categorias.push(cat.id);
-      else {
-        estado.categorias.splice(i, 1);
-        Object.keys(estado.oficios).forEach(function (id) {
-          var pertenece = (cat.subcategorias || []).some(function (s) { return s.id === id; });
-          if (pertenece) delete estado.oficios[id];
-        });
-      }
-      pintarTarjetasOficio(contenedorId, estado);
-      if (contenedorId === "editCards") pintarChipsOficio("editChips", "editFiltroOficio", estado);
-    };
-    cont.appendChild(btn);
-  });
-}
-
-function pintarChipsOficio(contenedorId, filtroId, estado) {
-  var cont = document.getElementById(contenedorId);
-  if (!cont) return;
-  var filtro = "";
-  var input = document.getElementById(filtroId);
-  if (input) {
-    filtro = normalizarTexto(input.value);
-    if (!input.dataset.wired) {
-      input.dataset.wired = "1";
-      input.addEventListener("input", function () { pintarChipsOficio(contenedorId, filtroId, estado); });
-    }
-  }
-  cont.textContent = "";
-  var alguno = false;
-  (catalogo || []).forEach(function (cat) {
-    if (estado.categorias.indexOf(cat.id) === -1) return;
-    (cat.subcategorias || []).forEach(function (sub) {
-      var texto = normalizarTexto(sub.nombre + " " + (sub.alias || ""));
-      if (filtro && texto.indexOf(filtro) === -1 && normalizarTexto(cat.nombre).indexOf(filtro) === -1) return;
-      alguno = true;
-      var chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "oficio-chip" + (estado.oficios[sub.id] ? " is-on" : "");
-      chip.textContent = sub.nombre;
-      chip.onclick = function () {
-        if (estado.oficios[sub.id]) delete estado.oficios[sub.id];
-        else asegurarOficio(estado.oficios, sub.id);
-        pintarChipsOficio(contenedorId, filtroId, estado);
-        if (contenedorId === "editChips") pintarExperienciaOficio("editExperiencia", estado);
-      };
-      cont.appendChild(chip);
-    });
-  });
-  if (!estado.categorias.length) {
-    cont.textContent = "";
-    var p = document.createElement("p");
-    p.className = "wizard-hint";
-    p.textContent = "Primero elige una familia de oficio.";
-    cont.appendChild(p);
-  } else if (!alguno) {
-    var vacio = document.createElement("p");
-    vacio.className = "wizard-hint";
-    vacio.textContent = "Ningún oficio coincide con esa búsqueda.";
-    cont.appendChild(vacio);
-  }
-}
-
 function pintarExperienciaOficio(contenedorId, estado) {
   var cont = document.getElementById(contenedorId);
   if (!cont) return;
   cont.textContent = "";
-  var ids = Object.keys(estado.oficios);
+  var ids = Object.keys(estado.oficios || {});
+  cont.appendChild(bloqueTarifa(estado, contenedorId));
   if (!ids.length) {
     var p = document.createElement("p");
     p.className = "wizard-hint";
@@ -288,8 +333,11 @@ function pintarExperienciaOficio(contenedorId, estado) {
   }
   ids.forEach(function (id) {
     var sub = null;
+    var catPadre = null;
     (catalogo || []).forEach(function (cat) {
-      (cat.subcategorias || []).forEach(function (s) { if (s.id === id) sub = s; });
+      (cat.subcategorias || []).forEach(function (s) {
+        if (s.id === id) { sub = s; catPadre = cat; }
+      });
     });
     var datos = asegurarOficio(estado.oficios, id);
     var bloque = document.createElement("div");
@@ -297,6 +345,30 @@ function pintarExperienciaOficio(contenedorId, estado) {
     var h = document.createElement("strong");
     h.textContent = sub ? sub.nombre : id;
     bloque.appendChild(h);
+    if (catPadre) {
+      var familia = document.createElement("span");
+      familia.className = "exp-cat";
+      familia.textContent = catPadre.nombre;
+      bloque.appendChild(familia);
+    }
+    if (estado.tarifaModo === "detalle") {
+      var precio = document.createElement("label");
+      precio.className = "req-check";
+      precio.appendChild(document.createTextNode("Tarifa de este oficio (€/hora) "));
+      var caja = document.createElement("input");
+      caja.type = "number";
+      caja.min = "6";
+      caja.max = "50";
+      caja.step = "0.5";
+      caja.value = datos.tarifa != null ? datos.tarifa : "";
+      caja.style.cssText = "width:100px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;";
+      caja.addEventListener("input", function () {
+        datos.tarifa = caja.value === "" ? null : Number(caja.value);
+        recordarTarifa(estado, id, datos.tarifa);
+      });
+      precio.appendChild(caja);
+      bloque.appendChild(precio);
+    }
     var fila = document.createElement("div");
     fila.className = "exp-choices";
     ET_EXPERIENCIA.forEach(function (op) {
@@ -329,6 +401,81 @@ function pintarExperienciaOficio(contenedorId, estado) {
   });
 }
 
+function bloqueTarifa(estado, contenedorId) {
+  if (!estado.tarifaModo) estado.tarifaModo = "todos";
+  var caja = document.createElement("div");
+  caja.className = "tarifa-caja";
+  var titulo = document.createElement("p");
+  titulo.textContent = "¿Cuánto quieres cobrar por hora?";
+  caja.appendChild(titulo);
+  var modos = document.createElement("div");
+  modos.className = "exp-choices";
+  [
+    { id: "todos", nombre: "Para todos mis oficios quiero cobrar lo mismo" },
+    { id: "detalle", nombre: "Quiero detallar el precio de cada oficio" }
+  ].forEach(function (op) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "oficio-chip" + (estado.tarifaModo === op.id ? " is-on" : "");
+    b.textContent = op.nombre;
+    b.onclick = function () {
+      estado.tarifaModo = op.id;
+      if (op.id === "todos") aplicarTarifaComun(estado);
+      pintarExperienciaOficio(contenedorId, estado);
+    };
+    modos.appendChild(b);
+  });
+  caja.appendChild(modos);
+  if (estado.tarifaModo !== "detalle") {
+    var linea = document.createElement("div");
+    linea.className = "tarifa-linea";
+    var etiqueta = document.createElement("span");
+    etiqueta.textContent = "Para todos mis oficios quiero cobrar";
+    var input = document.createElement("input");
+    input.type = "number";
+    input.min = "6";
+    input.max = "50";
+    input.step = "0.5";
+    input.placeholder = "Ej. 11";
+    input.value = estado.tarifaComun != null ? estado.tarifaComun : "";
+    input.addEventListener("input", function () {
+      estado.tarifaComun = input.value === "" ? null : Number(input.value);
+      aplicarTarifaComun(estado);
+    });
+    var euro = document.createElement("span");
+    euro.textContent = "€/hora";
+    linea.appendChild(etiqueta);
+    linea.appendChild(input);
+    linea.appendChild(euro);
+    caja.appendChild(linea);
+  }
+  return caja;
+}
+
+function inferirModoTarifa(estado, precioGlobal) {
+  var ids = Object.keys(estado.oficios || {});
+  var valores = ids.map(function (id) {
+    var t = estado.oficios[id] && estado.oficios[id].tarifa;
+    return t == null || t === "" ? null : Number(t);
+  }).filter(function (n) { return n != null && !isNaN(n); });
+  if (!valores.length) {
+    estado.tarifaModo = "todos";
+    estado.tarifaComun = precioGlobal != null && precioGlobal !== "" ? Number(precioGlobal) : null;
+    if (tarifaValida(estado.tarifaComun)) aplicarTarifaComun(estado);
+    return;
+  }
+  var iguales = valores.length === ids.length && valores.every(function (n) { return n === valores[0]; });
+  if (iguales) {
+    estado.tarifaModo = "todos";
+    estado.tarifaComun = valores[0];
+  } else {
+    estado.tarifaModo = "detalle";
+    estado.tarifaComun = valores[0];
+  }
+  ids.forEach(function (id) {
+    if (estado.oficios[id] && estado.oficios[id].tarifa != null) recordarTarifa(estado, id, estado.oficios[id].tarifa);
+  });
+}
 function pintarEditorOficios() {
   var root = document.getElementById("asistenteEdicion");
   if (!root) return;
@@ -336,34 +483,51 @@ function pintarEditorOficios() {
     root.dataset.listo = "1";
     root.innerHTML = ''
       + '<div class="register-section-title">Oficios</div>'
-      + '<p style="font-size:13px;color:#64748b;margin-top:0;">Toca las familias y después los oficios. En cada uno indica la experiencia y los carnés que tengas.</p>'
-      + '<div id="editCards" class="cat-cards"></div>'
-      + '<input id="editFiltroOficio" type="search" placeholder="Filtra oficios" style="width:100%;margin:12px 0;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;">'
-      + '<div id="editChips" class="chip-list"></div>'
+      + '<p style="font-size:13px;color:#64748b;margin-top:0;">Busca un oficio de cualquier familia o abre las tarjetas para mirar. Arriba queda lo que hayas elegido.</p>'
+      + '<div id="editSelector"></div>'
       + '<div id="editExperiencia" style="margin-top:14px;"></div>';
   }
-  pintarTarjetasOficio("editCards", borradorEdicion);
-  pintarChipsOficio("editChips", "editFiltroOficio", borradorEdicion);
+  if (typeof pintarSelectorOficios === "function") {
+    pintarSelectorOficios("editSelector", borradorEdicion, {
+      modo: "perfil",
+      inputId: "editFiltroOficio",
+      placeholder: "Busca un oficio, por ejemplo barman o almacén",
+      aria: "Buscar oficio del perfil",
+      alCambiar: function () { pintarExperienciaOficio("editExperiencia", borradorEdicion); }
+    });
+  }
   pintarExperienciaOficio("editExperiencia", borradorEdicion);
 }
 
 function cargarEditorOficios(cand) {
-  borradorEdicion = { categorias: (cand && cand.categories) ? cand.categories.slice() : [], oficios: {} };
+  borradorEdicion = { categorias: (cand && cand.categories) ? cand.categories.slice() : [], oficios: {}, abiertas: [] };
   var mapa = (cand && cand.oficios) || {};
   Object.keys(mapa).forEach(function (id) {
     borradorEdicion.oficios[id] = {
       experiencia: mapa[id].experiencia || "menos_1",
-      requisitos: (mapa[id].requisitos || []).slice()
+      requisitos: (mapa[id].requisitos || []).slice(),
+      tarifa: mapa[id].tarifa != null && mapa[id].tarifa !== "" ? Number(mapa[id].tarifa) : null
     };
   });
   (cand && cand.subcategories || []).forEach(function (id) { asegurarOficio(borradorEdicion.oficios, id); });
+  borradorEdicion.abiertas = (borradorEdicion.categorias || []).slice();
+  borradorEdicion.radio = (cand && cand.radio) ? cand.radio.slice() : [];
+  borradorEdicion.carnet = !!(cand && cand.carnetConducir);
+  borradorEdicion.coche = !!(cand && cand.cochePropio);
+  if (!borradorEdicion.tarifasRecordadas) borradorEdicion.tarifasRecordadas = {};
+  inferirModoTarifa(borradorEdicion, cand && cand.price);
+  pintarRadiosDesplazamiento("editRadios", borradorEdicion);
+  var carnet = document.getElementById("editCarnet");
+  var coche = document.getElementById("editCoche");
+  if (carnet) carnet.checked = !!borradorEdicion.carnet;
+  if (coche) coche.checked = !!borradorEdicion.coche;
   pintarEditorOficios();
 }
 
 function leerSeleccionEdicion() {
   var oficios = Object.keys(borradorEdicion.oficios || {}).map(function (id) {
     var item = borradorEdicion.oficios[id];
-    return { id: id, experiencia: item.experiencia || "menos_1", requisitos: item.requisitos || [] };
+    return { id: id, experiencia: item.experiencia || "menos_1", requisitos: item.requisitos || [], tarifa: item.tarifa != null && item.tarifa !== "" ? Number(item.tarifa) : null };
   });
   return { categorias: (borradorEdicion.categorias || []).slice(), oficios: oficios };
 }

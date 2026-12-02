@@ -27,13 +27,13 @@ Más abajo, en el paso 4, está cómo avisarlas (invitar por correo para que pon
 
 Si la tabla estaba vacía, no tienes a quién avisar. Aun así aplica las migraciones: la segunda borra la columna por si más adelante apareciera en un respaldo que alguien importe.
 
-## 1. Crear las tablas (cinco consultas)
+## 1. Crear las tablas (siete consultas)
 
 Abre el editor SQL:
 
 https://supabase.com/dashboard/project/aqkulibjdabcvsdtbwsi/sql/new
 
-Hay cinco archivos en la carpeta `supabase/migrations/` del proyecto. Pégalos **enteros**, uno por uno, y pulsa **Run** después de cada uno. Espera a que diga Success antes del siguiente. Si ya ejecutaste los tres primeros, solo tienes que añadir el 4 y el 5.
+Hay siete archivos en la carpeta `supabase/migrations/` del proyecto. Pégalos **enteros**, uno por uno, y pulsa **Run** después de cada uno. Espera a que diga Success antes del siguiente. Si ya ejecutaste hasta el sexto, solo tienes que añadir el séptimo.
 
 1. `20261130160000_acceso_y_perfiles.sql`  
    Crea perfiles, el catálogo de categorías, las reglas de quién puede leer qué, y la vista pública del buscador (sin teléfono ni correo).
@@ -45,6 +45,10 @@ Hay cinco archivos en la carpeta `supabase/migrations/` del proyecto. Pégalos *
    Sustituye el catálogo provisional por las familias de oficio (hostelería, promoción, eventos, retail, logística, limpieza, recepción, seguridad e industria), los requisitos (manipulador, TIP, carné C, carretillero), la experiencia por oficio y las búsquedas guardadas.
 5. `20261130171000_foto_publica.sql`  
    Crea el almacén `candidatos-publicos` para una miniatura muy pequeña y borrosa que sale en las tarjetas. Si falla, el buscador sigue funcionando sin foto. En Storage → New bucket: nombre `candidatos-publicos`, **público**, límite 500 KB, y vuelve a ejecutar el archivo.
+6. `20261201120000_es_demo.sql`  
+   Añade `perfiles.es_demo` (si no existe) y lo enseña en `v_candidatos_publicos`. La web pone la etiqueta DEMO en las tarjetas y en el mapa. No añade nombre, teléfono ni correo. Desde la web nadie puede marcarse como demo; se cambia en el editor SQL.
+7. `20261201143000_desplazamiento_y_tarifas.sql`  
+   Después del archivo 6. Añade el radio de desplazamiento, el carnet, el coche y el precio por oficio. No cambia las filas que ya existen: si un oficio no tiene precio, el buscador sigue usando la tarifa general. No hace falta un update de los candidatos demo.
 
 Si la tercera consulta falla, las dos primeras pueden quedarse hechas. En ese caso crea el almacén a mano:
 
@@ -61,9 +65,9 @@ No ejecutes trozos sueltos. Si una consulta falla, no sigas: copia el mensaje ro
 - Un candidato solo lee y modifica su ficha.
 - Una empresa solo lee y modifica la suya.
 - Una empresa **no** puede leer el correo, el teléfono, la foto ni el CV de un candidato. El negocio es pagar para desbloquear el contacto, y eso todavía no está conectado (el pago de la web sigue siendo una simulación).
-- Para el mapa y la búsqueda hay una vista, `v_candidatos_publicos`, que solo saca categoría, subcategoría, provincia, municipio, tarifa y disponibilidad.
+- Para el mapa y la búsqueda hay una vista, `v_candidatos_publicos`, que solo saca categoría, subcategoría, provincia, municipio, tarifa, disponibilidad y si el perfil es de prueba (`es_demo`). No saca nombre, teléfono ni correo.
 - El catálogo de categorías lo puede leer cualquiera (hace falta para el formulario). Solo un administrador puede cambiarlo.
-- Nadie puede marcarse a sí mismo como administrador desde la web.
+- Nadie puede marcarse a sí mismo como administrador ni como perfil demo desde la web.
 
 ## 2. Activar el acceso por correo
 

@@ -834,13 +834,18 @@ body {
 .auth-msg.info { display: none; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; }
 </style>
 <style>
-.cat-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cat-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:16px;padding:14px;min-height:84px;cursor:pointer;font:inherit;color:#0f172a}
-.cat-card strong{font-size:14px;line-height:1.3}
-.cat-card-icon{font-size:22px}
-.cat-card.is-on{border-color:#4f46e5;background:#eef2ff;box-shadow:0 0 0 2px #c7d2fe}
-.chip-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.oficio-chip{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:650;cursor:pointer;color:#334155}
+.cat-cards{display:block;margin-top:10px}
+.cat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.cat-card{display:flex;flex-direction:row;align-items:center;gap:6px;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 10px;min-height:0;cursor:pointer;font:inherit;color:#0f172a}
+.cat-card strong{font-size:12.5px;line-height:1.25;font-weight:750}
+.cat-card-icon{font-size:16px;flex:none}
+.cat-card{position:relative}
+.cat-card.is-on,.cat-card.is-open{border-color:#4f46e5;background:#eef2ff;box-shadow:0 0 0 2px #c7d2fe}
+.cat-card.has-sel{border-color:#a5b4fc}
+.cat-card.is-open.has-sel{border-color:#4f46e5}
+.cat-card-check{margin-left:auto;color:#4f46e5;font-weight:800;font-size:12px}
+.chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.oficio-chip{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:650;cursor:pointer;color:#334155}
 .oficio-chip.is-on{background:#4f46e5;color:#fff;border-color:#4f46e5}
 .wizard-progress{display:flex;gap:6px;overflow:auto;margin-bottom:12px}
 .wizard-progress span{flex:1;min-width:72px;text-align:center;font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;border-radius:999px;padding:7px 6px}
@@ -856,21 +861,46 @@ body {
 .exp-block strong{display:block;margin-bottom:8px}
 .exp-choices{display:flex;flex-wrap:wrap;gap:8px}
 .req-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:8px;color:#334155}
-.sugerencias{display:flex;flex-direction:column;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-top:6px;background:#fff}
+.sugerencias{display:flex;flex-direction:column;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-top:6px;background:#fff;position:relative;z-index:5}
+.sugerencias[hidden]{display:none !important}
 .sugerencias button{text-align:left;background:#fff;border:0;border-bottom:1px solid #f1f5f9;padding:12px 14px;cursor:pointer;font-size:14px}
 .vista-toggle{display:flex;gap:8px;justify-content:center;margin:16px 0}
 .vista-toggle button{border:1px solid #c7d2fe;background:#fff;color:#4338ca;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer}
 .vista-toggle button.is-on{background:#4f46e5;color:#fff}
+.selector-buscador{position:relative}
+.selector-input,#busquedaTexto{width:100%;padding:14px 16px;border:1px solid #cbd5e1;border-radius:14px;font-size:16px;font-family:inherit}
+.sel-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sel-tags:empty{display:none}
+.sel-tags-label{width:100%;margin:0;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#64748b}
+.sel-tag{display:flex;align-items:center;gap:8px;max-width:100%;background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:6px 6px 6px 12px;color:#312e81}
+.sel-tag-name{display:block;font-size:13px;font-weight:800;line-height:1.2}
+.sel-tag-cat{display:block;font-size:11px;font-weight:650;line-height:1.2;color:#4f46e5}
+.sel-tag button{width:36px;height:36px;border:0;border-radius:999px;background:#fff;color:#4338ca;font-size:20px;line-height:1;cursor:pointer}
+.oficio-group{margin:0 0 8px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;padding:8px 10px}
+.oficio-group-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.oficio-group-toggle{display:flex;align-items:center;gap:8px;flex:1 1 180px;text-align:left;background:transparent;border:0;padding:6px 0;font:inherit;font-weight:800;color:#0f172a;cursor:pointer}
+.oficio-group-chev{margin-left:auto;font-size:12px;font-weight:700;color:#64748b}
+.exp-cat{display:block;margin:2px 0 8px;font-size:12px;font-weight:650;color:#4f46e5}
+.result-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.demo-badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;background:#f59e0b;color:#1c1917;font-size:11px;font-weight:800;letter-spacing:.08em;line-height:1.3}
+.demo-badge-foto{position:absolute;top:4px;left:4px;z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.auth-switch{margin:2px 0 0;text-align:center;font-size:14px;color:#475569}
+.auth-switch button{background:none;border:0;padding:0;color:#4f46e5;font-weight:800;font-size:14px;cursor:pointer}
 .result-card{display:flex;gap:12px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;margin-bottom:10px}
-.result-photo{width:72px;height:72px;border-radius:14px;overflow:hidden;background:#e2e8f0;display:grid;place-items:center;flex:none;filter:blur(0)}
+.result-photo{position:relative;width:72px;height:72px;border-radius:14px;overflow:hidden;background:#e2e8f0;display:grid;place-items:center;flex:none}
 .result-photo img{width:100%;height:100%;object-fit:cover;filter:blur(6px);transform:scale(1.3)}
 .result-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .result-tags span{background:#eef2ff;color:#3730a3;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700}
 .result-card p{margin:0;color:#64748b;font-size:13px}
 .result-match{font-size:12px;font-weight:800;color:#4f46e5;margin:6px 0}
 .saved-search{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9}
-#busquedaTexto{width:100%;padding:14px 16px;border:1px solid #cbd5e1;border-radius:14px;font-size:16px}
-@media(min-width:800px){.cat-cards{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.cat-row{grid-template-columns:repeat(3,1fr)}}
+.ciudad-campo{position:relative}
+.ciudad-campo .sugerencias{position:absolute;left:0;right:0;top:100%;z-index:30;max-height:240px;overflow:auto;box-shadow:0 12px 24px rgba(15,23,42,.12)}
+.tarifa-caja{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:12px}
+.tarifa-caja p{margin:0 0 8px;font-size:13px;color:#334155}
+.tarifa-linea{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tarifa-linea input{width:110px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
 @media(max-width:700px){
   #registerModal{align-items:stretch}
   #registerModal .popup{max-width:none;width:100%;min-height:100%;border-radius:0;padding:16px}
@@ -918,23 +948,18 @@ body {
     </div>
 
     <label for="busquedaTexto" style="display:block;font-size:13px;font-weight:700;color:#334155;margin-bottom:6px;">¿Qué perfil buscas?</label>
-    <input id="busquedaTexto" type="search" placeholder="Escribe un oficio, por ejemplo cocinero italiano" autocomplete="off">
-    <div id="busquedaSugerencias" class="sugerencias" hidden></div>
-    <div id="busquedaTarjetas" class="cat-cards" style="margin-top:14px;"></div>
-    <div id="busquedaChips" class="chip-list"></div>
+    <div id="selectorBusqueda"></div>
     <div class="filters" style="margin-top:16px;">
-      <input id="provincia" list="provincias" placeholder="Provincia">
-      <datalist id="provincias"><option value="Madrid"><option value="Barcelona"></datalist>
-      <input id="poblacion" list="poblaciones" placeholder="Municipio">
-      <datalist id="poblaciones"></datalist>
-      <select id="distanciaKm"><option value="">Cualquier distancia</option><option value="10">Hasta 10 km</option><option value="25">Hasta 25 km</option><option value="50">Hasta 50 km</option></select>
+      <input id="provincia" list="provincias" placeholder="Provincia" autocomplete="off">
+      <datalist id="provincias"></datalist>
+      <input id="poblacion" placeholder="Ciudad" autocomplete="off">
       <input id="fechaInicio" type="date" aria-label="Fecha inicio">
       <input id="fechaFin" type="date" aria-label="Fecha fin">
       <input id="precio" type="number" min="6" placeholder="€/hora máx.">
       <select id="experienciaMin" aria-label="Experiencia mínima"><option value="">Experiencia mínima</option><option value="menos_1">Menos de 1 año</option><option value="de_1_a_3">Al menos 1 año</option><option value="mas_3">Más de 3 años</option></select>
     </div>
     <div id="filtroRequisitos" class="chip-list"></div>
-    <p id="notaDistancia" hidden style="font-size:12px;color:#b45309;">No hemos podido calcular la distancia de ese municipio. El filtro de kilómetros no se ha aplicado.</p>
+    <div id="filtroDesplazamiento" class="chip-list"></div>
     <div class="week" id="week"></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px;">
       <button id="buscarBtn" type="button">BUSCAR CANDIDATOS</button>
@@ -946,7 +971,7 @@ body {
     </div>
     <p id="resultadosCuenta" style="text-align:center;color:#475569;font-size:14px;"></p>
     <div id="resultadosLista"></div>
-    <p id="mapaVacio" hidden style="text-align:center;color:#64748b;font-size:13px;">Cuando haya candidatos con zona, el mapa mostrará cuántos hay en cada municipio.</p>
+    <p id="mapaVacio" hidden style="text-align:center;color:#64748b;font-size:13px;">Cuando haya candidatos con zona, el mapa mostrará cuántos hay en cada ciudad.</p>
     <div id="map"></div>
 
   </section>
@@ -1151,7 +1176,7 @@ body {
       
       <div style="background: white; border: 1px solid #e2e8f0; border-radius: 20px; padding: 32px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
         <h2 style="margin: 0 0 6px 0; font-size: 22px; color: #0f172a; font-weight: 800;">✏️ Edición de Perfil y Datos Personales</h2>
-        <p style="margin: 0 0 24px 0; font-size: 14px; color: #64748b;">Modifica tus datos personales, tarifa deseada, foto de perfil, book de fotos y experiencias laborales.</p>
+        <p style="margin: 0 0 24px 0; font-size: 14px; color: #64748b;">Modifica tus datos, la ciudad, el desplazamiento y los oficios. La tarifa va con cada oficio. La foto es opcional.</p>
 
         <form onsubmit="saveWorkerProfileChanges(event)">
           
@@ -1179,10 +1204,10 @@ body {
           <!-- FOTOS -->
           <div class="register-form-grid" style="margin-top: 10px;">
             <div class="form-group">
-              <label>Foto de Perfil Principal</label>
+              <label>Foto de perfil (opcional)</label>
               <div class="upload-box" onclick="document.getElementById('editPhotoInput').click()">
                 <div style="font-size: 24px; margin-bottom: 2px;">📷</div>
-                <span id="editPhotoLabel" style="font-size: 12px; color: #64748b; font-weight: 600;">Haz clic para cambiar tu foto de perfil</span>
+                <span id="editPhotoLabel" style="font-size: 12px; color: #64748b; font-weight: 600;">Foto opcional. Pulsa para cambiarla</span>
                 <input type="file" id="editPhotoInput" accept="image/*" onchange="handleEditPhotoPreview(this)">
               </div>
             </div>
@@ -1206,21 +1231,23 @@ body {
           </div>
 
           <!-- 2. UBICACIÓN Y TARIFAS -->
-          <div class="register-section-title">2. Ubicación, Tarifa y Categorías</div>
+          <div class="register-section-title">2. Ubicación y oficios</div>
           <div class="register-form-grid">
             <div class="form-group">
               <label>Provincia *</label>
-              <input id="editProvincia" list="provincias" required>
+              <input id="editProvincia" list="provincias" autocomplete="off" required>
             </div>
             <div class="form-group">
-              <label>Municipio / Población *</label>
-              <input id="editPoblacion" list="poblaciones" required>
-            </div>
-            <div class="form-group">
-              <label>Precio / Tarifa Hora Deseada (€/h) *</label>
-              <input type="number" id="editPrice" min="6" max="50" step="0.5" required>
+              <label>Ciudad *</label>
+              <input id="editPoblacion" autocomplete="off" required>
             </div>
           </div>
+          <div class="form-group" style="margin-top:8px;">
+            <label>Radio de desplazamiento</label>
+            <div id="editRadios" class="exp-choices"></div>
+          </div>
+          <label class="req-check"><input type="checkbox" id="editCarnet"> Tengo carnet de conducir</label>
+          <label class="req-check"><input type="checkbox" id="editCoche"> Tengo coche para desplazarme</label>
 
                     <div id="asistenteEdicion"></div>
 
@@ -1385,7 +1412,7 @@ body {
 
       <div id="companyRegisterSuccess" style="display:none;text-align:center;padding:35px 15px;">
         <div style="font-size:54px">✅</div><h3 style="color:#0f172a;margin:12px 0 7px">Empresa registrada correctamente</h3>
-        <p style="color:#64748b;max-width:560px;margin:0 auto 20px;font-size:14px">Te hemos enviado un correo para confirmar la cuenta. Cuando lo abras, entra en «Ya estoy inscrito».</p>
+        <p style="color:#64748b;max-width:560px;margin:0 auto 20px;font-size:14px">Te hemos enviado un correo para confirmar la cuenta. Cuando lo abras, entra desde «Soy empresa».</p>
         <button type="button" onclick="closeCompanyRegisterModal();scrollToCompanySection()" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:white;border:0;padding:12px 22px;border-radius:10px;font-weight:800;cursor:pointer">🔎 Volver al preselector</button>
       </div>
 
@@ -1553,7 +1580,7 @@ body {
 <div id="loginModal" class="overlay" style="z-index: 10025;">
   <div class="popup" style="max-width: 440px; padding: 28px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 20px;">
-      <h3 style="margin: 0; font-size: 18px; color: #0f172a; font-weight: 700;">🔑 Acceso Candidatos Inscritos</h3>
+      <h3 style="margin: 0; font-size: 18px; color: #0f172a; font-weight: 700;">Acceso de candidato</h3>
       <button onclick="closeLoginModal()" style="background: none; border: none; font-size: 22px; cursor: pointer; color: #94a3b8;">&times;</button>
     </div>
     <form onsubmit="handleWorkerLogin(event)" style="display: flex; flex-direction: column; gap: 14px; text-align: left;">
@@ -1566,10 +1593,11 @@ body {
         <label>Contraseña</label>
         <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
       </div>
-      <button type="button" onclick="enviarRecuperacion('loginId','workerLoginMsg')" style="background:none;border:0;padding:0;color:#4f46e5;font-weight:700;font-size:13px;cursor:pointer;text-align:left;">He olvidado mi contraseña</button>
       <button type="submit" style="width: 100%; padding: 12px; border: none; border-radius: 10px; background: #6366f1; color: white; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px;">
-        Ingresar a Mi Área Privada
+        Entrar
       </button>
+      <p class="auth-switch">¿No tienes cuenta? <button type="button" onclick="closeLoginModal();openRegisterModal();">Regístrate</button></p>
+      <button type="button" onclick="enviarRecuperacion('loginId','workerLoginMsg')" style="background:none;border:0;padding:0;color:#4f46e5;font-weight:700;font-size:13px;cursor:pointer;text-align:left;">He olvidado mi contraseña</button>
     </form>
   </div>
 </div>
@@ -1669,7 +1697,7 @@ body {
 <div id="companyLoginModal" class="overlay" style="z-index:10070;">
   <div class="popup" style="max-width:440px;padding:28px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:20px;">
-      <h3 style="margin:0;font-size:18px;color:#0f172a;font-weight:700;">🔑 Acceso de empresa</h3>
+      <h3 style="margin:0;font-size:18px;color:#0f172a;font-weight:700;">Acceso de empresa</h3>
       <button onclick="closeCompanyLoginModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8;">&times;</button>
     </div>
     <form onsubmit="handleCompanyLogin(event)" style="display:flex;flex-direction:column;gap:14px;text-align:left;">
@@ -1682,8 +1710,9 @@ body {
         <label>Contraseña</label>
         <input type="password" id="companyLoginPassword" placeholder="••••••••" autocomplete="current-password" required>
       </div>
+      <button type="submit" style="width:100%;padding:12px;border:none;border-radius:10px;background:#4f46e5;color:white;font-weight:700;font-size:14px;cursor:pointer;">Entrar</button>
+      <p class="auth-switch">¿No tienes cuenta? <button type="button" onclick="closeCompanyLoginModal();openCompanyRegisterModal();">Regístrate</button></p>
       <button type="button" onclick="enviarRecuperacion('companyLoginEmail','companyLoginMsg')" style="background:none;border:0;padding:0;color:#4f46e5;font-weight:700;font-size:13px;cursor:pointer;text-align:left;">He olvidado mi contraseña</button>
-      <button type="submit" style="width:100%;padding:12px;border:none;border-radius:10px;background:#4f46e5;color:white;font-weight:700;font-size:14px;cursor:pointer;">Entrar en el área de empresa</button>
     </form>
   </div>
 </div>
@@ -1737,8 +1766,10 @@ body {
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/catalogo.js"></script>
+<script src="js/ciudades.js"></script>
 <script src="js/acceso.js"></script>
 <script src="js/asistente.js"></script>
+<script src="js/selector.js"></script>
 <script src="js/busqueda.js"></script>
 
 <script>
@@ -1854,74 +1885,8 @@ const populationLayer = L.markerClusterGroup({
 });
 map.addLayer(populationLayer);
 
-let allProvinces = [{ code: "28", label: "Madrid" }, { code: "08", label: "Barcelona" }];
-let allMunicipalities = [
-  { parent_code: "28", label: "Madrid" },
-  { parent_code: "28", label: "Getafe" },
-  { parent_code: "28", label: "Alcalá de Henares" },
-  { parent_code: "28", label: "Móstoles" },
-  { parent_code: "28", label: "Leganés" },
-  { parent_code: "08", label: "Barcelona" },
-  { parent_code: "08", label: "Hospitalet" },
-  { parent_code: "08", label: "Badalona" },
-  { parent_code: "08", label: "Sabadell" },
-  { parent_code: "08", label: "Terrassa" }
-];
-
-async function loadGeographicData() {
-  try {
-    const provRes = await fetch("https://raw.githubusercontent.com/frontid/ComunidadesProvinciasPoblaciones/master/provincias.json");
-    if (provRes.ok) {
-      allProvinces = await provRes.json();
-      const provDatalist = document.getElementById("provincias");
-      if (provDatalist) {
-        provDatalist.innerHTML = "";
-        allProvinces.sort((a,b) => a.label.localeCompare(b.label)).forEach(p => {
-          const opt = document.createElement("option");
-          opt.value = p.label;
-          provDatalist.appendChild(opt);
-        });
-      }
-    }
-
-    const pobRes = await fetch("https://raw.githubusercontent.com/frontid/ComunidadesProvinciasPoblaciones/master/poblaciones.json");
-    if (pobRes.ok) {
-      allMunicipalities = await pobRes.json();
-      updateMunicipalitiesDatalist();
-    }
-  } catch (err) {
-    console.warn("Usando datos geográficos locales.", err);
-  }
-}
-
-function updateMunicipalitiesDatalist() {
-  const provValue = document.getElementById("provincia").value.trim().toLowerCase();
-  const pobDatalist = document.getElementById("poblaciones");
-  pobDatalist.innerHTML = "";
-
-  const matchedProv = allProvinces.find(p => p.label.toLowerCase() === provValue);
-
-  let filteredMuns = allMunicipalities;
-  if (matchedProv) {
-    filteredMuns = allMunicipalities.filter(m => m.parent_code === matchedProv.code);
-  }
-
-  filteredMuns.sort((a, b) => a.label.localeCompare(b.label));
-  let count = 0;
-
-  filteredMuns.forEach(m => {
-    if (count < 250) {
-      const opt = document.createElement("option");
-      opt.value = m.label;
-      pobDatalist.appendChild(opt);
-      count++;
-    }
-  });
-}
-
-document.getElementById("provincia").addEventListener("input", () => {
-  updateMunicipalitiesDatalist();
-  applyFilters(true);
+document.getElementById("provincia").addEventListener("change", () => {
+  applyFilters(false);
 });
 
 // ==========================================
@@ -2110,6 +2075,7 @@ function closeRegisterModal() {
 }
 
 function openLoginModal() {
+  if (typeof mostrarMensajeAuth === "function") mostrarMensajeAuth("workerLoginMsg", "");
   document.getElementById("loginModal").style.display = "flex";
 }
 
@@ -2643,7 +2609,7 @@ function renderCandidatesList() {
       <div class="public-candidate-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <div>
-            <div style="font-weight:800;color:#0f172a;">Profesional disponible #${randomId}</div>
+            <div style="font-weight:800;color:#0f172a;">Profesional disponible #${randomId}${c.esDemo ? ' <span class="demo-badge">DEMO</span>' : ''}</div>
             <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">${badges}</div>
             <div style="margin-top:7px;font-size:12px;color:#64748b;">📍 ${escaparHtml(c.city)} · 💶 ${escaparHtml(c.price)} €/h</div>
           </div>
@@ -2815,7 +2781,7 @@ function openResultsPopup() {
 // ==========================================
 // 10. INICIALIZACIÓN GENERAL DE LA APLICACIÓN
 // ==========================================
-loadGeographicData();
+if (typeof prepararCamposCiudad === "function") prepararCamposCiudad();
 initCompanyWeekFilter();
 applyFilters(true);
 if (typeof pintarFormulariosCategoria === "function") pintarFormulariosCategoria();
