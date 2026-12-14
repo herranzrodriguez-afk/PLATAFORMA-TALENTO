@@ -1,0 +1,4 @@
+project_id = "aqkulibjdabcvsdtbwsi"
+
+[functions.stripe-webhook]
+verify_jwt = false
