@@ -57,8 +57,86 @@ function ofrecerCompra() {
 }
 
 function mostrarContacto(fila) {
-  var extra = fila.es_demo ? "\n\nEste perfil es DEMO." : "";
+  var extra = fila.es_demo ? "\n\nEste perfil es DEMO. No se ha gastado un crédito." : "";
   alert("Contacto desbloqueado\n" + (fila.nombre || "Profesional") + "\n" + (fila.email || "—") + "\n" + (fila.telefono || "—") + extra);
+  if (typeof cargarPanelEmpresa === "function") cargarPanelEmpresa("preseleccion");
+}
+
+function euros(centimos) {
+  return (Number(centimos) / 100).toFixed(2).replace(".", ",") + " €";
+}
+
+function cargarPanelEmpresa(seccion) {
+  if (!currentProfile || currentProfile.rol !== "empresa") return;
+  if (!seccion || seccion === "inicio" || seccion === "preseleccion") {
+    saldoCreditos().then(function (n) {
+      var el = document.getElementById("kpiCreditos");
+      if (el) el.textContent = String(n);
+    });
+    listarDesbloqueos().then(pintarDesbloqueados);
+  }
+  if (!seccion || seccion === "pagos" || seccion === "inicio") {
+    listarCompras().then(pintarCompras);
+  }
+  if (seccion === "busquedas" && typeof cargarBusquedasGuardadas === "function") cargarBusquedasGuardadas();
+}
+
+function pintarDesbloqueados(filas) {
+  var cont = document.getElementById("listaDesbloqueos");
+  if (!cont) return;
+  cont.textContent = "";
+  if (!filas || !filas.length) {
+    cont.textContent = "Todavía no has desbloqueado a nadie.";
+    return;
+  }
+  filas.forEach(function (f) {
+    var item = document.createElement("div");
+    item.className = "saved-search";
+    var texto = document.createElement("div");
+    var fuerte = document.createElement("strong");
+    fuerte.textContent = f.nombre || "Profesional";
+    var linea = document.createElement("div");
+    linea.style.color = "#475569";
+    linea.style.fontSize = "13px";
+    linea.textContent = (f.email || "—") + " · " + (f.telefono || "—") + (f.ciudad ? " · " + f.ciudad : "");
+    texto.appendChild(fuerte);
+    texto.appendChild(linea);
+    item.appendChild(texto);
+    if (f.es_demo) {
+      var badge = document.createElement("span");
+      badge.className = "demo-badge";
+      badge.textContent = "DEMO";
+      item.appendChild(badge);
+    }
+    cont.appendChild(item);
+  });
+}
+
+function pintarCompras(filas) {
+  var cont = document.getElementById("listaCompras");
+  if (!cont) return;
+  cont.textContent = "";
+  if (!filas || !filas.length) {
+    cont.textContent = "Todavía no hay compras.";
+    return;
+  }
+  filas.forEach(function (f) {
+    var item = document.createElement("div");
+    item.className = "saved-search";
+    var fuerte = document.createElement("strong");
+    fuerte.textContent = f.creditos + " créditos · " + euros(f.importe_centimos);
+    var estado = document.createElement("span");
+    estado.textContent = f.estado;
+    item.appendChild(fuerte);
+    item.appendChild(estado);
+    cont.appendChild(item);
+  });
+}
+
+var paramsCobro = new URLSearchParams(window.location.search);
+if (paramsCobro.get("cobro") === "ok") {
+  window.history.replaceState({}, document.title, window.location.pathname);
+  setTimeout(function () { alert("Pago recibido. Los créditos aparecen en cuanto Stripe confirma el webhook."); }, 400);
 }
 
 function listarDesbloqueos() {
