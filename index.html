@@ -975,6 +975,12 @@ body {
     <div id="map"></div>
 
   </section>
+  <footer style="max-width:1240px;margin:0 auto 40px;padding:0 20px;display:flex;flex-wrap:wrap;gap:14px;font-size:13px;">
+    <a href="legal.html#aviso">Aviso legal</a>
+    <a href="legal.html#privacidad">Privacidad</a>
+    <a href="legal.html#cookies">Cookies</a>
+    <a href="legal.html#condiciones">Condiciones de uso</a>
+  </footer>
 </div>
 
 
@@ -1280,7 +1286,7 @@ body {
         <nav class="company-dash-nav">
           <button id="cdnav-inicio" class="active" onclick="companyDashGo('inicio')">🏠 Inicio</button>
           <button id="cdnav-buscar" onclick="companyDashGo('buscar')">🔎 Buscar talento</button>
-          <button id="cdnav-preseleccion" onclick="companyDashGo('preseleccion')">⭐ Mis preseleccionados</button>
+          <button id="cdnav-preseleccion" onclick="companyDashGo('preseleccion')">🔓 Contactos desbloqueados</button>
           <button id="cdnav-busquedas" onclick="companyDashGo('busquedas')">🕘 Mis búsquedas</button>
           <button id="cdnav-contrataciones" onclick="companyDashGo('contrataciones')">📋 Contrataciones</button>
           <button id="cdnav-pagos" onclick="companyDashGo('pagos')">💳 Pagos y facturación</button>
@@ -1290,7 +1296,7 @@ body {
       <main class="company-dash-main">
         <section id="cdsection-inicio" class="company-dash-section active">
           <h1 class="company-dash-title" id="companyDashHello">Hola</h1><p class="company-dash-subtitle">Aquí tienes un resumen de tu actividad en Empresa Talento.</p>
-          <div class="company-dash-kpis"><div class="company-dash-kpi"><div class="label">BÚSQUEDAS</div><div class="value">12</div><div class="note">+3 este mes</div></div><div class="company-dash-kpi"><div class="label">PRESELECCIONADOS</div><div class="value">8</div><div class="note">2 pendientes</div></div><div class="company-dash-kpi"><div class="label">CONTRATACIONES</div><div class="value">3</div><div class="note">1 activa</div></div><div class="company-dash-kpi"><div class="label">PAGOS</div><div class="value">4</div><div class="note">Sin incidencias</div></div></div>
+          <div class="company-dash-kpis"><div class="company-dash-kpi"><div class="label">CRÉDITOS</div><div class="value" id="kpiCreditos">—</div><div class="note">Para desbloquear contactos</div></div><div class="company-dash-kpi"><div class="label">PRESELECCIONADOS</div><div class="value">8</div><div class="note">2 pendientes</div></div><div class="company-dash-kpi"><div class="label">CONTRATACIONES</div><div class="value">3</div><div class="note">1 activa</div></div><div class="company-dash-kpi"><div class="label">PAGOS</div><div class="value">4</div><div class="note">Sin incidencias</div></div></div>
           <div class="company-dash-grid"><div class="company-dash-card"><h3>Actividad reciente</h3><div class="company-activity">
             <div class="company-activity-item"><div class="company-activity-icon">🔎</div><div><strong>Búsqueda: Electricistas · Barcelona</strong><span>24 profesionales encontrados · hoy, 10:42</span></div></div>
             <div class="company-activity-item"><div class="company-activity-icon">⭐</div><div><strong>Profesional preseleccionado</strong><span>Electricista · Barcelona · coincidencia 92%</span></div></div>
@@ -1299,10 +1305,10 @@ body {
           </div></div><div class="company-dash-card"><h3>Acciones rápidas</h3><div style="display:grid;gap:9px"><button class="company-dash-primary" style="text-align:left" onclick="companyDashGo('buscar')">🔎 Iniciar una búsqueda</button><button class="company-dash-close" style="text-align:left" onclick="companyDashGo('busquedas')">🕘 Repetir una búsqueda anterior</button><button class="company-dash-close" style="text-align:left" onclick="companyDashGo('preseleccion')">⭐ Revisar preseleccionados</button><button class="company-dash-close" style="text-align:left" onclick="companyDashGo('pagos')">📄 Consultar facturas</button></div></div></div>
         </section>
         <section id="cdsection-buscar" class="company-dash-section"><h1 class="company-dash-title">Buscar talento</h1><p class="company-dash-subtitle">Utiliza el preselector de Empresa Talento para encontrar profesionales según tus necesidades.</p><div class="company-search-summary"><div><strong>Buscador de talento disponible</strong><div style="font-size:11px;color:#64748b;margin-top:3px">Categoría · ubicación · disponibilidad · experiencia · tarifa</div></div><button class="company-dash-primary" onclick="closeCompanyDashboard();scrollToCompanySection();">Abrir buscador</button></div><div class="company-dash-card"><h3>Última búsqueda</h3><table class="company-dash-table"><tr><th>Búsqueda</th><th>Resultados</th><th>Fecha</th><th></th></tr><tr><td>Electricistas · Barcelona · hasta 25 €/h</td><td>24</td><td>Hoy</td><td><button class="company-dash-close" onclick="alert('Búsqueda demo cargada. En la versión conectada se aplicarían automáticamente los filtros.')">Repetir</button></td></tr></table></div></section>
-        <section id="cdsection-preseleccion" class="company-dash-section"><h1 class="company-dash-title">Mis preseleccionados</h1><p class="company-dash-subtitle">Profesionales que has guardado durante tus búsquedas.</p><div class="company-dash-card"><table class="company-dash-table"><tr><th>Profesional</th><th>Categoría</th><th>Ubicación</th><th>Coincidencia</th><th>Estado</th></tr><tr><td><strong>Profesional #1042</strong></td><td>Electricista</td><td>Barcelona</td><td>92%</td><td><span class="company-status info">Pendiente</span></td></tr><tr><td><strong>Profesional #1018</strong></td><td>Electricista</td><td>Badalona</td><td>87%</td><td><span class="company-status ok">Contactado</span></td></tr><tr><td><strong>Profesional #1007</strong></td><td>Mantenimiento</td><td>Barcelona</td><td>81%</td><td><span class="company-status warn">En revisión</span></td></tr></table></div></section>
+        <section id="cdsection-preseleccion" class="company-dash-section"><h1 class="company-dash-title">Contactos desbloqueados</h1><p class="company-dash-subtitle">Candidatos cuyo teléfono y correo ya has pagado. Los perfiles DEMO no gastan créditos.</p><div class="company-dash-card"><div id="listaDesbloqueos"><p style="margin:0;color:#64748b;font-size:13px;">Todavía no has desbloqueado a nadie.</p></div></div></section>
         <section id="cdsection-busquedas" class="company-dash-section"><h1 class="company-dash-title">Mis búsquedas</h1><p class="company-dash-subtitle">Las que guardes desde el buscador. Repítelas cuando quieras.</p><div class="company-dash-card"><div id="listaBusquedasEmpresa"><p style="margin:0;color:#64748b;font-size:13px;">Todavía no has guardado ninguna búsqueda.</p></div></div></section>
         <section id="cdsection-contrataciones" class="company-dash-section"><h1 class="company-dash-title">Contrataciones</h1><p class="company-dash-subtitle">Seguimiento de servicios y contrataciones realizadas.</p><div class="company-dash-card"><table class="company-dash-table"><tr><th>Servicio</th><th>Profesional</th><th>Periodo</th><th>Importe</th><th>Estado</th></tr><tr><td>Electricista</td><td>Profesional #1042</td><td>30 sep – 02 oct</td><td>185,00 €</td><td><span class="company-status ok">Activa</span></td></tr><tr><td>Mantenimiento</td><td>Profesional #1007</td><td>12 – 14 sep</td><td>320,00 €</td><td><span class="company-status info">Finalizada</span></td></tr><tr><td>Evento corporativo</td><td>Profesional #0981</td><td>06 sep</td><td>240,00 €</td><td><span class="company-status info">Finalizada</span></td></tr></table></div></section>
-        <section id="cdsection-pagos" class="company-dash-section"><h1 class="company-dash-title">Pagos y facturación</h1><p class="company-dash-subtitle">Consulta pagos realizados, facturas y método de pago.</p><div class="company-dash-kpis"><div class="company-dash-kpi"><div class="label">TOTAL PAGADO</div><div class="value">745 €</div><div class="note">Últimos 90 días</div></div><div class="company-dash-kpi"><div class="label">FACTURAS</div><div class="value">4</div><div class="note">Disponibles</div></div></div><div class="company-dash-card"><table class="company-dash-table"><tr><th>Factura</th><th>Concepto</th><th>Fecha</th><th>Importe</th><th></th></tr><tr><td>FT-2026-0012</td><td>Preselección talento</td><td>28 sep 2026</td><td>185,00 €</td><td><button class="company-dash-close" onclick="alert('En la versión conectada aquí se descargaría el PDF de la factura.')">Ver factura</button></td></tr><tr><td>FT-2026-0009</td><td>Servicio de personal</td><td>14 sep 2026</td><td>320,00 €</td><td><button class="company-dash-close" onclick="alert('En la versión conectada aquí se descargaría el PDF de la factura.')">Ver factura</button></td></tr></table></div></section>
+        <section id="cdsection-pagos" class="company-dash-section"><h1 class="company-dash-title">Pagos y créditos</h1><p class="company-dash-subtitle">Compras hechas con Stripe. El número de tarjeta no se guarda aquí.</p><div class="company-dash-card"><div id="listaCompras"><p style="margin:0;color:#64748b;font-size:13px;">Todavía no hay compras.</p></div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="company-dash-primary" onclick="pedirCheckout('contacto')">Comprar 1 contacto</button><button type="button" class="company-dash-close" onclick="pedirCheckout('paquete_10')">Paquete de 10</button></div></div></section>
         <section id="cdsection-empresa" class="company-dash-section"><h1 class="company-dash-title">Mi empresa</h1><p class="company-dash-subtitle">Datos de empresa, responsable y configuración de facturación.</p><div class="company-dash-card"><div class="company-profile-grid"><div class="company-profile-item"><small>RAZÓN SOCIAL</small><strong id="cpRazonSocial">—</strong></div><div class="company-profile-item"><small>CIF</small><strong id="cpCif">—</strong></div><div class="company-profile-item"><small>PERSONA RESPONSABLE</small><strong id="cpResponsable">—</strong></div><div class="company-profile-item"><small>EMAIL DE ACCESO</small><strong id="cpEmail">—</strong></div><div class="company-profile-item"><small>EMAIL DE FACTURACIÓN</small><strong id="cpEmailFacturacion">—</strong></div><div class="company-profile-item"><small>MÉTODO DE PAGO</small><strong id="cpMetodoPago">—</strong></div></div><div style="margin-top:16px;padding:12px;background:#f8fafc;border-radius:10px;color:#64748b;font-size:11px">Estos datos son los de tu cuenta. Las búsquedas, preselecciones, contrataciones y el pago de esta pantalla siguen siendo una demostración. No guardamos el número de tarjeta: solo el método que elegiste al darte de alta.</div></div></section>
       </main>
     </div>
@@ -1404,8 +1410,9 @@ body {
         </div>
         <div class="register-section-title" style="margin-top:24px">5. Confirmación</div>
         <div style="display:grid;gap:11px;margin-top:14px;">
-          <label style="display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#334155"><input type="checkbox" id="companyTerms" required style="margin-top:2px"> Acepto los términos y condiciones del servicio. *</label>
-          <label style="display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#334155"><input type="checkbox" id="companyPrivacy" required style="margin-top:2px"> He leído y acepto la política de privacidad. *</label>
+          <label style="display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#334155"><input type="checkbox" id="companyTerms" required style="margin-top:2px"> Acepto las <a href="legal.html#condiciones" target="_blank" rel="noopener">condiciones de uso</a>. *</label>
+          <label style="display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#334155"><input type="checkbox" id="companyPrivacy" required style="margin-top:2px"> He leído la <a href="legal.html#privacidad" target="_blank" rel="noopener">política de privacidad</a>. *</label>
+          <label style="display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#334155"><input type="checkbox" id="companyNoWithdrawal" required style="margin-top:2px"> Entiendo que, cuando pague un desbloqueo y se muestre el teléfono o el correo del candidato, el servicio ya está prestado y <strong>no hay derecho de desistimiento</strong> sobre ese desbloqueo. *</label>
           <label style="display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#334155"><input type="checkbox" id="companyCommercial" style="margin-top:2px"> Quiero recibir comunicaciones sobre novedades y servicios.</label>
         </div>
       </div>
@@ -1765,12 +1772,14 @@ body {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/cookies.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/ciudades.js"></script>
 <script src="js/acceso.js"></script>
 <script src="js/asistente.js"></script>
 <script src="js/selector.js"></script>
 <script src="js/busqueda.js"></script>
+<script src="js/cobro.js"></script>
 
 <script>
 
@@ -1983,6 +1992,7 @@ function companyDashGo(section){
   if(nav) nav.classList.add('active');
   const main=document.querySelector('.company-dash-main');
   if(main) main.scrollTop=0;
+  if (typeof cargarPanelEmpresa === "function") cargarPanelEmpresa(section);
 }
 
 // ==========================================

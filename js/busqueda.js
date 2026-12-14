@@ -288,7 +288,8 @@ function pintarResultados(lista, activos) {
     btn.className = "btn-unlock-single";
     btn.textContent = "Desbloquear contacto";
     btn.onclick = function () {
-      if (typeof openSinglePaymentGateway === "function") openSinglePaymentGateway(index, 1000 + index);
+      if (typeof desbloquearContacto === "function") desbloquearContacto(c.id);
+      else if (typeof openCompanyAccessModal === "function") openCompanyAccessModal();
     };
     cuerpo.appendChild(btn);
     card.appendChild(foto);
