@@ -729,6 +729,10 @@ async function guardarFichaCandidato(uid, campos) {
   fila.radio_desplazamiento = campos.radio || [];
   fila.carnet_conducir = !!campos.carnet;
   fila.coche_propio = !!campos.coche;
+  fila.acepta_terminos = !!campos.acepta_terminos;
+  fila.acepta_privacidad = !!campos.acepta_privacidad;
+  fila.acepta_terminos_en = campos.acepta_terminos ? new Date().toISOString() : null;
+  fila.acepta_privacidad_en = campos.acepta_privacidad ? new Date().toISOString() : null;
 
   var existe = await supabaseClient.from("perfiles_candidato").select("user_id").eq("user_id", uid).maybeSingle();
   if (existe.error) throw existe.error;
@@ -742,10 +746,14 @@ async function guardarFichaCandidato(uid, campos) {
     delete fila.foto_publica_ruta;
     guardado = await guardarFila();
   }
-  if (guardado.error && /radio_desplazamiento|carnet_conducir|coche_propio/.test(guardado.error.message || "")) {
+  if (guardado.error && /radio_desplazamiento|carnet_conducir|coche_propio|acepta_/.test(guardado.error.message || "")) {
     delete fila.radio_desplazamiento;
     delete fila.carnet_conducir;
     delete fila.coche_propio;
+    delete fila.acepta_terminos;
+    delete fila.acepta_privacidad;
+    delete fila.acepta_terminos_en;
+    delete fila.acepta_privacidad_en;
     guardado = await guardarFila();
   }
   if (guardado.error) throw guardado.error;
@@ -805,6 +813,12 @@ async function handleWorkerRegistration(e) {
     mostrarMensajeAuth("workerRegisterMsg", "Elige al menos una categoría principal.");
     return;
   }
+  var aceptaTerminos = document.getElementById("regTerms") && document.getElementById("regTerms").checked;
+  var aceptaPrivacidad = document.getElementById("regPrivacy") && document.getElementById("regPrivacy").checked;
+  if (!aceptaTerminos || !aceptaPrivacidad) {
+    mostrarMensajeAuth("workerRegisterMsg", "Acepta las condiciones de uso y la política de privacidad.");
+    return;
+  }
   var avisoFoto = mensajeArchivo(uploadedPhotoFile, "imagen");
   var avisoCv = mensajeArchivo(uploadedCvFile, "cv");
   if (avisoFoto || avisoCv) {
@@ -824,6 +838,8 @@ async function handleWorkerRegistration(e) {
     radio_desplazamiento: (borradorAlta && borradorAlta.radio) || [],
     carnet_conducir: !!(borradorAlta && borradorAlta.carnet),
     coche_propio: !!(borradorAlta && borradorAlta.coche),
+    acepta_terminos: true,
+    acepta_privacidad: true,
     categorias: categorias,
     subcategorias: subcategorias,
     oficios: oficios,
@@ -873,6 +889,8 @@ async function handleWorkerRegistration(e) {
       radio: metadatos.radio_desplazamiento,
       carnet: metadatos.carnet_conducir,
       coche: metadatos.coche_propio,
+      acepta_terminos: true,
+      acepta_privacidad: true,
       categorias: categorias,
       subcategorias: subcategorias,
       oficios: oficios,
@@ -1170,7 +1188,8 @@ function datosEmpresaFormulario() {
     metodo_pago: metodoEl ? metodoEl.value : "Por definir",
     acepta_terminos: document.getElementById("companyTerms").checked,
     acepta_privacidad: document.getElementById("companyPrivacy").checked,
-    acepta_comercial: document.getElementById("companyCommercial").checked
+    acepta_comercial: document.getElementById("companyCommercial").checked,
+    acepta_sin_desistimiento: document.getElementById("companyNoWithdrawal").checked
   };
 }
 
@@ -1213,13 +1232,26 @@ async function guardarFichaEmpresa(uid, datos, email) {
     metodo_pago: datos.metodo_pago,
     acepta_terminos: datos.acepta_terminos,
     acepta_privacidad: datos.acepta_privacidad,
-    acepta_comercial: datos.acepta_comercial
+    acepta_comercial: datos.acepta_comercial,
+    acepta_terminos_en: datos.acepta_terminos ? new Date().toISOString() : null,
+    acepta_privacidad_en: datos.acepta_privacidad ? new Date().toISOString() : null,
+    acepta_sin_desistimiento: !!datos.acepta_sin_desistimiento,
+    acepta_sin_desistimiento_en: datos.acepta_sin_desistimiento ? new Date().toISOString() : null
   };
   var existe = await supabaseClient.from("perfiles_empresa").select("user_id").eq("user_id", uid).maybeSingle();
   if (existe.error) throw existe.error;
   var guardado = existe.data
     ? await supabaseClient.from("perfiles_empresa").update(fila).eq("user_id", uid)
     : await supabaseClient.from("perfiles_empresa").insert(Object.assign({ user_id: uid }, fila));
+  if (guardado.error && /acepta_/.test(guardado.error.message || "")) {
+    delete fila.acepta_terminos_en;
+    delete fila.acepta_privacidad_en;
+    delete fila.acepta_sin_desistimiento;
+    delete fila.acepta_sin_desistimiento_en;
+    guardado = existe.data
+      ? await supabaseClient.from("perfiles_empresa").update(fila).eq("user_id", uid)
+      : await supabaseClient.from("perfiles_empresa").insert(Object.assign({ user_id: uid }, fila));
+  }
   if (guardado.error) throw guardado.error;
 }
 

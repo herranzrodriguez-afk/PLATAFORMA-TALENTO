@@ -114,7 +114,10 @@ function plantillaAsistente() {
     + '<div class="register-form-grid" style="margin-top:8px;">'
     + '<div class="form-group"><label>Foto de perfil (opcional)</label><div class="upload-box" onclick="document.getElementById(\'regPhotoInput\').click()"><span id="regPhotoLabel">Sin foto también puedes crear el perfil</span><input type="file" id="regPhotoInput" accept="image/*" onchange="handlePhotoPreview(this)"></div></div>'
     + '<div class="form-group"><label>Currículum (opcional)</label><div class="upload-box" onclick="document.getElementById(\'regCvInput\').click()"><span id="regCvLabel">PDF o Word</span><input type="file" id="regCvInput" accept=".pdf,.doc,.docx" onchange="handleCvSelect(this)"></div></div>'
-    + '</div></div>'
+    + '</div>'
+    + '<label class="req-check"><input type="checkbox" id="regTerms" required> Acepto las <a href="legal.html#condiciones" target="_blank" rel="noopener">condiciones de uso</a>. *</label>'
+    + '<label class="req-check"><input type="checkbox" id="regPrivacy" required> He leído la <a href="legal.html#privacidad" target="_blank" rel="noopener">política de privacidad</a>. *</label>'
+    + '</div>'
     + '<div class="wizard-nav">'
     + '<button type="button" id="altaAtras" class="wizard-secondary">Atrás</button>'
     + '<button type="button" id="altaGuardar" class="wizard-secondary">Guardar y seguir después</button>'
@@ -224,6 +227,14 @@ function validarPasoAlta(paso) {
     }
     if (!document.getElementById("regStartDate").value || !document.getElementById("regEndDate").value) {
       mostrarMensajeAuth("workerRegisterMsg", "Indica desde cuándo y hasta cuándo estás disponible.");
+      return false;
+    }
+  }
+  if (paso === 3) {
+    var terms = document.getElementById("regTerms");
+    var privacy = document.getElementById("regPrivacy");
+    if (!terms || !terms.checked || !privacy || !privacy.checked) {
+      mostrarMensajeAuth("workerRegisterMsg", "Acepta las condiciones de uso y la política de privacidad.");
       return false;
     }
   }
