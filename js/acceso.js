@@ -626,6 +626,7 @@ async function iniciarAuthInterno() {
   await cargarCatalogo();
   await cargarCandidatosPublicos();
   pintarFormulariosCategoria();
+  if (typeof aplicarFiltrosDesdeUrl === "function") aplicarFiltrosDesdeUrl();
 }
 
 async function cargarCandidatosPublicos() {

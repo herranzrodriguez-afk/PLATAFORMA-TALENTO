@@ -519,6 +519,42 @@ function pintarBuscadorVisual() {
   }
 }
 
+function aplicarFiltrosDesdeUrl() {
+  var params = new URLSearchParams(window.location.search);
+  var oficio = params.get("oficio");
+  var categoria = params.get("categoria");
+  var ciudad = params.get("ciudad");
+  var provincia = params.get("provincia");
+  if (!oficio && !categoria && !ciudad && !provincia && params.get("alta") !== "empresa") return;
+  if (categoria) {
+    filtrosElegidos.categorias = [categoria];
+    filtrosElegidos.abiertas = [categoria];
+  }
+  if (oficio) {
+    filtrosElegidos.subcategorias = [oficio];
+    var cat = typeof categoriaDeSubcategoria === "function" ? categoriaDeSubcategoria(oficio) : null;
+    if (cat) {
+      if (filtrosElegidos.categorias.indexOf(cat.id) === -1) filtrosElegidos.categorias.push(cat.id);
+      if (filtrosElegidos.abiertas.indexOf(cat.id) === -1) filtrosElegidos.abiertas.push(cat.id);
+    }
+  }
+  if (provincia) {
+    var prov = document.getElementById("provincia");
+    if (prov) prov.value = provincia;
+  }
+  if (ciudad) {
+    var pob = document.getElementById("poblacion");
+    if (pob) pob.value = ciudad;
+  }
+  pintarBuscadorVisual();
+  if (typeof buscarTalento === "function") buscarTalento(true);
+  var destino = document.getElementById("companySearchSection");
+  if (destino && (oficio || categoria || ciudad)) destino.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (params.get("alta") === "empresa" && typeof openCompanyAccessModal === "function") {
+    openCompanyAccessModal();
+  }
+}
+
 function iniciarBuscador() {
   pintarBuscadorVisual();
   document.querySelectorAll(".vista-toggle button").forEach(function (btn) {
