@@ -31,6 +31,11 @@ function leerFiltrosBusqueda() {
   document.querySelectorAll(".filtro-radio:checked").forEach(function (el) { radios.push(el.value); });
   var carnet = document.getElementById("filtroCarnet");
   var coche = document.getElementById("filtroCoche");
+  var diasDisp = [];
+  var franjas = [];
+  document.querySelectorAll(".filtro-dia-disp:checked").forEach(function (el) { diasDisp.push(el.value); });
+  document.querySelectorAll(".filtro-franja:checked").forEach(function (el) { franjas.push(el.value); });
+  var inmediata = document.getElementById("filtroInmediata");
   return {
     categorias: filtrosElegidos.categorias.slice(),
     subcategorias: filtrosElegidos.subcategorias.slice(),
@@ -44,12 +49,15 @@ function leerFiltrosBusqueda() {
     dias: dias.filter(Boolean),
     radios: radios,
     carnet: !!(carnet && carnet.checked),
-    coche: !!(coche && coche.checked)
+    coche: !!(coche && coche.checked),
+    diasDisp: diasDisp,
+    franjas: franjas,
+    inmediata: !!(inmediata && inmediata.checked)
   };
 }
 
 function filtrosActivos(f) {
-  return f.categorias.length || f.subcategorias.length || f.provincia || f.municipio || f.fechaInicio || f.fechaFin || f.precioMax || f.experiencia || f.requisitos.length || f.dias.length || (f.radios && f.radios.length) || f.carnet || f.coche;
+  return f.categorias.length || f.subcategorias.length || f.provincia || f.municipio || f.fechaInicio || f.fechaFin || f.precioMax || f.experiencia || f.requisitos.length || f.dias.length || (f.radios && f.radios.length) || f.carnet || f.coche || (f.diasDisp && f.diasDisp.length) || (f.franjas && f.franjas.length) || f.inmediata;
 }
 
 function solapaFechas(c, inicio, fin) {
@@ -201,6 +209,24 @@ function puntuarCandidato(c, f) {
     if (c.cochePropio === true) logrado += 1;
     else if (c.cochePropio === false) coincide = false;
   }
+  var disp = typeof normalizarDisponibilidad === "function" ? normalizarDisponibilidad(c.disponibilidadEstructurada) : { dias: [], franjas: [], incorporacion_inmediata: false };
+  if (f.diasDisp && f.diasDisp.length) {
+    total += 2;
+    var diasOk = f.diasDisp.filter(function (id) { return disp.dias.indexOf(id) !== -1; }).length;
+    if (!diasOk && disp.dias.length) coincide = false;
+    else if (diasOk) logrado += 2 * (diasOk / f.diasDisp.length);
+  }
+  if (f.franjas && f.franjas.length) {
+    total += 2;
+    var franjasOk = f.franjas.filter(function (id) { return disp.franjas.indexOf(id) !== -1; }).length;
+    if (!franjasOk && disp.franjas.length) coincide = false;
+    else if (franjasOk) logrado += 2 * (franjasOk / f.franjas.length);
+  }
+  if (f.inmediata) {
+    total += 1;
+    if (disp.incorporacion_inmediata) logrado += 1;
+    else if (disp.dias.length || disp.franjas.length) coincide = false;
+  }
   var porcentaje = total ? Math.round((logrado / total) * 100) : 100;
   return { coincide: coincide, porcentaje: porcentaje };
 }
@@ -214,7 +240,7 @@ async function buscarTalento(shouldZoom) {
     return Object.assign({}, c, { matchPercentage: score.porcentaje, coincide: activos ? score.coincide : true });
   }).filter(function (c) { return c.coincide; });
   if (!activos) lista.forEach(function (c) { c.matchPercentage = 100; });
-  lista.sort(function (a, b) { return b.matchPercentage - a.matchPercentage || Number(a.price) - Number(b.price); });
+  ordenarResultados(lista);
   if (typeof lastSearchResults !== "undefined") lastSearchResults = lista;
   pintarResultados(lista, activos);
   pintarMapaBusqueda(activos ? lista : base, activos, shouldZoom);
@@ -231,16 +257,55 @@ function htmlBadgeDemo() {
   return '<span class="demo-badge">DEMO</span>';
 }
 
+function ordenarResultados(lista) {
+  var sel = document.getElementById("ordenResultados");
+  var orden = sel ? sel.value : "coincidencia";
+  lista.sort(function (a, b) {
+    if (orden === "tarifa_asc") return Number(a.price) - Number(b.price) || b.matchPercentage - a.matchPercentage;
+    if (orden === "tarifa_desc") return Number(b.price) - Number(a.price) || b.matchPercentage - a.matchPercentage;
+    if (orden === "verificados") return Number(!!b.verificado) - Number(!!a.verificado) || b.matchPercentage - a.matchPercentage;
+    if (orden === "inmediata") {
+      var ai = a.disponibilidadEstructurada && a.disponibilidadEstructurada.incorporacion_inmediata ? 1 : 0;
+      var bi = b.disponibilidadEstructurada && b.disponibilidadEstructurada.incorporacion_inmediata ? 1 : 0;
+      return bi - ai || b.matchPercentage - a.matchPercentage;
+    }
+    return b.matchPercentage - a.matchPercentage || Number(a.price) - Number(b.price);
+  });
+}
+
 function pintarResultados(lista, activos) {
   var cont = document.getElementById("resultadosLista");
   var cuenta = document.getElementById("resultadosCuenta");
   if (cuenta) {
-    cuenta.textContent = lista.length
-      ? ("Hemos encontrado " + lista.length + " profesionales" + (activos ? " que encajan con tu búsqueda." : " disponibles."))
-      : (candidatosPublicos.length ? "Ningún profesional encaja con esos filtros." : "Todavía no hay candidatos publicados. Cuando alguien termine el alta, aparecerá aquí.");
+    cuenta.textContent = lista.length === 1
+      ? "1 profesional" + (activos ? " encaja con tu búsqueda." : " disponible.")
+      : (lista.length
+        ? (lista.length + " profesionales" + (activos ? " encajan con tu búsqueda." : " disponibles."))
+        : "0 profesionales");
   }
   if (!cont) return;
   cont.textContent = "";
+  if (!lista.length) {
+    var vacio = document.createElement("div");
+    vacio.className = "resultados-vacio";
+    var titulo = document.createElement("strong");
+    var detalle = document.createElement("p");
+    detalle.style.margin = "0";
+    if (!candidatosPublicos.length) {
+      titulo.textContent = "Todavía no hay candidatos publicados";
+      detalle.textContent = "Cuando alguien termine el alta y deje el perfil visible, aparecerá aquí.";
+    } else if (activos) {
+      titulo.textContent = "Ningún profesional encaja con esos filtros";
+      detalle.textContent = "Prueba otra ciudad, sube la tarifa máxima o quita la disponibilidad o el carné.";
+    } else {
+      titulo.textContent = "No hay resultados que mostrar";
+      detalle.textContent = "Pulsa Buscar candidatos para ver los perfiles visibles.";
+    }
+    vacio.appendChild(titulo);
+    vacio.appendChild(detalle);
+    cont.appendChild(vacio);
+    return;
+  }
   lista.forEach(function (c, index) {
     var card = document.createElement("article");
     card.className = "result-card";
@@ -262,6 +327,7 @@ function pintarResultados(lista, activos) {
     titulo.textContent = "Profesional disponible";
     filaTitulo.appendChild(titulo);
     if (c.esDemo) filaTitulo.appendChild(crearBadgeDemo(false));
+    if (c.verificado && typeof crearBadgeVerificado === "function") filaTitulo.appendChild(crearBadgeVerificado());
     cuerpo.appendChild(filaTitulo);
     if (c.esDemo) foto.appendChild(crearBadgeDemo(true));
     var oficios = document.createElement("div");
@@ -276,8 +342,10 @@ function pintarResultados(lista, activos) {
     var expId = "";
     var expMap = c.experiencia || {};
     (c.subcategories || []).some(function (id) { if (expMap[id]) { expId = expMap[id]; return true; } return false; });
+    var dispTxt = typeof textoDisponibilidad === "function" ? textoDisponibilidad(c.disponibilidadEstructurada) : "";
     meta.textContent = (c.city || "") + (c.prov ? " · " + c.prov : "") + " · " + (tarifaVisible(c, leerFiltrosBusqueda()) || "—") + " €/h"
-      + (expId ? " · " + nombreExperiencia(expId) : "");
+      + (expId ? " · " + nombreExperiencia(expId) : "")
+      + (dispTxt ? " · " + dispTxt : "");
     cuerpo.appendChild(meta);
     var match = document.createElement("div");
     match.className = "result-match";
@@ -454,6 +522,76 @@ function pintarBuscadorVisual() {
     despl.appendChild(carnet);
     despl.appendChild(coche);
   }
+  var dispBox = document.getElementById("filtroDisponibilidad");
+  if (dispBox && !dispBox.dataset.listo && typeof ET_DIAS_DISP !== "undefined") {
+    dispBox.dataset.listo = "1";
+    var tituloDisp = document.createElement("p");
+    tituloDisp.className = "sel-tags-label";
+    tituloDisp.textContent = "Disponibilidad";
+    dispBox.appendChild(tituloDisp);
+    ET_DIAS_DISP.forEach(function (op) {
+      var label = document.createElement("label");
+      label.className = "req-check";
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.className = "filtro-dia-disp";
+      box.value = op.id;
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(" " + op.nombre));
+      dispBox.appendChild(label);
+    });
+    ET_FRANJAS_DISP.forEach(function (op) {
+      var label = document.createElement("label");
+      label.className = "req-check";
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.className = "filtro-franja";
+      box.value = op.id;
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(" " + op.nombre));
+      dispBox.appendChild(label);
+    });
+    var inmediata = document.createElement("label");
+    inmediata.className = "req-check";
+    inmediata.innerHTML = '<input type="checkbox" id="filtroInmediata"> Incorporación inmediata';
+    dispBox.appendChild(inmediata);
+  }
+}
+
+function aplicarFiltrosDesdeUrl() {
+  var params = new URLSearchParams(window.location.search);
+  var oficio = params.get("oficio");
+  var categoria = params.get("categoria");
+  var ciudad = params.get("ciudad");
+  var provincia = params.get("provincia");
+  if (!oficio && !categoria && !ciudad && !provincia && params.get("alta") !== "empresa") return;
+  if (categoria) {
+    filtrosElegidos.categorias = [categoria];
+    filtrosElegidos.abiertas = [categoria];
+  }
+  if (oficio) {
+    filtrosElegidos.subcategorias = [oficio];
+    var cat = typeof categoriaDeSubcategoria === "function" ? categoriaDeSubcategoria(oficio) : null;
+    if (cat) {
+      if (filtrosElegidos.categorias.indexOf(cat.id) === -1) filtrosElegidos.categorias.push(cat.id);
+      if (filtrosElegidos.abiertas.indexOf(cat.id) === -1) filtrosElegidos.abiertas.push(cat.id);
+    }
+  }
+  if (provincia) {
+    var prov = document.getElementById("provincia");
+    if (prov) prov.value = provincia;
+  }
+  if (ciudad) {
+    var pob = document.getElementById("poblacion");
+    if (pob) pob.value = ciudad;
+  }
+  pintarBuscadorVisual();
+  if (typeof buscarTalento === "function") buscarTalento(true);
+  var destino = document.getElementById("companySearchSection");
+  if (destino && (oficio || categoria || ciudad)) destino.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (params.get("alta") === "empresa" && typeof openCompanyAccessModal === "function") {
+    openCompanyAccessModal();
+  }
 }
 
 function iniciarBuscador() {
@@ -471,6 +609,8 @@ function iniciarBuscador() {
   });
   var guardar = document.getElementById("guardarBusquedaBtn");
   if (guardar) guardar.onclick = guardarBusquedaActual;
+  var orden = document.getElementById("ordenResultados");
+  if (orden) orden.onchange = function () { buscarTalento(false); };
   if (window.matchMedia && window.matchMedia("(max-width: 700px)").matches) {
     var mapa = document.getElementById("map");
     var listaEl = document.getElementById("resultadosLista");
@@ -506,7 +646,10 @@ async function guardarBusquedaActual() {
       requisitos: f.requisitos,
       radios: f.radios,
       carnet: f.carnet,
-      coche: f.coche
+      coche: f.coche,
+      diasDisp: f.diasDisp,
+      franjas: f.franjas,
+      inmediata: f.inmediata
     }
   });
   if (ins.error) {
@@ -578,6 +721,14 @@ function aplicarBusquedaGuardada(f) {
   var coche = document.getElementById("filtroCoche");
   if (carnet) carnet.checked = !!f.carnet;
   if (coche) coche.checked = !!f.coche;
+  document.querySelectorAll(".filtro-dia-disp").forEach(function (el) {
+    el.checked = (f.diasDisp || []).indexOf(el.value) !== -1;
+  });
+  document.querySelectorAll(".filtro-franja").forEach(function (el) {
+    el.checked = (f.franjas || []).indexOf(el.value) !== -1;
+  });
+  var inmediata = document.getElementById("filtroInmediata");
+  if (inmediata) inmediata.checked = !!f.inmediata;
   requisitosMarcados = (f.requisitos || []).filter(function (id) { return id !== "carne_c"; });
   podarRequisitosActivos();
   pintarBuscadorVisual();
