@@ -917,11 +917,31 @@ body {
 .tarifa-caja p{margin:0 0 8px;font-size:13px;color:#334155}
 .tarifa-linea{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tarifa-linea input{width:110px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+.resultados-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 12px}
+#resultadosCuenta{margin:0;color:#334155;font-size:15px;font-weight:700}
+.orden-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#475569}
+#ordenResultados{min-height:44px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}
+.resultados-vacio{text-align:center;padding:28px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;color:#475569}
+.resultados-vacio strong{display:block;color:#0f172a;margin-bottom:6px}
 @media(max-width:700px){
-  #registerModal{align-items:stretch}
-  #registerModal .popup{max-width:none;width:100%;min-height:100%;border-radius:0;padding:16px}
-  #registerWorkerForm{max-height:none}
+  #registerModal,#companyRegisterModal,.overlay{align-items:stretch;padding:0}
+  #registerModal .popup,#companyRegisterModal .popup,.overlay .popup{max-width:none;width:100%;min-height:100%;max-height:100%;border-radius:0;padding:16px;overflow:auto}
+  #registerWorkerForm,#companyRegisterForm{max-height:none}
   .filters{display:grid;grid-template-columns:1fr}
+  .filters input,.filters select,#ordenResultados,.btn,#buscarBtn,.wizard-primary,.wizard-secondary,.btn-unlock-single{min-height:44px;font-size:16px}
+  .req-check{min-height:44px;align-items:center}
+  .req-check input{width:20px;height:20px}
+  .result-card{flex-direction:column}
+  .result-photo{width:100%;height:120px}
+  .hero{padding:28px 16px;min-height:0}
+  .hero h1{font-size:2rem}
+  .map-section{padding-left:14px;padding-right:14px}
+  #workerTabEditProfile > div{padding:18px !important}
+  .company-dash-header{flex-wrap:wrap}
+  .company-dash-head-actions{width:100%}
+  .company-dash-close,.company-dash-primary{min-height:44px}
+  .sel-tag button{width:44px;height:44px}
+  .week{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -987,7 +1007,18 @@ body {
       <button type="button" data-vista="lista" class="is-on">Lista</button>
       <button type="button" data-vista="mapa">Mapa</button>
     </div>
-    <p id="resultadosCuenta" style="text-align:center;color:#475569;font-size:14px;"></p>
+    <div class="resultados-barra">
+      <p id="resultadosCuenta"></p>
+      <label class="orden-label">Ordenar
+        <select id="ordenResultados" aria-label="Ordenar resultados">
+          <option value="coincidencia">Mejor coincidencia</option>
+          <option value="tarifa_asc">Tarifa más baja</option>
+          <option value="tarifa_desc">Tarifa más alta</option>
+          <option value="verificados">Verificados primero</option>
+          <option value="inmediata">Incorporación inmediata</option>
+        </select>
+      </label>
+    </div>
     <div id="resultadosLista"></div>
     <p id="mapaVacio" hidden style="text-align:center;color:#64748b;font-size:13px;">Cuando haya candidatos con zona, el mapa mostrará cuántos hay en cada ciudad.</p>
     <div id="map"></div>

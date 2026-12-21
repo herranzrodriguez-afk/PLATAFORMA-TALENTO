@@ -240,7 +240,7 @@ async function buscarTalento(shouldZoom) {
     return Object.assign({}, c, { matchPercentage: score.porcentaje, coincide: activos ? score.coincide : true });
   }).filter(function (c) { return c.coincide; });
   if (!activos) lista.forEach(function (c) { c.matchPercentage = 100; });
-  lista.sort(function (a, b) { return b.matchPercentage - a.matchPercentage || Number(a.price) - Number(b.price); });
+  ordenarResultados(lista);
   if (typeof lastSearchResults !== "undefined") lastSearchResults = lista;
   pintarResultados(lista, activos);
   pintarMapaBusqueda(activos ? lista : base, activos, shouldZoom);
@@ -257,16 +257,55 @@ function htmlBadgeDemo() {
   return '<span class="demo-badge">DEMO</span>';
 }
 
+function ordenarResultados(lista) {
+  var sel = document.getElementById("ordenResultados");
+  var orden = sel ? sel.value : "coincidencia";
+  lista.sort(function (a, b) {
+    if (orden === "tarifa_asc") return Number(a.price) - Number(b.price) || b.matchPercentage - a.matchPercentage;
+    if (orden === "tarifa_desc") return Number(b.price) - Number(a.price) || b.matchPercentage - a.matchPercentage;
+    if (orden === "verificados") return Number(!!b.verificado) - Number(!!a.verificado) || b.matchPercentage - a.matchPercentage;
+    if (orden === "inmediata") {
+      var ai = a.disponibilidadEstructurada && a.disponibilidadEstructurada.incorporacion_inmediata ? 1 : 0;
+      var bi = b.disponibilidadEstructurada && b.disponibilidadEstructurada.incorporacion_inmediata ? 1 : 0;
+      return bi - ai || b.matchPercentage - a.matchPercentage;
+    }
+    return b.matchPercentage - a.matchPercentage || Number(a.price) - Number(b.price);
+  });
+}
+
 function pintarResultados(lista, activos) {
   var cont = document.getElementById("resultadosLista");
   var cuenta = document.getElementById("resultadosCuenta");
   if (cuenta) {
-    cuenta.textContent = lista.length
-      ? ("Hemos encontrado " + lista.length + " profesionales" + (activos ? " que encajan con tu búsqueda." : " disponibles."))
-      : (candidatosPublicos.length ? "Ningún profesional encaja con esos filtros." : "Todavía no hay candidatos publicados. Cuando alguien termine el alta, aparecerá aquí.");
+    cuenta.textContent = lista.length === 1
+      ? "1 profesional" + (activos ? " encaja con tu búsqueda." : " disponible.")
+      : (lista.length
+        ? (lista.length + " profesionales" + (activos ? " encajan con tu búsqueda." : " disponibles."))
+        : "0 profesionales");
   }
   if (!cont) return;
   cont.textContent = "";
+  if (!lista.length) {
+    var vacio = document.createElement("div");
+    vacio.className = "resultados-vacio";
+    var titulo = document.createElement("strong");
+    var detalle = document.createElement("p");
+    detalle.style.margin = "0";
+    if (!candidatosPublicos.length) {
+      titulo.textContent = "Todavía no hay candidatos publicados";
+      detalle.textContent = "Cuando alguien termine el alta y deje el perfil visible, aparecerá aquí.";
+    } else if (activos) {
+      titulo.textContent = "Ningún profesional encaja con esos filtros";
+      detalle.textContent = "Prueba otra ciudad, sube la tarifa máxima o quita la disponibilidad o el carné.";
+    } else {
+      titulo.textContent = "No hay resultados que mostrar";
+      detalle.textContent = "Pulsa Buscar candidatos para ver los perfiles visibles.";
+    }
+    vacio.appendChild(titulo);
+    vacio.appendChild(detalle);
+    cont.appendChild(vacio);
+    return;
+  }
   lista.forEach(function (c, index) {
     var card = document.createElement("article");
     card.className = "result-card";
@@ -570,6 +609,8 @@ function iniciarBuscador() {
   });
   var guardar = document.getElementById("guardarBusquedaBtn");
   if (guardar) guardar.onclick = guardarBusquedaActual;
+  var orden = document.getElementById("ordenResultados");
+  if (orden) orden.onchange = function () { buscarTalento(false); };
   if (window.matchMedia && window.matchMedia("(max-width: 700px)").matches) {
     var mapa = document.getElementById("map");
     var listaEl = document.getElementById("resultadosLista");
