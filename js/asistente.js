@@ -102,6 +102,8 @@ function plantillaAsistente() {
     + '</div>'
     + '<p style="font-size:12px;color:#64748b;">Horario semanal que se repetirá en esas fechas. Luego podrás cambiar días sueltos en tu calendario.</p>'
     + '<div class="reg-week-grid" id="regWeekContainer"></div>'
+    + '<p style="font-size:12px;color:#64748b;margin:12px 0 6px;">Además, indica de forma general cuándo puedes trabajar. Las empresas podrán filtrar por esto.</p>'
+    + '<div id="regDispHueco"></div>'
     + '</div>'
     + '<div class="wizard-panel" data-paso="3">'
     + '<p style="font-size:13px;color:#64748b;margin-top:0;">Tu teléfono y tu correo no los ve ninguna empresa hasta que pague por desbloquear el contacto.</p>'
@@ -113,7 +115,7 @@ function plantillaAsistente() {
     + '</div>'
     + '<div class="register-form-grid" style="margin-top:8px;">'
     + '<div class="form-group"><label>Foto de perfil (opcional)</label><div class="upload-box" onclick="document.getElementById(\'regPhotoInput\').click()"><span id="regPhotoLabel">Sin foto también puedes crear el perfil</span><input type="file" id="regPhotoInput" accept="image/*" onchange="handlePhotoPreview(this)"></div></div>'
-    + '<div class="form-group"><label>Currículum (opcional)</label><div class="upload-box" onclick="document.getElementById(\'regCvInput\').click()"><span id="regCvLabel">PDF o Word</span><input type="file" id="regCvInput" accept=".pdf,.doc,.docx" onchange="handleCvSelect(this)"></div></div>'
+    + '<div class="form-group"><label>Currículum (opcional, PDF)</label><div class="upload-box" onclick="document.getElementById(\'regCvInput\').click()"><span id="regCvLabel">Solo PDF</span><input type="file" id="regCvInput" accept=".pdf,application/pdf" onchange="handleCvSelect(this)"></div></div>'
     + '</div>'
     + '<label class="req-check"><input type="checkbox" id="regTerms" required> Acepto las <a href="legal.html#condiciones" target="_blank" rel="noopener">condiciones de uso</a>. *</label>'
     + '<label class="req-check"><input type="checkbox" id="regPrivacy" required> He leído la <a href="legal.html#privacidad" target="_blank" rel="noopener">política de privacidad</a>. *</label>'
@@ -177,6 +179,7 @@ function pintarPasoAlta() {
     enlazarCheckAlta("regCarnet", "carnet");
     enlazarCheckAlta("regCoche", "coche");
     if (typeof prepararCamposCiudad === "function") prepararCamposCiudad();
+    if (typeof prepararAltaDisponibilidad === "function") prepararAltaDisponibilidad();
   }
   if (!root.dataset.wired) {
     root.dataset.wired = "1";
@@ -254,6 +257,9 @@ function recogerCamposAlta() {
   var fin = document.getElementById("regEndDate");
   if (ini) borradorAlta.fechaInicio = ini.value;
   if (fin) borradorAlta.fechaFin = fin.value;
+  if (typeof leerDisponibilidadEstructurada === "function") {
+    borradorAlta.disponibilidadEstructurada = leerDisponibilidadEstructurada("reg");
+  }
 }
 
 function enlazarCheckAlta(id, campo) {

@@ -307,8 +307,11 @@ function mensajeArchivo(file, tipo) {
   if (tipo === "imagen" && ["jpg", "jpeg", "png", "webp", "gif"].indexOf(ext) === -1) {
     return "La foto tiene que ser JPG, PNG o WEBP.";
   }
-  if (tipo === "cv" && ["pdf", "doc", "docx"].indexOf(ext) === -1) {
-    return "El currículum tiene que ser PDF o Word.";
+  if (tipo === "cv" && ext !== "pdf") {
+    return "El currículum tiene que ser un PDF.";
+  }
+  if (tipo === "carne" && ["pdf", "jpg", "jpeg", "png", "webp"].indexOf(ext) === -1) {
+    return "El carné tiene que ser PDF, JPG, PNG o WEBP.";
   }
   return "";
 }
@@ -427,6 +430,8 @@ function candidatoDesdeFila(fila, email) {
     radio: fila.radio_desplazamiento || [],
     carnetConducir: fila.carnet_conducir === true,
     cochePropio: fila.coche_propio === true,
+    visible: fila.visible_en_busqueda !== false,
+    disponibilidadEstructurada: fila.disponibilidad_estructurada || {},
     rating: null,
     reviews: []
   };
@@ -462,7 +467,10 @@ function candidatoPublicoDesdeFila(fila) {
     tarifas: fila.tarifas && typeof fila.tarifas === "object" && !Array.isArray(fila.tarifas) ? fila.tarifas : {},
     radio: fila.radio_desplazamiento || [],
     carnetConducir: fila.carnet_conducir,
-    cochePropio: fila.coche_propio
+    cochePropio: fila.coche_propio,
+    disponibilidadEstructurada: fila.disponibilidad_estructurada || {},
+    carnesVerificados: fila.carnes_verificados || [],
+    verificado: fila.verificado === true
   };
 }
 
@@ -624,8 +632,9 @@ async function cargarCandidatosPublicos() {
   if (!supabaseClient) return;
   var columnasNuevas = "id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin, experiencia, requisitos, foto_publica_ruta";
   var columnasBase = "id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin";
-  var columnasTarifas = columnasNuevas + ", es_demo, radio_desplazamiento, carnet_conducir, coche_propio, tarifas";
+  var columnasTarifas = columnasNuevas + ", es_demo, radio_desplazamiento, carnet_conducir, coche_propio, tarifas, disponibilidad_estructurada, carnes_verificados, verificado";
   var res = await supabaseClient.from("v_candidatos_publicos").select(columnasTarifas);
+  if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas + ", es_demo, radio_desplazamiento, carnet_conducir, coche_propio, tarifas");
   if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas + ", es_demo");
   if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas);
   if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasBase);
@@ -729,6 +738,8 @@ async function guardarFichaCandidato(uid, campos) {
   fila.radio_desplazamiento = campos.radio || [];
   fila.carnet_conducir = !!campos.carnet;
   fila.coche_propio = !!campos.coche;
+  if (campos.disponibilidad_estructurada) fila.disponibilidad_estructurada = campos.disponibilidad_estructurada;
+  if (campos.visible_en_busqueda != null) fila.visible_en_busqueda = !!campos.visible_en_busqueda;
   fila.acepta_terminos = !!campos.acepta_terminos;
   fila.acepta_privacidad = !!campos.acepta_privacidad;
   fila.acepta_terminos_en = campos.acepta_terminos ? new Date().toISOString() : null;
@@ -744,6 +755,11 @@ async function guardarFichaCandidato(uid, campos) {
   var guardado = await guardarFila();
   if (guardado.error && fila.foto_publica_ruta && /foto_publica_ruta/.test(guardado.error.message || "")) {
     delete fila.foto_publica_ruta;
+    guardado = await guardarFila();
+  }
+  if (guardado.error && /disponibilidad_estructurada|visible_en_busqueda/.test(guardado.error.message || "")) {
+    delete fila.disponibilidad_estructurada;
+    delete fila.visible_en_busqueda;
     guardado = await guardarFila();
   }
   if (guardado.error && /radio_desplazamiento|carnet_conducir|coche_propio|acepta_/.test(guardado.error.message || "")) {
@@ -844,6 +860,7 @@ async function handleWorkerRegistration(e) {
     subcategorias: subcategorias,
     oficios: oficios,
     disponibilidad: leerDisponibilidadRegistro(),
+    disponibilidad_estructurada: typeof leerDisponibilidadEstructurada === "function" ? leerDisponibilidadEstructurada("reg") : {},
     fecha_inicio: document.getElementById("regStartDate").value,
     fecha_fin: document.getElementById("regEndDate").value,
     experiencia: leerExperiencias("regExp")
@@ -895,6 +912,8 @@ async function handleWorkerRegistration(e) {
       subcategorias: subcategorias,
       oficios: oficios,
       disponibilidad: metadatos.disponibilidad,
+      disponibilidad_estructurada: metadatos.disponibilidad_estructurada,
+      visible_en_busqueda: true,
       fecha_inicio: metadatos.fecha_inicio,
       fecha_fin: metadatos.fecha_fin,
       experiencia: metadatos.experiencia,
@@ -913,6 +932,9 @@ async function handleWorkerRegistration(e) {
     }
     await guardarFichaCandidato(alta.data.session.user.id, campos);
     await cargarPerfilUsuario(alta.data.session);
+    if (campos.cv_ruta && typeof guardarFilaDocumento === "function") {
+      try { await guardarFilaDocumento("cv", campos.cv_ruta, campos.cv_nombre); } catch (errDoc) { console.warn(errDoc); }
+    }
     document.getElementById("registerWorkerForm").reset();
     uploadedPhotoFile = null;
     uploadedCvFile = null;
@@ -1319,6 +1341,7 @@ function mostrarPanelAdmin() {
   document.getElementById("companyAdminView").style.display = "block";
   var modal = document.getElementById("adminLoginModal");
   if (modal) modal.style.display = "none";
+  if (typeof cargarRevisionAdmin === "function") cargarRevisionAdmin();
   window.scrollTo(0, 0);
 }
 
@@ -1495,6 +1518,7 @@ function populateEditProfileForm(cand) {
   var fotoLabel = document.getElementById("editPhotoLabel");
   if (fotoLabel) fotoLabel.textContent = cand.photoPath ? "Hay una foto guardada. Pulsa para cambiarla." : "Haz clic para cambiar tu foto de perfil";
   if (typeof cargarEditorOficios === "function") cargarEditorOficios(cand);
+  if (typeof prepararEdicionPerfil === "function") prepararEdicionPerfil(cand);
 }
 
 async function saveWorkerProfileChanges(e) {
@@ -1566,6 +1590,8 @@ async function saveWorkerProfileChanges(e) {
       radio_desplazamiento: (borradorEdicion && borradorEdicion.radio) || [],
       carnet_conducir: document.getElementById("editCarnet") ? document.getElementById("editCarnet").checked : false,
       coche_propio: document.getElementById("editCoche") ? document.getElementById("editCoche").checked : false,
+      visible_en_busqueda: document.getElementById("editVisible") ? document.getElementById("editVisible").checked : true,
+      disponibilidad_estructurada: typeof leerDisponibilidadEstructurada === "function" ? leerDisponibilidadEstructurada("edit") : {},
       experiencia: leerExperiencias("editExp"),
       foto_ruta: foto,
       galeria_rutas: galeria
@@ -1574,6 +1600,11 @@ async function saveWorkerProfileChanges(e) {
     var update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
     if (update.error && payloadPerfil.foto_publica_ruta && /foto_publica_ruta/.test(update.error.message || "")) {
       delete payloadPerfil.foto_publica_ruta;
+      update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
+    }
+    if (update.error && /disponibilidad_estructurada|visible_en_busqueda/.test(update.error.message || "")) {
+      delete payloadPerfil.disponibilidad_estructurada;
+      delete payloadPerfil.visible_en_busqueda;
       update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
     }
     if (update.error && /radio_desplazamiento|carnet_conducir|coche_propio/.test(update.error.message || "")) {

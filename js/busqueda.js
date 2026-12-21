@@ -31,6 +31,11 @@ function leerFiltrosBusqueda() {
   document.querySelectorAll(".filtro-radio:checked").forEach(function (el) { radios.push(el.value); });
   var carnet = document.getElementById("filtroCarnet");
   var coche = document.getElementById("filtroCoche");
+  var diasDisp = [];
+  var franjas = [];
+  document.querySelectorAll(".filtro-dia-disp:checked").forEach(function (el) { diasDisp.push(el.value); });
+  document.querySelectorAll(".filtro-franja:checked").forEach(function (el) { franjas.push(el.value); });
+  var inmediata = document.getElementById("filtroInmediata");
   return {
     categorias: filtrosElegidos.categorias.slice(),
     subcategorias: filtrosElegidos.subcategorias.slice(),
@@ -44,12 +49,15 @@ function leerFiltrosBusqueda() {
     dias: dias.filter(Boolean),
     radios: radios,
     carnet: !!(carnet && carnet.checked),
-    coche: !!(coche && coche.checked)
+    coche: !!(coche && coche.checked),
+    diasDisp: diasDisp,
+    franjas: franjas,
+    inmediata: !!(inmediata && inmediata.checked)
   };
 }
 
 function filtrosActivos(f) {
-  return f.categorias.length || f.subcategorias.length || f.provincia || f.municipio || f.fechaInicio || f.fechaFin || f.precioMax || f.experiencia || f.requisitos.length || f.dias.length || (f.radios && f.radios.length) || f.carnet || f.coche;
+  return f.categorias.length || f.subcategorias.length || f.provincia || f.municipio || f.fechaInicio || f.fechaFin || f.precioMax || f.experiencia || f.requisitos.length || f.dias.length || (f.radios && f.radios.length) || f.carnet || f.coche || (f.diasDisp && f.diasDisp.length) || (f.franjas && f.franjas.length) || f.inmediata;
 }
 
 function solapaFechas(c, inicio, fin) {
@@ -201,6 +209,24 @@ function puntuarCandidato(c, f) {
     if (c.cochePropio === true) logrado += 1;
     else if (c.cochePropio === false) coincide = false;
   }
+  var disp = typeof normalizarDisponibilidad === "function" ? normalizarDisponibilidad(c.disponibilidadEstructurada) : { dias: [], franjas: [], incorporacion_inmediata: false };
+  if (f.diasDisp && f.diasDisp.length) {
+    total += 2;
+    var diasOk = f.diasDisp.filter(function (id) { return disp.dias.indexOf(id) !== -1; }).length;
+    if (!diasOk && disp.dias.length) coincide = false;
+    else if (diasOk) logrado += 2 * (diasOk / f.diasDisp.length);
+  }
+  if (f.franjas && f.franjas.length) {
+    total += 2;
+    var franjasOk = f.franjas.filter(function (id) { return disp.franjas.indexOf(id) !== -1; }).length;
+    if (!franjasOk && disp.franjas.length) coincide = false;
+    else if (franjasOk) logrado += 2 * (franjasOk / f.franjas.length);
+  }
+  if (f.inmediata) {
+    total += 1;
+    if (disp.incorporacion_inmediata) logrado += 1;
+    else if (disp.dias.length || disp.franjas.length) coincide = false;
+  }
   var porcentaje = total ? Math.round((logrado / total) * 100) : 100;
   return { coincide: coincide, porcentaje: porcentaje };
 }
@@ -262,6 +288,7 @@ function pintarResultados(lista, activos) {
     titulo.textContent = "Profesional disponible";
     filaTitulo.appendChild(titulo);
     if (c.esDemo) filaTitulo.appendChild(crearBadgeDemo(false));
+    if (c.verificado && typeof crearBadgeVerificado === "function") filaTitulo.appendChild(crearBadgeVerificado());
     cuerpo.appendChild(filaTitulo);
     if (c.esDemo) foto.appendChild(crearBadgeDemo(true));
     var oficios = document.createElement("div");
@@ -276,8 +303,10 @@ function pintarResultados(lista, activos) {
     var expId = "";
     var expMap = c.experiencia || {};
     (c.subcategories || []).some(function (id) { if (expMap[id]) { expId = expMap[id]; return true; } return false; });
+    var dispTxt = typeof textoDisponibilidad === "function" ? textoDisponibilidad(c.disponibilidadEstructurada) : "";
     meta.textContent = (c.city || "") + (c.prov ? " · " + c.prov : "") + " · " + (tarifaVisible(c, leerFiltrosBusqueda()) || "—") + " €/h"
-      + (expId ? " · " + nombreExperiencia(expId) : "");
+      + (expId ? " · " + nombreExperiencia(expId) : "")
+      + (dispTxt ? " · " + dispTxt : "");
     cuerpo.appendChild(meta);
     var match = document.createElement("div");
     match.className = "result-match";
@@ -454,6 +483,40 @@ function pintarBuscadorVisual() {
     despl.appendChild(carnet);
     despl.appendChild(coche);
   }
+  var dispBox = document.getElementById("filtroDisponibilidad");
+  if (dispBox && !dispBox.dataset.listo && typeof ET_DIAS_DISP !== "undefined") {
+    dispBox.dataset.listo = "1";
+    var tituloDisp = document.createElement("p");
+    tituloDisp.className = "sel-tags-label";
+    tituloDisp.textContent = "Disponibilidad";
+    dispBox.appendChild(tituloDisp);
+    ET_DIAS_DISP.forEach(function (op) {
+      var label = document.createElement("label");
+      label.className = "req-check";
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.className = "filtro-dia-disp";
+      box.value = op.id;
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(" " + op.nombre));
+      dispBox.appendChild(label);
+    });
+    ET_FRANJAS_DISP.forEach(function (op) {
+      var label = document.createElement("label");
+      label.className = "req-check";
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.className = "filtro-franja";
+      box.value = op.id;
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(" " + op.nombre));
+      dispBox.appendChild(label);
+    });
+    var inmediata = document.createElement("label");
+    inmediata.className = "req-check";
+    inmediata.innerHTML = '<input type="checkbox" id="filtroInmediata"> Incorporación inmediata';
+    dispBox.appendChild(inmediata);
+  }
 }
 
 function iniciarBuscador() {
@@ -506,7 +569,10 @@ async function guardarBusquedaActual() {
       requisitos: f.requisitos,
       radios: f.radios,
       carnet: f.carnet,
-      coche: f.coche
+      coche: f.coche,
+      diasDisp: f.diasDisp,
+      franjas: f.franjas,
+      inmediata: f.inmediata
     }
   });
   if (ins.error) {
@@ -578,6 +644,14 @@ function aplicarBusquedaGuardada(f) {
   var coche = document.getElementById("filtroCoche");
   if (carnet) carnet.checked = !!f.carnet;
   if (coche) coche.checked = !!f.coche;
+  document.querySelectorAll(".filtro-dia-disp").forEach(function (el) {
+    el.checked = (f.diasDisp || []).indexOf(el.value) !== -1;
+  });
+  document.querySelectorAll(".filtro-franja").forEach(function (el) {
+    el.checked = (f.franjas || []).indexOf(el.value) !== -1;
+  });
+  var inmediata = document.getElementById("filtroInmediata");
+  if (inmediata) inmediata.checked = !!f.inmediata;
   requisitosMarcados = (f.requisitos || []).filter(function (id) { return id !== "carne_c"; });
   podarRequisitosActivos();
   pintarBuscadorVisual();

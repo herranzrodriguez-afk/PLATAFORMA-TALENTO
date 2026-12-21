@@ -108,6 +108,14 @@ function pintarDesbloqueados(filas) {
       badge.textContent = "DEMO";
       item.appendChild(badge);
     }
+    var cvBtn = document.createElement("button");
+    cvBtn.type = "button";
+    cvBtn.className = "company-dash-close";
+    cvBtn.textContent = "Ver currículum";
+    cvBtn.onclick = function () {
+      if (typeof abrirCvDesbloqueado === "function") abrirCvDesbloqueado(f.candidato_id);
+    };
+    item.appendChild(cvBtn);
     cont.appendChild(item);
   });
 }
