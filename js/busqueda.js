@@ -232,6 +232,7 @@ function puntuarCandidato(c, f) {
 }
 
 async function buscarTalento(shouldZoom) {
+  if (typeof cargarResumenValoraciones === "function") await cargarResumenValoraciones();
   var f = leerFiltrosBusqueda();
   var base = candidatosPublicos || [];
   var activos = filtrosActivos(f);
@@ -264,6 +265,11 @@ function ordenarResultados(lista) {
     if (orden === "tarifa_asc") return Number(a.price) - Number(b.price) || b.matchPercentage - a.matchPercentage;
     if (orden === "tarifa_desc") return Number(b.price) - Number(a.price) || b.matchPercentage - a.matchPercentage;
     if (orden === "verificados") return Number(!!b.verificado) - Number(!!a.verificado) || b.matchPercentage - a.matchPercentage;
+    if (orden === "valorados") {
+      var av = resumenValoraciones[a.id] ? Number(resumenValoraciones[a.id].media) : -1;
+      var bv = resumenValoraciones[b.id] ? Number(resumenValoraciones[b.id].media) : -1;
+      return bv - av || b.matchPercentage - a.matchPercentage;
+    }
     if (orden === "inmediata") {
       var ai = a.disponibilidadEstructurada && a.disponibilidadEstructurada.incorporacion_inmediata ? 1 : 0;
       var bi = b.disponibilidadEstructurada && b.disponibilidadEstructurada.incorporacion_inmediata ? 1 : 0;
@@ -351,6 +357,7 @@ function pintarResultados(lista, activos) {
     match.className = "result-match";
     match.textContent = c.matchPercentage + "% de coincidencia";
     cuerpo.appendChild(match);
+    if (typeof pintarResumenEnTarjeta === "function") pintarResumenEnTarjeta(cuerpo, c);
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn-unlock-single";

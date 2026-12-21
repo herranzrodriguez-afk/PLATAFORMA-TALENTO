@@ -92,6 +92,7 @@ function pintarDesbloqueados(filas) {
   filas.forEach(function (f) {
     var item = document.createElement("div");
     item.className = "saved-search";
+    item.setAttribute("data-candidato", f.candidato_id);
     var texto = document.createElement("div");
     var fuerte = document.createElement("strong");
     fuerte.textContent = f.nombre || "Profesional";
@@ -115,9 +116,13 @@ function pintarDesbloqueados(filas) {
     cvBtn.onclick = function () {
       if (typeof abrirCvDesbloqueado === "function") abrirCvDesbloqueado(f.candidato_id);
     };
-    item.appendChild(cvBtn);
+    var acciones = document.createElement("div");
+    acciones.className = "contacto-acciones";
+    acciones.appendChild(cvBtn);
+    item.appendChild(acciones);
     cont.appendChild(item);
   });
+  if (typeof completarBotonesContacto === "function") completarBotonesContacto(cont);
 }
 
 function pintarCompras(filas) {

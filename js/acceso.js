@@ -527,6 +527,8 @@ async function cargarPerfilUsuario(session) {
 function limpiarEstadoSesion() {
   currentProfile = null;
   activeCompany = null;
+  if (typeof resumenValoraciones !== "undefined") resumenValoraciones = {};
+  if (typeof actualizarOrdenValoraciones === "function") actualizarOrdenValoraciones();
   if (typeof activeWorkerCandidate !== "undefined") activeWorkerCandidate = null;
   uploadedPhotoFile = null;
   uploadedCvFile = null;
@@ -553,6 +555,8 @@ async function aplicarSesion(session, opciones) {
     return;
   }
   if (!currentProfile || recuperacionEnCurso) return;
+  if (typeof actualizarOrdenValoraciones === "function") actualizarOrdenValoraciones();
+  if (typeof buscarTalento === "function") buscarTalento(false);
   if (!opciones.restaurarVista) return;
   var vista = "";
   try { vista = sessionStorage.getItem("et_vista") || ""; } catch (e) { vista = ""; }
