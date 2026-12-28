@@ -592,10 +592,9 @@ function mostrarAvisoAdminSinBusqueda() {
   if (aviso) {
     aviso.hidden = false;
     aviso.style.display = "block";
-    aviso.scrollIntoView({ behavior: "smooth", block: "start" });
+    aviso.scrollIntoView({ behavior: "smooth", block: "center" });
   }
   try { sessionStorage.setItem("et_vista", "admin-aviso"); } catch (e) { /* navegador privado */ }
-  window.scrollTo(0, 0);
   return true;
 }
 
