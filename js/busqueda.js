@@ -231,7 +231,7 @@ function puntuarCandidato(c, f) {
   return { coincide: coincide, porcentaje: porcentaje };
 }
 
-async function buscarTalento(shouldZoom) {
+async function buscarTalento(shouldZoom, registrar) {
   if (typeof cargarResumenValoraciones === "function") await cargarResumenValoraciones();
   var f = leerFiltrosBusqueda();
   var base = candidatosPublicos || [];
@@ -245,6 +245,28 @@ async function buscarTalento(shouldZoom) {
   if (typeof lastSearchResults !== "undefined") lastSearchResults = lista;
   pintarResultados(lista, activos);
   pintarMapaBusqueda(activos ? lista : base, activos, shouldZoom);
+  if (registrar && typeof registrarBusquedaSiToca === "function") registrarBusquedaSiToca(f, lista);
+}
+
+var ultimaBusquedaLog = "";
+
+function registrarBusquedaSiToca(f, lista) {
+  if (typeof supabaseClient === "undefined" || !supabaseClient) return;
+  var resultados = lista || [];
+  var reales = resultados.filter(function (c) { return !c.esDemo; }).length;
+  var categoria = (f.categorias && f.categorias[0]) || "";
+  var subcategoria = (f.subcategorias && f.subcategorias[0]) || "";
+  var clave = [categoria, subcategoria, f.provincia || "", f.municipio || "", resultados.length, reales].join("|");
+  if (clave === ultimaBusquedaLog) return;
+  ultimaBusquedaLog = clave;
+  supabaseClient.rpc("registrar_busqueda_log", {
+    p_categoria: categoria || null,
+    p_subcategoria: subcategoria || null,
+    p_provincia: f.provincia || null,
+    p_ciudad: f.municipio || null,
+    p_total_resultados: resultados.length,
+    p_total_reales: reales
+  }).then(function () { /* no frenar el buscador */ }, function () { /* ignore */ });
 }
 
 function crearBadgeDemo(enFoto) {
@@ -593,7 +615,7 @@ function aplicarFiltrosDesdeUrl() {
     if (pob) pob.value = ciudad;
   }
   pintarBuscadorVisual();
-  if (typeof buscarTalento === "function") buscarTalento(true);
+  if (typeof buscarTalento === "function") buscarTalento(true, true);
   var destino = document.getElementById("companySearchSection");
   if (destino && (oficio || categoria || ciudad)) destino.scrollIntoView({ behavior: "smooth", block: "start" });
   if (params.get("alta") === "empresa" && typeof openCompanyAccessModal === "function") {
@@ -741,7 +763,7 @@ function aplicarBusquedaGuardada(f) {
   pintarBuscadorVisual();
   if (typeof closeCompanyDashboard === "function") closeCompanyDashboard();
   if (typeof scrollToCompanySection === "function") scrollToCompanySection();
-  buscarTalento(true);
+  buscarTalento(true, true);
 }
 
 function urlFotoPublica(ruta) {
