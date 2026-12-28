@@ -495,6 +495,7 @@ async function cargarPerfilUsuario(session) {
     telefono: perfilRes.data.telefono || "",
     email: perfilRes.data.email || user.email || ""
   };
+  if (typeof actualizarVisibilidadPanelAdmin === "function") actualizarVisibilidadPanelAdmin();
   if (perfilRes.data.rol === "candidato") {
     var fichaRes = await supabaseClient
       .from("perfiles_candidato")
@@ -524,9 +525,20 @@ async function cargarPerfilUsuario(session) {
   return currentProfile;
 }
 
+function actualizarVisibilidadPanelAdmin() {
+  var visible = !!(currentProfile && currentProfile.es_admin);
+  ["btnPanelAdminHero", "btnPanelAdminEmpresa", "btnPanelAdminCandidato"].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    btn.hidden = !visible;
+    btn.style.display = visible ? "" : "none";
+  });
+}
+
 function limpiarEstadoSesion() {
   currentProfile = null;
   activeCompany = null;
+  if (typeof actualizarVisibilidadPanelAdmin === "function") actualizarVisibilidadPanelAdmin();
   if (typeof resumenValoraciones !== "undefined") resumenValoraciones = {};
   if (typeof actualizarOrdenValoraciones === "function") actualizarOrdenValoraciones();
   if (typeof activeWorkerCandidate !== "undefined") activeWorkerCandidate = null;
@@ -597,6 +609,7 @@ async function iniciarAuth() {
 }
 
 async function iniciarAuthInterno() {
+  if (typeof actualizarVisibilidadPanelAdmin === "function") actualizarVisibilidadPanelAdmin();
   if (!supabaseClient) {
     pintarFormulariosCategoria();
     return;
@@ -1338,6 +1351,7 @@ async function handleCompanyRegistration(event) {
 }
 
 function mostrarPanelAdmin() {
+  if (!currentProfile || !currentProfile.es_admin) return;
   try { sessionStorage.setItem("et_vista", "admin"); } catch (e) { /* ignore */ }
   document.getElementById("publicView").style.display = "none";
   document.getElementById("workerPortalView").style.display = "none";
@@ -1346,21 +1360,16 @@ function mostrarPanelAdmin() {
   document.getElementById("companyAdminView").style.display = "block";
   var modal = document.getElementById("adminLoginModal");
   if (modal) modal.style.display = "none";
-  if (typeof cargarRevisionAdmin === "function") cargarRevisionAdmin();
+  if (typeof iniciarPanelAdmin === "function") iniciarPanelAdmin();
+  if (typeof cargarPanelAdmin === "function") cargarPanelAdmin();
+  else if (typeof cargarRevisionAdmin === "function") cargarRevisionAdmin();
   window.scrollTo(0, 0);
 }
 
 function openCompanyAdminDashboard() {
   if (currentProfile && currentProfile.es_admin) {
     mostrarPanelAdmin();
-    return;
   }
-  var mensaje = "";
-  if (currentProfile && !currentProfile.es_admin) {
-    mensaje = "Has iniciado sesión, pero esta cuenta no tiene acceso al panel interno.";
-  }
-  mostrarMensajeAuth("adminLoginMsg", mensaje);
-  document.getElementById("adminLoginModal").style.display = "flex";
 }
 
 function closeCompanyAdminDashboard() {

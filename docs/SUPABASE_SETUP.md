@@ -145,7 +145,7 @@ Si ese correo ya existe en Users porque alguien probó a registrarse, no lo invi
 
 ### Tu acceso de administrador
 
-El panel “Ver afluencia y funcionamiento” ya no se abre sin más. Hace falta una cuenta con la marca de administrador.
+El panel «Afluencia y seguimiento» solo lo ve una cuenta con la marca de administrador. El botón no aparece para visitantes, candidatos ni empresas normales.
 
 1. En la web, entra en **Soy empresa** y regístrate con tu correo (el que quieras usar para administrar). Confirma el correo.
 2. En el editor SQL, cambia el correo del ejemplo por el tuyo y ejecuta:
@@ -164,7 +164,9 @@ from public.perfiles
 order by created_at;
 ```
 
-4. Recarga la web, entra con esa cuenta y pulsa **Ver afluencia y funcionamiento**. Tiene que abrirse. Con una cuenta normal tiene que pedir permiso y no abrirse.
+4. Recarga la web, entra con esa cuenta y pulsa **Afluencia y seguimiento**. Tiene que abrirse. Con una cuenta normal el botón no debe verse y el panel no debe abrirse.
+
+Después de las migraciones anteriores, aplica también `supabase/migrations/20261228130000_admin_afluencia_leads.sql`. Crea el registro anónimo de búsquedas, la bandeja de leads B2B y las funciones del panel. Es idempotente: se puede pegar entero otra vez.
 
 Esa marca no se puede poner desde el formulario. Si alguien la intenta cambiar desde el navegador, la base de datos lo ignora.
 
@@ -249,7 +251,7 @@ Hazlo en una ventana de incógnito, en `https://yomeapunto.es` cuando el dominio
 4. Cambia la tarifa o una subcategoría, guarda, cierra sesión y vuelve a entrar. El cambio tiene que seguir ahí.
 5. **Soy empresa → Ya estoy inscrito** tiene que pedir correo y contraseña. No debe abrir el panel de golpe.
 6. Registra una empresa de prueba. En “Mi empresa” tienen que salir la razón social y el CIF que has escrito, no “Empresa Demo”.
-7. Con la cuenta de empresa, pulsa **Ver afluencia**. No debe entrar. Después del `update` del paso 4, sí.
+7. Con una cuenta de empresa normal no debe verse **Afluencia y seguimiento**. Con la cuenta administradora, sí. El botón permanece oculto para visitantes, candidatos y empresas.
 8. En el navegador, pestaña Red, no tiene que haber una petición que descargue `password` ni la tabla entera `candidatos`.
 
 En el buscador, escribe `cocinero italiano`: tiene que sugerir Cocinero de cocina italiana. El mapa, sin filtros, agrupa cuántos candidatos reales hay por municipio. No enseña teléfonos. «Desbloquear contacto» sigue siendo un pago simulado: después del aviso, el contacto continúa oculto. Una empresa con sesión puede pulsar «Guardar búsqueda»; el aviso automático cuando entre alguien nuevo todavía no se envía.
@@ -261,7 +263,6 @@ Para probar la preview de Vercel de esta rama: abre el enlace de despliegue del 
 - El pago con tarjeta: no se cobra y no enseña el teléfono ni el correo.
 - El aviso por email cuando un candidato nuevo encaja con una búsqueda guardada.
 - Preseleccionados, contrataciones y facturas del área de empresa.
-- Las cifras del panel de afluencia.
 - Métricas del candidato (apariciones, visitas) y el texto de “perfil verificado”.
 - Editar la ficha de empresa después del alta (se guarda al registrarse y se muestra; el formulario de edición vendrá después).
 - Correo SMTP propio, si el de Supabase se queda corto.

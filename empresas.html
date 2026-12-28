@@ -13,6 +13,7 @@
 <meta property="og:url" content="https://yomeapunto.es/empresas.html">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/paginas.css">
+<link rel="stylesheet" href="css/admin.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -24,7 +25,7 @@
 }
 </script>
 </head>
-<body>
+<body data-origen-lead="empresas.html">
 <header class="top">
   <a href="index.html">⚡ Empresa Talento</a>
   <nav>
@@ -55,7 +56,42 @@
   <div class="cta">
     <a class="btn btn-primary" href="index.html#companySearchSection">Probar el buscador</a>
     <a class="btn btn-secondary" href="index.html?alta=empresa">Registrarse como empresa</a>
+    <a class="btn btn-secondary" href="#solicitud-b2b">Pedir propuesta de volumen</a>
   </div>
+
+  <h2 id="solicitud-b2b">Outsourcing, ETT o volumen</h2>
+  <p>Si necesitas varios perfiles, un servicio recurrente o una selección a éxito, déjanos los datos. No hace falta estar registrado. Solo el equipo de Empresa Talento ve esta bandeja.</p>
+  <form id="formLeadB2b" class="lead-form">
+    <div class="lead-hp" aria-hidden="true">
+      <label>Web <input type="text" id="leadWeb" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <div class="lead-row">
+      <label>Empresa <input id="leadEmpresa" required maxlength="160" autocomplete="organization"></label>
+      <label>Persona de contacto <input id="leadContacto" required maxlength="120" autocomplete="name"></label>
+    </div>
+    <div class="lead-row">
+      <label>Correo <input id="leadEmail" type="email" required maxlength="160" autocomplete="email"></label>
+      <label>Teléfono <input id="leadTelefono" maxlength="40" autocomplete="tel"></label>
+    </div>
+    <div class="lead-row">
+      <label>Sector <input id="leadSector" maxlength="80" placeholder="Outsourcing, ETT, hostelería…"></label>
+      <label>Oficios de interés <input id="leadOficios" maxlength="240" placeholder="Camareros, mozos, azafatas…"></label>
+    </div>
+    <div class="lead-row">
+      <label>Volumen estimado <input id="leadVolumen" maxlength="80" placeholder="Ej. 20 personas / mes"></label>
+      <label>Modalidad
+        <select id="leadModalidad">
+          <option value="autoservicio">Autoservicio con créditos</option>
+          <option value="seleccion_exito">Selección a éxito</option>
+          <option value="outsourcing">Outsourcing</option>
+          <option value="otro">Otro</option>
+        </select>
+      </label>
+    </div>
+    <label>Mensaje <textarea id="leadMensaje" rows="4" maxlength="2000" placeholder="Ciudades, fechas y lo que necesitas cubrir."></textarea></label>
+    <p class="lead-msg" id="leadB2bMsg" role="status"></p>
+    <button class="btn btn-primary" id="leadB2bBtn" type="submit">Enviar solicitud</button>
+  </form>
 </main>
 <footer>
   <a href="legal.html#aviso">Aviso legal</a>
@@ -64,5 +100,7 @@
   <a href="legal.html#condiciones">Condiciones de uso</a>
   <a href="index.html">Inicio</a>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/leads.js"></script>
 </body>
 </html>

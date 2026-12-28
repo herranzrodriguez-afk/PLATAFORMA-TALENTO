@@ -18,6 +18,7 @@
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="css/admin.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
 
 <style>
@@ -989,7 +990,8 @@ body {
         <button onclick="openCandidateAccessModal()" class="btn btn-worker"><span>👤</span> Soy candidato</button>
         <button onclick="openCompanyAccessModal()" class="btn btn-company"><span>🏢</span> Soy empresa</button>
         <a href="empresas.html" class="btn btn-company">Para outsourcing y ETT</a>
-        <button onclick="openCompanyAdminDashboard()" class="et-admin-btn">📊 Ver afluencia y funcionamiento</button>
+        <a href="empresas.html#solicitud-b2b" class="btn btn-company">Volumen y outsourcing</a>
+        <button id="btnPanelAdminHero" onclick="openCompanyAdminDashboard()" class="et-admin-btn et-admin-acceso" hidden style="display:none;">📊 Afluencia y seguimiento</button>
       </div>
       <div class="claim">↓ Explora ahora los perfiles disponibles y filtra lo que necesitas</div>
     </div>
@@ -1062,72 +1064,118 @@ body {
 
 
 
-<!-- VISTA 3: SEGUIMIENTO INTERNO EMPRESA TALENTO (DEMO) -->
+<!-- VISTA 3: PANEL PRIVADO DE ADMINISTRACIÓN -->
 <div id="companyAdminView" class="et-admin" style="display:none;">
   <header class="et-admin-header">
     <div>
       <div class="et-admin-brand">⚡ Empresa Talento</div>
-      <div style="font-size:11px;color:#64748b;margin-top:3px;font-weight:600;">Panel interno · Datos de demostración</div>
+      <div style="font-size:11px;color:#64748b;margin-top:3px;font-weight:600;">Panel privado · Afluencia y seguimiento</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;"><button onclick="logoutCompany()" class="et-admin-btn">Cerrar sesión</button><button onclick="closeCompanyAdminDashboard()" class="et-admin-btn">← Volver a la web</button></div>
   </header>
   <main class="et-admin-wrap">
     <div class="et-admin-top">
-      <div><h2>Seguimiento de Empresa Talento</h2><p>Visión general de adquisición, talento, empresas, actividad y facturación.</p></div>
-      <div class="et-period"><button class="active">7 días</button><button>30 días</button><button>90 días</button></div>
+      <div><h2>Afluencia y seguimiento</h2><p>Puntos clave para captar talento, atender empresas y revisar documentos.</p></div>
+      <div class="et-period" id="adminPeriodo"><button type="button" data-dias="7">7 días</button><button type="button" class="active" data-dias="30">30 días</button><button type="button" data-dias="90">90 días</button></div>
     </div>
 
-    <section class="et-kpis">
-      <div class="et-kpi"><div class="et-kpi-label">VISITANTES</div><div class="et-kpi-value">2.846</div><div class="et-kpi-sub">↑ 18,4% vs. periodo anterior</div></div>
-      <div class="et-kpi"><div class="et-kpi-label">CANDIDATOS INSCRITOS</div><div class="et-kpi-value">438</div><div class="et-kpi-sub">↑ 11,2% nuevos</div></div>
-      <div class="et-kpi"><div class="et-kpi-label">EMPRESAS INSCRITAS</div><div class="et-kpi-value">67</div><div class="et-kpi-sub">↑ 8 nuevas</div></div>
-      <div class="et-kpi"><div class="et-kpi-label">COMPRAS REALIZADAS</div><div class="et-kpi-value">124</div><div class="et-kpi-sub">↑ 21,6%</div></div>
-      <div class="et-kpi"><div class="et-kpi-label">INGRESOS</div><div class="et-kpi-value">618 €</div><div class="et-kpi-sub">↑ 24,8%</div></div>
-      <div class="et-kpi"><div class="et-kpi-label">TALENTO DISPONIBLE</div><div class="et-kpi-value">312</div><div class="et-kpi-sub neutral">71% de inscritos</div></div>
-    </section>
+    <div class="et-admin-toolbar">
+      <label class="et-demo-toggle"><input type="checkbox" id="adminOcultarDemo" checked> Ocultar perfiles DEMO</label>
+      <p class="et-note" id="adminAviso" style="margin:0;"></p>
+    </div>
+    <div class="et-compare" id="adminComparativa"></div>
 
-    <div class="et-grid">
-      <section class="et-card"><h3>Actividad de la plataforma</h3><div class="et-bars">
-        <div class="et-bar-row"><span>Visitas</span><div class="et-bar-track"><div class="et-bar-fill" style="width:92%"></div></div><strong>2.846</strong></div>
-        <div class="et-bar-row"><span>Registros candidato</span><div class="et-bar-track"><div class="et-bar-fill" style="width:62%"></div></div><strong>438</strong></div>
-        <div class="et-bar-row"><span>Registros empresa</span><div class="et-bar-track"><div class="et-bar-fill" style="width:31%"></div></div><strong>67</strong></div>
-        <div class="et-bar-row"><span>Búsquedas talento</span><div class="et-bar-track"><div class="et-bar-fill" style="width:48%"></div></div><strong>214</strong></div>
-        <div class="et-bar-row"><span>Contactos comprados</span><div class="et-bar-track"><div class="et-bar-fill" style="width:28%"></div></div><strong>124</strong></div>
-      </div><div class="et-note">Objetivo: detectar dónde se pierde actividad entre entrada, registro, búsqueda y compra.</div></section>
+    <nav class="et-admin-tabs" id="adminTabs" aria-label="Secciones del panel">
+      <button type="button" class="is-on" data-tab="resumen">Resumen y afluencia</button>
+      <button type="button" data-tab="zonas">Zonas frías / Redes YMA</button>
+      <button type="button" data-tab="leads">Leads B2B</button>
+      <button type="button" data-tab="documentos">Verificación de documentos</button>
+      <button type="button" data-tab="directorio">Candidatos y empresas</button>
+    </nav>
 
-      <section class="et-card"><h3>Embudo de conversión</h3><div class="et-funnel">
-        <div class="et-funnel-row"><span>Visitas</span><strong>2.846</strong></div>
-        <div class="et-funnel-row"><span>Candidatos inscritos</span><strong>438 · 15,4%</strong></div>
-        <div class="et-funnel-row"><span>Empresas inscritas</span><strong>67 · 2,4%</strong></div>
-        <div class="et-funnel-row"><span>Búsquedas realizadas</span><strong>214</strong></div>
-        <div class="et-funnel-row"><span>Compras realizadas</span><strong>124 · 58,0%</strong></div>
-      </div></section>
+    <div data-admin-panel="resumen">
+      <section class="et-kpis">
+        <div class="et-kpi" id="kpiCandidatos"><div class="et-kpi-label">CANDIDATOS</div><div class="et-kpi-value">—</div><div class="et-kpi-sub neutral"></div></div>
+        <div class="et-kpi" id="kpiCompletos"><div class="et-kpi-label">PERFILES COMPLETOS</div><div class="et-kpi-value">—</div><div class="et-kpi-sub neutral"></div></div>
+        <div class="et-kpi" id="kpiDocs"><div class="et-kpi-label">DOCUMENTOS VERIFICADOS</div><div class="et-kpi-value">—</div><div class="et-kpi-sub neutral"></div></div>
+        <div class="et-kpi" id="kpiEmpresas"><div class="et-kpi-label">EMPRESAS</div><div class="et-kpi-value">—</div><div class="et-kpi-sub neutral"></div></div>
+        <div class="et-kpi" id="kpiBusquedas"><div class="et-kpi-label">BÚSQUEDAS</div><div class="et-kpi-value">—</div><div class="et-kpi-sub neutral"></div></div>
+        <div class="et-kpi" id="kpiDesbloqueos"><div class="et-kpi-label">DESBLOQUEOS</div><div class="et-kpi-value">—</div><div class="et-kpi-sub neutral"></div></div>
+        <div class="et-kpi" id="kpiIngresos"><div class="et-kpi-label">INGRESOS STRIPE</div><div class="et-kpi-value">—</div><div class="et-kpi-sub neutral"></div></div>
+        <div class="et-kpi" id="kpiLeads"><div class="et-kpi-label">LEADS B2B NUEVOS</div><div class="et-kpi-value">—</div><div class="et-kpi-sub neutral"></div></div>
+      </section>
+      <div class="et-grid">
+        <section class="et-card">
+          <h3>Evolución reciente</h3>
+          <div id="adminChart"></div>
+          <div class="et-legend">
+            <span><i style="background:#4f46e5"></i>Candidatos</span>
+            <span><i style="background:#0ea5e9"></i>Empresas</span>
+            <span><i style="background:#f59e0b"></i>Búsquedas</span>
+            <span><i style="background:#16a34a"></i>Desbloqueos</span>
+          </div>
+        </section>
+        <section class="et-card">
+          <h3>Embudo de conversión</h3>
+          <div id="adminEmbudo" class="et-funnel"></div>
+          <p class="et-note">Registrados → perfil completo → verificados → desbloqueados → contratados.</p>
+        </section>
+      </div>
     </div>
 
-    <div class="et-grid">
-      <section class="et-card"><h3>Talento por actividad</h3><table class="et-table"><thead><tr><th>Categoría</th><th>Inscritos</th><th>Disponibles</th><th>Actividad</th></tr></thead><tbody>
-        <tr><td>Promotores</td><td>126</td><td>94</td><td><span class="et-status ok">Alta</span></td></tr>
-        <tr><td>Azafatas / Imagen</td><td>98</td><td>73</td><td><span class="et-status ok">Alta</span></td></tr>
-        <tr><td>Hostelería</td><td>147</td><td>102</td><td><span class="et-status info">Media</span></td></tr>
-        <tr><td>Otros perfiles</td><td>67</td><td>43</td><td><span class="et-status warn">Baja</span></td></tr>
-      </tbody></table></section>
-
-      <section class="et-card"><h3>Actividad reciente</h3><table class="et-table"><tbody>
-        <tr><td><strong>Empresa registrada</strong><br><span style="color:#64748b">Agencia Demo · hace 12 min</span></td><td><span class="et-status info">Empresa</span></td></tr>
-        <tr><td><strong>Compra realizada</strong><br><span style="color:#64748b">3 contactos · hace 28 min</span></td><td><span class="et-status ok">+14,97 €</span></td></tr>
-        <tr><td><strong>Nuevo candidato</strong><br><span style="color:#64748b">Promotor tecnológico · hace 41 min</span></td><td><span class="et-status info">Talento</span></td></tr>
-        <tr><td><strong>Búsqueda realizada</strong><br><span style="color:#64748b">Barcelona · hace 56 min</span></td><td><span class="et-status info">Búsqueda</span></td></tr>
-      </tbody></table></section>
+    <div data-admin-panel="zonas" hidden>
+      <section class="et-card" style="margin-bottom:16px;">
+        <h3>Prioridades de captación para Redes YMA</h3>
+        <p class="et-note" style="margin-top:0;">Zonas y oficios con pocos candidatos reales o con búsquedas sin cobertura. Copia el brief y pégalo en el chat de Redes YMA.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
+          <button type="button" class="et-admin-btn" onclick="copiarBriefYma()">Copiar brief para Redes YMA</button>
+          <button type="button" class="et-admin-btn" onclick="exportarCsvYma()">Exportar CSV</button>
+        </div>
+        <div id="adminPrioridades" class="et-prio"></div>
+      </section>
+      <div class="et-grid">
+        <section class="et-card"><h3>Provincias con menos candidatos</h3><div id="adminProvincias"></div></section>
+        <section class="et-card"><h3>Ciudades con menos candidatos</h3><div id="adminCiudades"></div></section>
+      </div>
+      <div class="et-grid">
+        <section class="et-card"><h3>Categorías</h3><div id="adminCategorias"></div></section>
+        <section class="et-card"><h3>Oficios con menos candidatos</h3><div id="adminOficios"></div></section>
+      </div>
+      <section class="et-card"><h3>Búsquedas con pocos o 0 resultados reales</h3><div id="adminHuecos"></div><p class="et-note">El registro empieza cuando alguien pulsa Buscar. No se guarda usuario, correo ni teléfono.</p></section>
     </div>
 
-    <section class="et-card" style="margin-bottom:16px;"><h3>Revisión de carnés y currículums</h3><p class="et-note" style="margin-top:0;">Solo lo ve una cuenta con acceso de administrador. Aprobar un carné muestra la insignia Verificado en el buscador.</p><div id="adminDocumentos"><p style="margin:0;color:#64748b;font-size:13px;">Cargando documentos…</p></div></section>
+    <div data-admin-panel="leads" hidden>
+      <section class="et-card">
+        <h3>Bandeja de leads B2B</h3>
+        <p class="et-note" style="margin-top:0;">Solicitudes de empresas, outsourcing y volumen. El estado y las notas se guardan al cambiarlos.</p>
+        <label class="et-note">Filtrar por estado
+          <select id="adminLeadsFiltro">
+            <option value="">Todos</option>
+            <option value="nuevo">Nuevo</option>
+            <option value="contactado">Contactado</option>
+            <option value="en_negociacion">En negociación</option>
+            <option value="cerrado">Cerrado</option>
+            <option value="descartado">Descartado</option>
+          </select>
+        </label>
+        <div id="adminLeadsLista" style="margin-top:14px;"></div>
+      </section>
+    </div>
 
-    <section class="et-card"><h3>Indicadores que deberemos conectar al sistema real</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
-      <div style="padding:12px;background:#f8fafc;border-radius:9px;font-size:12px;"><strong>Tiempo hasta encontrar talento</strong><br><span style="color:#64748b">Desde necesidad hasta selección</span></div>
-      <div style="padding:12px;background:#f8fafc;border-radius:9px;font-size:12px;"><strong>% necesidades cubiertas</strong><br><span style="color:#64748b">Qué parte del mercado podemos atender</span></div>
-      <div style="padding:12px;background:#f8fafc;border-radius:9px;font-size:12px;"><strong>Repetición de empresas</strong><br><span style="color:#64748b">Empresas que vuelven a comprar</span></div>
-      <div style="padding:12px;background:#f8fafc;border-radius:9px;font-size:12px;"><strong>Disponibilidad actualizada</strong><br><span style="color:#64748b">Calidad del dato de talento</span></div>
-    </div></section>
+    <div data-admin-panel="documentos" hidden>
+      <section class="et-card"><h3>Revisión de carnés y currículums</h3><p class="et-note" style="margin-top:0;">Aprobar un carné muestra la insignia Verificado en el buscador.</p><div id="adminDocumentos"><p style="margin:0;color:#64748b;font-size:13px;">Cargando documentos…</p></div></section>
+    </div>
+
+    <div data-admin-panel="directorio" hidden>
+      <section class="et-card">
+        <h3>Candidatos y empresas</h3>
+        <div class="et-dir-filters">
+          <select id="adminDirTipo"><option value="candidatos">Candidatos</option><option value="empresas">Empresas</option></select>
+          <input type="search" id="adminDirQ" placeholder="Buscar por nombre, correo o ciudad">
+        </div>
+        <div id="adminDirectorioLista"></div>
+      </section>
+    </div>
   </main>
 </div>
 
@@ -1144,6 +1192,7 @@ body {
     <div style="display: flex; align-items: center; gap: 12px;">
       <button onclick="switchWorkerTab('dashboard')" id="tabBtnDashboard" class="worker-nav-tab active">📊 Mi Panel y Calendario</button>
       <button onclick="switchWorkerTab('editProfile')" id="tabBtnEditProfile" class="worker-nav-tab">✏️ Editar Mis Datos</button>
+      <button id="btnPanelAdminCandidato" class="worker-nav-tab et-admin-acceso" hidden style="display:none;" onclick="openCompanyAdminDashboard()">Afluencia y seguimiento</button>
       <button onclick="logoutWorker()" style="background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s;">🚪 Cerrar Sesión</button>
     </div>
   </header>
@@ -1373,7 +1422,7 @@ body {
   <div class="company-dashboard">
     <header class="company-dash-header">
       <div><div class="company-dash-brand">⚡ Empresa Talento</div><div style="font-size:10px;color:#64748b;margin-top:2px;">Área privada de empresa</div></div>
-      <div class="company-dash-head-actions"><button class="company-dash-primary" onclick="companyDashGo('buscar')">🔎 Buscar talento</button><button class="company-dash-close" onclick="logoutCompany()">Cerrar sesión</button><button class="company-dash-close" onclick="closeCompanyDashboard()">Salir</button></div>
+      <div class="company-dash-head-actions"><button id="btnPanelAdminEmpresa" class="company-dash-primary et-admin-acceso" hidden style="display:none;" onclick="openCompanyAdminDashboard()">Afluencia y seguimiento</button><button class="company-dash-primary" onclick="companyDashGo('buscar')">🔎 Buscar talento</button><button class="company-dash-close" onclick="logoutCompany()">Cerrar sesión</button><button class="company-dash-close" onclick="closeCompanyDashboard()">Salir</button></div>
     </header>
     <div class="company-dash-layout">
       <aside class="company-dash-sidebar">
@@ -1877,6 +1926,7 @@ body {
 <script src="js/cobro.js"></script>
 <script src="js/perfil.js"></script>
 <script src="js/valoraciones.js"></script>
+<script src="js/admin.js"></script>
 
 <script>
 
@@ -2896,7 +2946,7 @@ if (typeof iniciarBuscador === "function") iniciarBuscador();
 
 document.getElementById("buscarBtn").addEventListener("click", function() {
   if (typeof buscarTalento === "function") {
-    buscarTalento(true);
+    buscarTalento(true, true);
     var destino = document.getElementById("resultadosCuenta");
     if (destino) destino.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
