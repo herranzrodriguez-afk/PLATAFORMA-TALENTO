@@ -3,6 +3,48 @@
 .et-admin-btn[hidden],
 .et-admin-acceso[hidden] { display: none !important; }
 
+body.sesion-admin .ocultar-si-admin,
+body.sesion-candidato .ocultar-si-candidato { display: none !important; }
+
+#barraAdminPublica[hidden],
+#avisoAdminSinBusqueda[hidden] { display: none !important; }
+
+#barraAdminPublica {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+#barraAdminPublica .et-admin-btn { min-height: 44px; }
+
+#avisoAdminSinBusqueda {
+  max-width: 640px;
+  margin: 18px auto 0;
+  padding: 20px 18px 22px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #c7d2fe;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  position: relative;
+  z-index: 2;
+}
+#avisoAdminSinBusqueda h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: #0f172a;
+}
+#avisoAdminSinBusqueda p {
+  margin: 0 auto 16px;
+  max-width: 560px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#avisoAdminSinBusqueda .et-admin-btn { min-height: 44px; }
+body.sesion-admin #publicView { padding-bottom: 120px; }
+
 .et-admin-tabs {
   display: flex;
   flex-wrap: wrap;

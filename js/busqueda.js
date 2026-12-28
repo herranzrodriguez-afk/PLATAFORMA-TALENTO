@@ -232,6 +232,17 @@ function puntuarCandidato(c, f) {
 }
 
 async function buscarTalento(shouldZoom, registrar) {
+  if (typeof esAdminPuro === "function" && esAdminPuro()) {
+    var publica = document.getElementById("publicView");
+    var enPublica = publica && publica.style.display !== "none";
+    if ((registrar || enPublica) && typeof mostrarAvisoAdminSinBusqueda === "function") {
+      mostrarAvisoAdminSinBusqueda();
+    }
+    return;
+  }
+  if (typeof currentProfile !== "undefined" && currentProfile && currentProfile.rol === "candidato") {
+    return;
+  }
   if (typeof cargarResumenValoraciones === "function") await cargarResumenValoraciones();
   var f = leerFiltrosBusqueda();
   var base = candidatosPublicos || [];
@@ -251,6 +262,7 @@ async function buscarTalento(shouldZoom, registrar) {
 var ultimaBusquedaLog = "";
 
 function registrarBusquedaSiToca(f, lista) {
+  if (typeof esAdminPuro === "function" && esAdminPuro()) return;
   if (typeof supabaseClient === "undefined" || !supabaseClient) return;
   var resultados = lista || [];
   var reales = resultados.filter(function (c) { return !c.esDemo; }).length;
@@ -385,6 +397,10 @@ function pintarResultados(lista, activos) {
     btn.className = "btn-unlock-single";
     btn.textContent = "Desbloquear contacto";
     btn.onclick = function () {
+      if (typeof esAdminPuro === "function" && esAdminPuro()) {
+        if (typeof mostrarAvisoAdminSinBusqueda === "function") mostrarAvisoAdminSinBusqueda();
+        return;
+      }
       if (typeof desbloquearContacto === "function") desbloquearContacto(c.id);
       else if (typeof openCompanyAccessModal === "function") openCompanyAccessModal();
     };
@@ -594,6 +610,11 @@ function aplicarFiltrosDesdeUrl() {
   var ciudad = params.get("ciudad");
   var provincia = params.get("provincia");
   if (!oficio && !categoria && !ciudad && !provincia && params.get("alta") !== "empresa") return;
+  if (typeof esAdminPuro === "function" && esAdminPuro()) {
+    if (typeof mostrarAvisoAdminSinBusqueda === "function") mostrarAvisoAdminSinBusqueda();
+    return;
+  }
+  if (typeof currentProfile !== "undefined" && currentProfile && currentProfile.rol === "candidato") return;
   if (categoria) {
     filtrosElegidos.categorias = [categoria];
     filtrosElegidos.abiertas = [categoria];
@@ -649,7 +670,14 @@ function iniciarBuscador() {
 }
 
 async function guardarBusquedaActual() {
-  if (typeof currentProfile === "undefined" || !currentProfile || currentProfile.rol !== "empresa" || !supabaseClient) {
+  if (typeof esAdminPuro === "function" && esAdminPuro()) {
+    if (typeof mostrarAvisoAdminSinBusqueda === "function") mostrarAvisoAdminSinBusqueda();
+    return;
+  }
+  var empresaOk = typeof esEmpresaCompradora === "function"
+    ? esEmpresaCompradora()
+    : (typeof currentProfile !== "undefined" && currentProfile && currentProfile.rol === "empresa" && !currentProfile.es_admin);
+  if (!empresaOk || !supabaseClient) {
     alert("Entra como empresa para guardar la búsqueda.");
     if (typeof openCompanyLoginModal === "function") openCompanyLoginModal();
     return;

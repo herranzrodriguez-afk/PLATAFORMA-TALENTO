@@ -984,21 +984,30 @@ body {
       <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;margin-bottom:18px;">
         ⚡ TALENTO DISPONIBLE · ESPAÑA
       </div>
-      <h1>Busca el talento que necesitas.<br>Comprueba que existe.</h1>
-      <p class="tagline">Explora disponibilidad, experiencia, ubicación y categorías profesionales antes de registrarte. Los datos personales permanecen protegidos.</p>
+      <h1 id="heroTituloPublico">Busca el talento que necesitas.<br>Comprueba que existe.</h1>
+      <p class="tagline" id="heroTaglinePublico">Explora disponibilidad, experiencia, ubicación y categorías profesionales antes de registrarte. Los datos personales permanecen protegidos.</p>
       <div class="hero-buttons">
-        <button onclick="openCandidateAccessModal()" class="btn btn-worker"><span>👤</span> Soy candidato</button>
-        <button onclick="openCompanyAccessModal()" class="btn btn-company"><span>🏢</span> Soy empresa</button>
-        <a href="empresas.html" class="btn btn-company">Para outsourcing y ETT</a>
-        <a href="empresas.html#solicitud-b2b" class="btn btn-company">Volumen y outsourcing</a>
+        <button onclick="openCandidateAccessModal()" class="btn btn-worker ocultar-si-admin"><span>👤</span> Soy candidato</button>
+        <button onclick="openCompanyAccessModal()" class="btn btn-company ocultar-si-admin"><span>🏢</span> Soy empresa</button>
+        <a href="empresas.html" class="btn btn-company ocultar-si-admin">Para outsourcing y ETT</a>
+        <a href="empresas.html#solicitud-b2b" class="btn btn-company ocultar-si-admin">Volumen y outsourcing</a>
         <button id="btnPanelAdminHero" onclick="openCompanyAdminDashboard()" class="et-admin-btn et-admin-acceso" hidden style="display:none;">📊 Afluencia y seguimiento</button>
       </div>
-      <div class="claim">↓ Explora ahora los perfiles disponibles y filtra lo que necesitas</div>
+      <div id="barraAdminPublica" hidden>
+        <button type="button" class="et-admin-btn" onclick="mostrarPanelAdmin()">Volver al panel</button>
+        <button type="button" class="et-admin-btn" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+      <section id="avisoAdminSinBusqueda" hidden>
+        <h2>Cuenta de administrador</h2>
+        <p>Esta cuenta es de administrador y no realiza búsquedas de candidatos. El listado de candidatos y empresas está en el panel, dentro de «Candidatos y empresas».</p>
+        <button type="button" class="et-admin-btn" onclick="mostrarPanelAdmin()">Ir a Afluencia y seguimiento</button>
+      </section>
+      <div class="claim ocultar-si-admin">↓ Explora ahora los perfiles disponibles y filtra lo que necesitas</div>
     </div>
   </section>
 
   <!-- Sección de Mapa y Filtros (Buscador de Empresa) -->
-  <section class="map-section" id="companySearchSection">
+  <section class="map-section ocultar-si-admin ocultar-si-candidato" id="companySearchSection">
 
     <div style="text-align:center;margin-bottom:26px;">
       <div style="font-size:12px;color:#6366f1;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;">PRESELECTOR DE TALENTO</div>
@@ -1053,8 +1062,8 @@ body {
 
   </section>
   <footer style="max-width:1240px;margin:0 auto 40px;padding:0 20px;display:flex;flex-wrap:wrap;gap:14px;font-size:13px;">
-    <a href="empresas.html">Para empresas</a>
-    <a href="oficios.html">Oficios por ciudad</a>
+    <a href="empresas.html" class="ocultar-si-admin">Para empresas</a>
+    <a href="oficios.html" class="ocultar-si-admin">Oficios por ciudad</a>
     <a href="legal.html#aviso">Aviso legal</a>
     <a href="legal.html#privacidad">Privacidad</a>
     <a href="legal.html#cookies">Cookies</a>
@@ -1071,7 +1080,7 @@ body {
       <div class="et-admin-brand">⚡ Empresa Talento</div>
       <div style="font-size:11px;color:#64748b;margin-top:3px;font-weight:600;">Panel privado · Afluencia y seguimiento</div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button onclick="logoutCompany()" class="et-admin-btn">Cerrar sesión</button><button onclick="closeCompanyAdminDashboard()" class="et-admin-btn">← Volver a la web</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button onclick="logoutCompany()" class="et-admin-btn">Cerrar sesión</button><button onclick="closeCompanyAdminDashboard()" class="et-admin-btn">← Volver al inicio</button></div>
   </header>
   <main class="et-admin-wrap">
     <div class="et-admin-top">
@@ -2093,9 +2102,14 @@ function showPublicView() {
   const ca=document.getElementById("candidateAccessModal"), co=document.getElementById("companyAccessModal");
   if(ca) ca.style.display="none";
   if(co) co.style.display="none";
+  if (typeof actualizarVistaPorRol === "function") actualizarVistaPorRol();
 }
 
 function showWorkerPortalView(cand) {
+  if (typeof esAdminPuro === "function" && esAdminPuro()) {
+    if (typeof mostrarPanelAdmin === "function") mostrarPanelAdmin();
+    return;
+  }
   activeWorkerCandidate = cand;
   try { sessionStorage.setItem("et_vista", "candidato"); } catch (e) {}
   document.getElementById("publicView").style.display = "none";
@@ -2131,6 +2145,10 @@ function switchWorkerTab(tabName) {
 
 
 function companyDashGo(section){
+  if (typeof esAdminPuro === "function" && esAdminPuro()) {
+    if (typeof mostrarAvisoAdminSinBusqueda === "function") mostrarAvisoAdminSinBusqueda();
+    return;
+  }
   document.querySelectorAll('.company-dash-section').forEach(el=>el.classList.remove('active'));
   document.querySelectorAll('.company-dash-nav button').forEach(el=>el.classList.remove('active'));
   const sec=document.getElementById('cdsection-'+section);
@@ -2241,6 +2259,16 @@ function closeLoginModal() {
 }
 
 function scrollToCompanySection() {
+  if (typeof esAdminPuro === "function" && esAdminPuro()) {
+    if (typeof mostrarAvisoAdminSinBusqueda === "function") mostrarAvisoAdminSinBusqueda();
+    return;
+  }
+  if (typeof currentProfile !== "undefined" && currentProfile && currentProfile.rol === "candidato") {
+    if (typeof activeWorkerCandidate !== "undefined" && activeWorkerCandidate && typeof showWorkerPortalView === "function") {
+      showWorkerPortalView(activeWorkerCandidate);
+    }
+    return;
+  }
   const sec = document.getElementById("companySearchSection");
   if (sec) sec.scrollIntoView({ behavior: 'smooth' });
 }
@@ -2945,6 +2973,10 @@ if (typeof pintarFormulariosCategoria === "function") pintarFormulariosCategoria
 if (typeof iniciarBuscador === "function") iniciarBuscador();
 
 document.getElementById("buscarBtn").addEventListener("click", function() {
+  if (typeof esAdminPuro === "function" && esAdminPuro()) {
+    if (typeof mostrarAvisoAdminSinBusqueda === "function") mostrarAvisoAdminSinBusqueda();
+    return;
+  }
   if (typeof buscarTalento === "function") {
     buscarTalento(true, true);
     var destino = document.getElementById("resultadosCuenta");

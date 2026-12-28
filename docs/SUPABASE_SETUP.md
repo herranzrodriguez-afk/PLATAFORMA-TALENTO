@@ -164,13 +164,15 @@ from public.perfiles
 order by created_at;
 ```
 
-4. Recarga la web, entra con esa cuenta y pulsa **Afluencia y seguimiento**. Tiene que abrirse. Con una cuenta normal el botón no debe verse y el panel no debe abrirse.
+4. Recarga la web y entra con esa cuenta. Tiene que abrirse el panel **Afluencia y seguimiento**. Esa cuenta no ve el buscador de candidatos, el área de empresa ni los botones de desbloqueo. Con una cuenta normal el panel no debe verse.
 
 Después de las migraciones anteriores, aplica también `supabase/migrations/20261228130000_admin_afluencia_leads.sql`. Crea el registro anónimo de búsquedas, la bandeja de leads B2B y las funciones del panel. Es idempotente: se puede pegar entero otra vez.
 
+Después aplica `supabase/migrations/20261228140000_rol_admin_puro.sql`. Impide que una cuenta con `es_admin = true` desbloquee contactos, registre búsquedas de empresa o valore contrataciones. También es idempotente.
+
 Esa marca no se puede poner desde el formulario. Si alguien la intenta cambiar desde el navegador, la base de datos lo ignora.
 
-Puedes ser empresa y administrador a la vez. El área de empresa y el panel interno son entradas distintas.
+La cuenta administradora es solo de dueño. El listado de candidatos y empresas se consulta en la pestaña **Candidatos y empresas** del panel, no en el buscador comercial. Para probar la experiencia de empresa hay que usar otra cuenta con `rol = empresa` y `es_admin = false`.
 
 ## 5. Catálogo de oficios
 
