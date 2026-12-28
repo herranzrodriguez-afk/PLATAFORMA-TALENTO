@@ -18,9 +18,9 @@ Deno.serve(async (req) => {
     if (userErr || !userData.user) {
       return json({ error: "No autenticado" }, 401);
     }
-    const { data: perfil } = await userClient.from("perfiles").select("rol").eq("id", userData.user.id).maybeSingle();
-    if (!perfil || perfil.rol !== "empresa") {
-      return json({ error: "Solo una empresa puede comprar" }, 403);
+    const { data: perfil } = await userClient.from("perfiles").select("rol, es_admin").eq("id", userData.user.id).maybeSingle();
+    if (!perfil || perfil.rol !== "empresa" || perfil.es_admin) {
+      return json({ error: perfil && perfil.es_admin ? "La cuenta de administrador no compra créditos" : "Solo una empresa puede comprar" }, 403);
     }
     const body = await req.json();
     const precioId = String(body.precio_id || "");

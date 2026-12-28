@@ -1,5 +1,9 @@
 // Cobro con Stripe y desbloqueo de contacto. La clave secreta no está aquí.
 function pedirCheckout(precioId) {
+  if (typeof esAdminPuro === "function" && esAdminPuro()) {
+    if (typeof mostrarAvisoAdminSinBusqueda === "function") mostrarAvisoAdminSinBusqueda();
+    return Promise.resolve(null);
+  }
   if (!supabaseClient) return Promise.reject(new Error("Sin conexión"));
   return supabaseClient.functions.invoke("stripe-checkout", {
     body: { precio_id: precioId, return_url: window.location.origin + window.location.pathname }
@@ -23,7 +27,11 @@ function saldoCreditos() {
 }
 
 function desbloquearContacto(candidatoId) {
-  if (!currentProfile || currentProfile.rol !== "empresa") {
+  if (typeof esAdminPuro === "function" && esAdminPuro()) {
+    if (typeof mostrarAvisoAdminSinBusqueda === "function") mostrarAvisoAdminSinBusqueda();
+    return Promise.resolve(null);
+  }
+  if (typeof esEmpresaCompradora === "function" ? !esEmpresaCompradora() : (!currentProfile || currentProfile.rol !== "empresa")) {
     if (typeof openCompanyLoginModal === "function") openCompanyLoginModal();
     return Promise.resolve(null);
   }
@@ -67,7 +75,8 @@ function euros(centimos) {
 }
 
 function cargarPanelEmpresa(seccion) {
-  if (!currentProfile || currentProfile.rol !== "empresa") return;
+  if (typeof esAdminPuro === "function" && esAdminPuro()) return;
+  if (typeof esEmpresaCompradora === "function" ? !esEmpresaCompradora() : (!currentProfile || currentProfile.rol !== "empresa")) return;
   if (!seccion || seccion === "inicio" || seccion === "preseleccion") {
     saldoCreditos().then(function (n) {
       var el = document.getElementById("kpiCreditos");

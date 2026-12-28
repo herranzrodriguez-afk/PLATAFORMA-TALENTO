@@ -495,7 +495,8 @@ async function cargarPerfilUsuario(session) {
     telefono: perfilRes.data.telefono || "",
     email: perfilRes.data.email || user.email || ""
   };
-  if (typeof actualizarVisibilidadPanelAdmin === "function") actualizarVisibilidadPanelAdmin();
+  if (typeof actualizarVistaPorRol === "function") actualizarVistaPorRol();
+  else if (typeof actualizarVisibilidadPanelAdmin === "function") actualizarVisibilidadPanelAdmin();
   if (perfilRes.data.rol === "candidato") {
     var fichaRes = await supabaseClient
       .from("perfiles_candidato")
@@ -525,8 +526,16 @@ async function cargarPerfilUsuario(session) {
   return currentProfile;
 }
 
+function esAdminPuro() {
+  return !!(currentProfile && currentProfile.es_admin === true);
+}
+
+function esEmpresaCompradora() {
+  return !!(currentProfile && currentProfile.rol === "empresa" && currentProfile.es_admin !== true);
+}
+
 function actualizarVisibilidadPanelAdmin() {
-  var visible = !!(currentProfile && currentProfile.es_admin);
+  var visible = esAdminPuro();
   ["btnPanelAdminHero", "btnPanelAdminEmpresa", "btnPanelAdminCandidato"].forEach(function (id) {
     var btn = document.getElementById(id);
     if (!btn) return;
@@ -535,10 +544,66 @@ function actualizarVisibilidadPanelAdmin() {
   });
 }
 
+function actualizarVistaPorRol() {
+  actualizarVisibilidadPanelAdmin();
+  var admin = esAdminPuro();
+  var candidato = !!(currentProfile && currentProfile.rol === "candidato" && !admin);
+  document.body.classList.toggle("sesion-admin", admin);
+  document.body.classList.toggle("sesion-candidato", candidato);
+
+  var barra = document.getElementById("barraAdminPublica");
+  if (barra) {
+    barra.hidden = !admin;
+    barra.style.display = admin ? "flex" : "none";
+  }
+
+  var aviso = document.getElementById("avisoAdminSinBusqueda");
+  if (aviso && !admin) {
+    aviso.hidden = true;
+    aviso.style.display = "none";
+  }
+
+  var titulo = document.getElementById("heroTituloPublico");
+  var tagline = document.getElementById("heroTaglinePublico");
+  if (titulo) {
+    titulo.innerHTML = admin
+      ? "Panel de administración"
+      : "Busca el talento que necesitas.<br>Comprueba que existe.";
+  }
+  if (tagline) {
+    tagline.textContent = admin
+      ? "Esta cuenta es de dueño. Desde aquí entras en Afluencia y seguimiento. No realiza búsquedas de candidatos."
+      : "Explora disponibilidad, experiencia, ubicación y categorías profesionales antes de registrarte. Los datos personales permanecen protegidos.";
+  }
+}
+
+function mostrarAvisoAdminSinBusqueda() {
+  if (!esAdminPuro()) return false;
+  var adminView = document.getElementById("companyAdminView");
+  if (adminView) adminView.style.display = "none";
+  var worker = document.getElementById("workerPortalView");
+  if (worker) worker.style.display = "none";
+  var emp = document.getElementById("companyDashboardOverlay");
+  if (emp) emp.style.display = "none";
+  var publica = document.getElementById("publicView");
+  if (publica) publica.style.display = "block";
+  actualizarVistaPorRol();
+  var aviso = document.getElementById("avisoAdminSinBusqueda");
+  if (aviso) {
+    aviso.hidden = false;
+    aviso.style.display = "block";
+    aviso.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  try { sessionStorage.setItem("et_vista", "admin-aviso"); } catch (e) { /* navegador privado */ }
+  window.scrollTo(0, 0);
+  return true;
+}
+
 function limpiarEstadoSesion() {
   currentProfile = null;
   activeCompany = null;
-  if (typeof actualizarVisibilidadPanelAdmin === "function") actualizarVisibilidadPanelAdmin();
+  if (typeof actualizarVistaPorRol === "function") actualizarVistaPorRol();
+  else if (typeof actualizarVisibilidadPanelAdmin === "function") actualizarVisibilidadPanelAdmin();
   if (typeof resumenValoraciones !== "undefined") resumenValoraciones = {};
   if (typeof actualizarOrdenValoraciones === "function") actualizarOrdenValoraciones();
   if (typeof activeWorkerCandidate !== "undefined") activeWorkerCandidate = null;
@@ -567,7 +632,15 @@ async function aplicarSesion(session, opciones) {
     return;
   }
   if (!currentProfile || recuperacionEnCurso) return;
+  if (typeof actualizarVistaPorRol === "function") actualizarVistaPorRol();
   if (typeof actualizarOrdenValoraciones === "function") actualizarOrdenValoraciones();
+  if (esAdminPuro()) {
+    var paramsAdmin = new URLSearchParams(window.location.search);
+    var intentaBusqueda = paramsAdmin.get("oficio") || paramsAdmin.get("categoria") || paramsAdmin.get("ciudad") || paramsAdmin.get("provincia") || (window.location.hash || "").indexOf("companySearchSection") !== -1;
+    if (intentaBusqueda) mostrarAvisoAdminSinBusqueda();
+    else if (opciones.restaurarVista) mostrarPanelAdmin();
+    return;
+  }
   if (typeof buscarTalento === "function") buscarTalento(false);
   if (!opciones.restaurarVista) return;
   var vista = "";
@@ -575,11 +648,9 @@ async function aplicarSesion(session, opciones) {
   if (currentProfile.rol === "candidato" && activeWorkerCandidate && (vista === "candidato" || altaRecienConfirmada)) {
     altaRecienConfirmada = false;
     if (typeof showWorkerPortalView === "function") showWorkerPortalView(activeWorkerCandidate);
-  } else if (currentProfile.rol === "empresa" && (vista === "empresa" || altaRecienConfirmada)) {
+  } else if (esEmpresaCompradora() && (vista === "empresa" || altaRecienConfirmada)) {
     altaRecienConfirmada = false;
     await abrirDashboardEmpresa();
-  } else if (currentProfile.es_admin && vista === "admin") {
-    mostrarPanelAdmin();
   }
 }
 
@@ -609,7 +680,8 @@ async function iniciarAuth() {
 }
 
 async function iniciarAuthInterno() {
-  if (typeof actualizarVisibilidadPanelAdmin === "function") actualizarVisibilidadPanelAdmin();
+  if (typeof actualizarVistaPorRol === "function") actualizarVistaPorRol();
+  else if (typeof actualizarVisibilidadPanelAdmin === "function") actualizarVisibilidadPanelAdmin();
   if (!supabaseClient) {
     pintarFormulariosCategoria();
     return;
@@ -984,6 +1056,12 @@ async function handleWorkerLogin(e) {
       return;
     }
     await cargarPerfilUsuario(entrada.data.session);
+    if (currentProfile && currentProfile.es_admin) {
+      document.getElementById("loginPassword").value = "";
+      closeLoginModal();
+      mostrarPanelAdmin();
+      return;
+    }
     if (!currentProfile || currentProfile.rol !== "candidato") {
       await supabaseClient.auth.signOut();
       mostrarMensajeAuth("workerLoginMsg", "Esta cuenta no es de candidato. Entra desde «Soy empresa».");
@@ -1053,10 +1131,12 @@ async function guardarNuevaContrasena(e) {
   alert("Contraseña actualizada. Ya puedes usar la nueva.");
   var sesion = await supabaseClient.auth.getSession();
   if (sesion.data.session) await cargarPerfilUsuario(sesion.data.session);
-  if (currentProfile && currentProfile.rol === "candidato" && activeWorkerCandidate) {
+  if (currentProfile && currentProfile.es_admin) {
+    mostrarPanelAdmin();
+  } else if (currentProfile && currentProfile.rol === "candidato" && activeWorkerCandidate) {
     try { sessionStorage.setItem("et_vista", "candidato"); } catch (err) { /* ignore */ }
     if (typeof showWorkerPortalView === "function") showWorkerPortalView(activeWorkerCandidate);
-  } else if (currentProfile && currentProfile.rol === "empresa") {
+  } else if (esEmpresaCompradora()) {
     await abrirDashboardEmpresa();
   }
 }
@@ -1081,6 +1161,10 @@ function logoutCompany() {
 }
 
 function openCandidateAccessModal() {
+  if (esAdminPuro()) {
+    mostrarAvisoAdminSinBusqueda();
+    return;
+  }
   if (currentProfile && currentProfile.rol === "candidato" && activeWorkerCandidate && typeof showWorkerPortalView === "function") {
     showWorkerPortalView(activeWorkerCandidate);
     return;
@@ -1095,7 +1179,11 @@ function openCompanyAccessModal() {
 
 function openCompanyLoginModal() {
   if (typeof closeCompanyAccessModal === "function") closeCompanyAccessModal();
-  if (currentProfile && currentProfile.rol === "empresa") {
+  if (esAdminPuro()) {
+    mostrarPanelAdmin();
+    return;
+  }
+  if (esEmpresaCompradora()) {
     abrirDashboardEmpresa();
     return;
   }
@@ -1126,7 +1214,11 @@ function pintarEmpresa(empresa) {
 }
 
 async function abrirDashboardEmpresa() {
-  if (!currentProfile || currentProfile.rol !== "empresa") {
+  if (esAdminPuro()) {
+    mostrarPanelAdmin();
+    return;
+  }
+  if (!esEmpresaCompradora()) {
     openCompanyLoginModal();
     return;
   }
@@ -1149,7 +1241,11 @@ async function abrirDashboardEmpresa() {
 }
 
 function openCompanyDashboard() {
-  if (currentProfile && currentProfile.rol === "empresa") {
+  if (esAdminPuro()) {
+    mostrarPanelAdmin();
+    return;
+  }
+  if (esEmpresaCompradora()) {
     abrirDashboardEmpresa();
     return;
   }
@@ -1181,7 +1277,13 @@ async function handleCompanyLogin(e) {
       return;
     }
     await cargarPerfilUsuario(entrada.data.session);
-    if (!currentProfile || currentProfile.rol !== "empresa") {
+    if (currentProfile && currentProfile.es_admin) {
+      document.getElementById("companyLoginPassword").value = "";
+      closeCompanyLoginModal();
+      mostrarPanelAdmin();
+      return;
+    }
+    if (!esEmpresaCompradora()) {
       await supabaseClient.auth.signOut();
       mostrarMensajeAuth("companyLoginMsg", "Esta cuenta no es de empresa. Entra desde «Soy candidato».");
       return;
@@ -1351,8 +1453,13 @@ async function handleCompanyRegistration(event) {
 }
 
 function mostrarPanelAdmin() {
-  if (!currentProfile || !currentProfile.es_admin) return;
+  if (!esAdminPuro()) return;
   try { sessionStorage.setItem("et_vista", "admin"); } catch (e) { /* ignore */ }
+  var aviso = document.getElementById("avisoAdminSinBusqueda");
+  if (aviso) {
+    aviso.hidden = true;
+    aviso.style.display = "none";
+  }
   document.getElementById("publicView").style.display = "none";
   document.getElementById("workerPortalView").style.display = "none";
   var emp = document.getElementById("companyDashboardOverlay");
@@ -1378,6 +1485,7 @@ function closeCompanyAdminDashboard() {
   } catch (e) { /* ignore */ }
   document.getElementById("companyAdminView").style.display = "none";
   document.getElementById("publicView").style.display = "block";
+  if (typeof actualizarVistaPorRol === "function") actualizarVistaPorRol();
   window.scrollTo(0, 0);
 }
 

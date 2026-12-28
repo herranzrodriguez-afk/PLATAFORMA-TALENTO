@@ -1,8 +1,9 @@
-// Valoraciones privadas. Solo se piden si la sesión es de empresa o admin.
+// Valoraciones privadas. Solo se piden si la sesión es de una empresa compradora.
 var resumenValoraciones = {};
 
 function esEmpresaLogueada() {
-  return typeof currentProfile !== "undefined" && currentProfile && (currentProfile.rol === "empresa" || currentProfile.es_admin);
+  if (typeof esEmpresaCompradora === "function") return esEmpresaCompradora();
+  return typeof currentProfile !== "undefined" && currentProfile && currentProfile.rol === "empresa" && !currentProfile.es_admin;
 }
 
 function textoResumenValoracion(candidatoId) {
@@ -27,7 +28,7 @@ function actualizarOrdenValoraciones() {
   var sel = document.getElementById("ordenResultados");
   if (!sel) return;
   var actual = sel.querySelector('option[value="valorados"]');
-  if (esEmpresaLogueada() && currentProfile.rol === "empresa") {
+  if (esEmpresaLogueada()) {
     if (!actual) {
       var op = document.createElement("option");
       op.value = "valorados";
@@ -41,7 +42,7 @@ function actualizarOrdenValoraciones() {
 }
 
 function pintarResumenEnTarjeta(cuerpo, candidato) {
-  if (!esEmpresaLogueada() || currentProfile.rol !== "empresa") return;
+  if (!esEmpresaLogueada()) return;
   var linea = document.createElement("p");
   linea.className = "valoracion-resumen";
   linea.textContent = textoResumenValoracion(candidato.id);
@@ -99,7 +100,7 @@ function enlazarEstrellas() {
 }
 
 async function abrirEncuestaValoracion(candidatoId) {
-  if (!currentProfile || currentProfile.rol !== "empresa") return;
+  if (!esEmpresaLogueada()) return;
   var previa = await supabaseClient.rpc("mi_valoracion", { p_candidato: candidatoId });
   var v = previa.data && previa.data[0] ? previa.data[0] : {};
   abrirModalValoracion(
@@ -213,7 +214,7 @@ async function marcarContratado(candidatoId) {
 }
 
 async function completarBotonesContacto(cont) {
-  if (!cont || !supabaseClient || !currentProfile || currentProfile.rol !== "empresa") return;
+  if (!cont || !supabaseClient || !esEmpresaLogueada()) return;
   var res = await supabaseClient.rpc("estado_contactos");
   var mapa = {};
   (res.data || []).forEach(function (fila) { mapa[fila.candidato_id] = fila; });
