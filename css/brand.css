@@ -1,0 +1,149 @@
+/* Identidad visual YMA-2 · yomeapunto.es */
+:root {
+  --yma-bg: #0f172a;
+  --yma-indigo: #6366f1;
+  --yma-sky: #38bdf8;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  text-decoration: none;
+  flex: 0 0 auto;
+  max-width: min(220px, 58vw);
+}
+
+.brand-logo img {
+  display: block;
+  height: 52px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.site-header,
+header.top,
+header.legal-top {
+  background: var(--yma-bg);
+  color: #fff;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 120;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+}
+
+.site-header nav,
+header.top nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.site-header nav a,
+header.top nav a,
+header.legal-top nav a {
+  color: #c7d2fe;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header nav a:hover,
+header.top nav a:hover {
+  color: #fff;
+}
+
+header.legal-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+.site-footer .brand-logo img,
+.brand-logo-footer img {
+  height: 44px;
+}
+
+.brand-logo-modal {
+  display: block;
+  height: 48px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  margin: 0 0 10px;
+}
+
+.brand-logo-dash img,
+.et-admin-brand img,
+.company-dash-brand img,
+.worker-brand img {
+  display: block;
+  height: 40px;
+  width: auto;
+  max-width: 168px;
+  object-fit: contain;
+}
+
+.et-admin-brand,
+.company-dash-brand,
+.worker-brand {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+#workerPortalView > header {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 700px) {
+  .brand-logo {
+    max-width: min(180px, 62vw);
+  }
+
+  .brand-logo img {
+    height: 42px;
+  }
+
+  .site-header,
+  header.legal-top {
+    padding: 8px 14px;
+  }
+
+  .site-footer .brand-logo img,
+  .brand-logo-footer img {
+    height: 38px;
+  }
+
+  .brand-logo-modal {
+    height: 42px;
+  }
+
+  .brand-logo-dash img,
+  .et-admin-brand img,
+  .company-dash-brand img,
+  .worker-brand img {
+    height: 34px;
+  }
+}
