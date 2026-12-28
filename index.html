@@ -5,12 +5,22 @@
 <title>Empresa Talento - Plataforma de Matching Laboral por Disponibilidad</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Busca talento disponible en España por oficio, ciudad, tarifa y disponibilidad. El contacto del candidato permanece protegido hasta que la empresa lo desbloquea.">
+<meta name="theme-color" content="#0f172a">
 <link rel="canonical" href="https://yomeapunto.es/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/brand/favicon-32x32.png">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Empresa Talento">
 <meta property="og:description" content="Busca talento disponible en España por oficio, ciudad, tarifa y disponibilidad.">
 <meta property="og:url" content="https://yomeapunto.es/">
+<meta property="og:image" content="https://yomeapunto.es/img/brand/og-yma.png">
+<meta property="og:image:alt" content="yomeapunto.es · Empresa Talento">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Empresa Talento">
+<meta name="twitter:description" content="Busca talento disponible en España por oficio, ciudad, tarifa y disponibilidad.">
+<meta name="twitter:image" content="https://yomeapunto.es/img/brand/og-yma.png">
 
 <!-- Google Fonts: Inter -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,6 +29,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
 <link rel="stylesheet" href="css/admin.css"/>
+<link rel="stylesheet" href="css/brand.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
 
 <style>
@@ -787,7 +798,7 @@ body {
 .et-admin-btn:hover { transform: translateY(-1px); background: #1e293b; }
 .et-admin { min-height: 100vh; background: #f8fafc; color: #0f172a; }
 .et-admin-header { background:#fff; border-bottom:1px solid #e2e8f0; padding:16px 28px; display:flex; justify-content:space-between; align-items:center; gap:20px; position:sticky; top:0; z-index:50; }
-.et-admin-brand { font-size:21px; font-weight:800; color:#4f46e5; }
+.et-admin-brand { display:inline-flex; align-items:center; line-height:0; }
 .et-admin-wrap { max-width:1400px; margin:0 auto; padding:28px 24px 50px; }
 .et-admin-top { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:24px; flex-wrap:wrap; }
 .et-admin-top h2 { margin:0 0 6px; font-size:28px; }
@@ -833,7 +844,7 @@ body {
 .company-payment-option strong{font-size:13px}.company-payment-option small{font-size:11px;color:#64748b}
 @media(max-width:700px){.company-payment-option{grid-column:1/-1}.company-reg-step .register-form-grid{grid-template-columns:1fr}.company-reg-step .register-form-grid [style*="grid-column:1/-1"]{grid-column:1/-1!important}}
 
-.company-dashboard-overlay{position:fixed;inset:0;background:#f8fafc;z-index:10060;display:none;overflow:auto}.company-dashboard{min-height:100%;font-family:Inter,sans-serif;color:#0f172a}.company-dash-header{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid #e2e8f0;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px}.company-dash-brand{font-weight:850;font-size:19px;color:#4f46e5}.company-dash-head-actions{display:flex;gap:9px;align-items:center}.company-dash-close,.company-dash-primary{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer}.company-dash-close{background:#f1f5f9;color:#475569}.company-dash-primary{background:#4f46e5;color:#fff}.company-dash-layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 65px)}.company-dash-sidebar{background:#fff;border-right:1px solid #e2e8f0;padding:20px 14px}.company-dash-nav{display:grid;gap:5px}.company-dash-nav button{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;color:#475569;font-weight:650;cursor:pointer;font-size:13px}.company-dash-nav button.active,.company-dash-nav button:hover{background:#eef2ff;color:#4338ca}.company-dash-main{padding:28px;max-width:1280px;width:100%;box-sizing:border-box}.company-dash-section{display:none}.company-dash-section.active{display:block}.company-dash-title{margin:0;font-size:26px;letter-spacing:-.5px}.company-dash-subtitle{margin:6px 0 22px;color:#64748b;font-size:13px}.company-dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.company-dash-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:17px}.company-dash-kpi .label{font-size:11px;color:#64748b;font-weight:700}.company-dash-kpi .value{font-size:27px;font-weight:850;margin-top:7px}.company-dash-kpi .note{font-size:11px;color:#16a34a;margin-top:5px;font-weight:650}.company-dash-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.company-dash-card{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:20px}.company-dash-card h3{margin:0 0 14px;font-size:16px}.company-activity{display:grid;gap:9px}.company-activity-item{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid #f1f5f9;border-radius:11px}.company-activity-icon{width:32px;height:32px;border-radius:9px;background:#eef2ff;display:grid;place-items:center;flex:none}.company-activity-item strong{font-size:12px}.company-activity-item span{display:block;color:#64748b;font-size:11px;margin-top:3px}.company-dash-table{width:100%;border-collapse:collapse;font-size:12px}.company-dash-table th{text-align:left;color:#64748b;font-size:10px;text-transform:uppercase;padding:9px;border-bottom:1px solid #e2e8f0}.company-dash-table td{padding:12px 9px;border-bottom:1px solid #f1f5f9}.company-status{display:inline-flex;padding:5px 8px;border-radius:99px;font-size:10px;font-weight:750}.company-status.ok{background:#dcfce7;color:#15803d}.company-status.info{background:#e0e7ff;color:#4338ca}.company-status.warn{background:#fef3c7;color:#92400e}.company-dash-empty{padding:35px;text-align:center;color:#64748b;font-size:13px}.company-search-summary{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:14px;margin-bottom:14px}.company-search-summary strong{color:#3730a3}.company-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.company-profile-item{padding:13px;background:#f8fafc;border-radius:10px}.company-profile-item small{display:block;color:#64748b;font-size:10px;margin-bottom:4px}.company-profile-item strong{font-size:12px}@media(max-width:850px){.company-dash-layout{grid-template-columns:1fr}.company-dash-sidebar{border-right:0;border-bottom:1px solid #e2e8f0;padding:9px}.company-dash-nav{display:flex;overflow:auto}.company-dash-nav button{white-space:nowrap}.company-dash-kpis{grid-template-columns:repeat(2,1fr)}.company-dash-grid{grid-template-columns:1fr}.company-dash-main{padding:18px}.company-profile-grid{grid-template-columns:1fr}}@media(max-width:560px){.company-dash-header{padding:12px 15px}.company-dash-brand{font-size:16px}.company-dash-primary{display:none}.company-dash-kpis{grid-template-columns:1fr 1fr}.company-dash-kpi .value{font-size:23px}}
+.company-dashboard-overlay{position:fixed;inset:0;background:#f8fafc;z-index:10060;display:none;overflow:auto}.company-dashboard{min-height:100%;font-family:Inter,sans-serif;color:#0f172a}.company-dash-header{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid #e2e8f0;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px}.company-dash-brand{display:inline-flex;align-items:center;line-height:0}.company-dash-head-actions{display:flex;gap:9px;align-items:center}.company-dash-close,.company-dash-primary{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer}.company-dash-close{background:#f1f5f9;color:#475569}.company-dash-primary{background:#4f46e5;color:#fff}.company-dash-layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 65px)}.company-dash-sidebar{background:#fff;border-right:1px solid #e2e8f0;padding:20px 14px}.company-dash-nav{display:grid;gap:5px}.company-dash-nav button{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;color:#475569;font-weight:650;cursor:pointer;font-size:13px}.company-dash-nav button.active,.company-dash-nav button:hover{background:#eef2ff;color:#4338ca}.company-dash-main{padding:28px;max-width:1280px;width:100%;box-sizing:border-box}.company-dash-section{display:none}.company-dash-section.active{display:block}.company-dash-title{margin:0;font-size:26px;letter-spacing:-.5px}.company-dash-subtitle{margin:6px 0 22px;color:#64748b;font-size:13px}.company-dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.company-dash-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:17px}.company-dash-kpi .label{font-size:11px;color:#64748b;font-weight:700}.company-dash-kpi .value{font-size:27px;font-weight:850;margin-top:7px}.company-dash-kpi .note{font-size:11px;color:#16a34a;margin-top:5px;font-weight:650}.company-dash-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.company-dash-card{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:20px}.company-dash-card h3{margin:0 0 14px;font-size:16px}.company-activity{display:grid;gap:9px}.company-activity-item{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid #f1f5f9;border-radius:11px}.company-activity-icon{width:32px;height:32px;border-radius:9px;background:#eef2ff;display:grid;place-items:center;flex:none}.company-activity-item strong{font-size:12px}.company-activity-item span{display:block;color:#64748b;font-size:11px;margin-top:3px}.company-dash-table{width:100%;border-collapse:collapse;font-size:12px}.company-dash-table th{text-align:left;color:#64748b;font-size:10px;text-transform:uppercase;padding:9px;border-bottom:1px solid #e2e8f0}.company-dash-table td{padding:12px 9px;border-bottom:1px solid #f1f5f9}.company-status{display:inline-flex;padding:5px 8px;border-radius:99px;font-size:10px;font-weight:750}.company-status.ok{background:#dcfce7;color:#15803d}.company-status.info{background:#e0e7ff;color:#4338ca}.company-status.warn{background:#fef3c7;color:#92400e}.company-dash-empty{padding:35px;text-align:center;color:#64748b;font-size:13px}.company-search-summary{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:14px;margin-bottom:14px}.company-search-summary strong{color:#3730a3}.company-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.company-profile-item{padding:13px;background:#f8fafc;border-radius:10px}.company-profile-item small{display:block;color:#64748b;font-size:10px;margin-bottom:4px}.company-profile-item strong{font-size:12px}@media(max-width:850px){.company-dash-layout{grid-template-columns:1fr}.company-dash-sidebar{border-right:0;border-bottom:1px solid #e2e8f0;padding:9px}.company-dash-nav{display:flex;overflow:auto}.company-dash-nav button{white-space:nowrap}.company-dash-kpis{grid-template-columns:repeat(2,1fr)}.company-dash-grid{grid-template-columns:1fr}.company-dash-main{padding:18px}.company-profile-grid{grid-template-columns:1fr}}@media(max-width:560px){.company-dash-header{padding:12px 15px}.company-dash-brand{font-size:16px}.company-dash-primary{display:none}.company-dash-kpis{grid-template-columns:1fr 1fr}.company-dash-kpi .value{font-size:23px}}
 </style>
 
 <style>
@@ -962,6 +973,7 @@ body {
   .result-photo{width:100%;height:120px}
   .hero{padding:28px 16px;min-height:0}
   .hero h1{font-size:2rem}
+  .site-header{padding:8px 14px}
   .map-section{padding-left:14px;padding-right:14px}
   #workerTabEditProfile > div{padding:18px !important}
   .company-dash-header{flex-wrap:wrap}
@@ -977,6 +989,16 @@ body {
 
 <!-- VISTA 1: VISTA PÚBLICA (HERO, MAPA, BUSCADOR EMPRESAS) -->
 <div id="publicView">
+  <header class="site-header">
+    <a class="brand-logo" href="index.html">
+      <img src="img/brand/logo-nav-oscuro.png" alt="yomeapunto.es · Empresa Talento" width="151" height="80">
+    </a>
+    <nav>
+      <a href="empresas.html">Para empresas</a>
+      <a href="oficios.html">Oficios por ciudad</a>
+      <a href="legal.html">Legal</a>
+    </nav>
+  </header>
   
   <!-- Hero Section -->
   <section class="hero">
@@ -1061,7 +1083,10 @@ body {
     <div id="map"></div>
 
   </section>
-  <footer style="max-width:1240px;margin:0 auto 40px;padding:0 20px;display:flex;flex-wrap:wrap;gap:14px;font-size:13px;">
+  <footer class="site-footer" style="max-width:1240px;margin:0 auto 40px;padding:0 20px;font-size:13px;">
+    <a class="brand-logo brand-logo-footer" href="index.html">
+      <img src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80">
+    </a>
     <a href="empresas.html" class="ocultar-si-admin">Para empresas</a>
     <a href="oficios.html" class="ocultar-si-admin">Oficios por ciudad</a>
     <a href="legal.html#aviso">Aviso legal</a>
@@ -1077,7 +1102,7 @@ body {
 <div id="companyAdminView" class="et-admin" style="display:none;">
   <header class="et-admin-header">
     <div>
-      <div class="et-admin-brand">⚡ Empresa Talento</div>
+      <div class="et-admin-brand"><img src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80"></div>
       <div style="font-size:11px;color:#64748b;margin-top:3px;font-weight:600;">Panel privado · Afluencia y seguimiento</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;"><button onclick="logoutCompany()" class="et-admin-btn">Cerrar sesión</button><button onclick="closeCompanyAdminDashboard()" class="et-admin-btn">← Volver al inicio</button></div>
@@ -1194,7 +1219,7 @@ body {
   <!-- Header de Navegación del Portal de Trabajador -->
   <header style="background: white; border-bottom: 1px solid #e2e8f0; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.03);">
     <div style="display: flex; align-items: center; gap: 14px;">
-      <div style="font-size: 22px; font-weight: 800; color: #6366f1; cursor: pointer;" onclick="logoutWorker()">⚡ Empresa Talento</div>
+      <div class="worker-brand"><img src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80"></div>
       <span style="font-size: 12px; font-weight: 700; background: #e0e7ff; color: #4338ca; padding: 4px 12px; border-radius: 20px;">Área Privada de Trabajador</span>
     </div>
     
@@ -1430,7 +1455,7 @@ body {
 <div id="companyDashboardOverlay" class="company-dashboard-overlay">
   <div class="company-dashboard">
     <header class="company-dash-header">
-      <div><div class="company-dash-brand">⚡ Empresa Talento</div><div style="font-size:10px;color:#64748b;margin-top:2px;">Área privada de empresa</div></div>
+      <div><div class="company-dash-brand"><img src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80"></div><div style="font-size:10px;color:#64748b;margin-top:2px;">Área privada de empresa</div></div>
       <div class="company-dash-head-actions"><button id="btnPanelAdminEmpresa" class="company-dash-primary et-admin-acceso" hidden style="display:none;" onclick="openCompanyAdminDashboard()">Afluencia y seguimiento</button><button class="company-dash-primary" onclick="companyDashGo('buscar')">🔎 Buscar talento</button><button class="company-dash-close" onclick="logoutCompany()">Cerrar sesión</button><button class="company-dash-close" onclick="closeCompanyDashboard()">Salir</button></div>
     </header>
     <div class="company-dash-layout">
@@ -1472,7 +1497,7 @@ body {
 <div id="candidateAccessModal" class="overlay" style="z-index:10030;">
   <div class="popup" style="max-width:520px;padding:28px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;">
-      <div><h3 style="margin:0;color:#0f172a;font-size:20px;font-weight:800;">👤 Área de candidato</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px;">Gestiona tu perfil, disponibilidad y experiencia.</p></div>
+      <div><img class="brand-logo-modal" src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80"><h3 style="margin:0;color:#0f172a;font-size:20px;font-weight:800;">👤 Área de candidato</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px;">Gestiona tu perfil, disponibilidad y experiencia.</p></div>
       <button onclick="closeCandidateAccessModal()" style="background:none;border:0;font-size:24px;cursor:pointer;color:#94a3b8;">&times;</button>
     </div>
     <div class="role-access-grid">
@@ -1484,7 +1509,7 @@ body {
 <div id="companyAccessModal" class="overlay" style="z-index:10030;">
   <div class="popup" style="max-width:520px;padding:28px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;">
-      <div><h3 style="margin:0;color:#0f172a;font-size:20px;font-weight:800;">🏢 Área de empresa</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px;">Entra o crea la cuenta de tu empresa. Hace falta confirmar el correo.</p></div>
+      <div><img class="brand-logo-modal" src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80"><h3 style="margin:0;color:#0f172a;font-size:20px;font-weight:800;">🏢 Área de empresa</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px;">Entra o crea la cuenta de tu empresa. Hace falta confirmar el correo.</p></div>
       <button onclick="closeCompanyAccessModal()" style="background:none;border:0;font-size:24px;cursor:pointer;color:#94a3b8;">&times;</button>
     </div>
     <div class="role-access-grid">
@@ -1501,6 +1526,7 @@ body {
     <div style="padding:26px 30px 18px;border-bottom:1px solid #e2e8f0;background:linear-gradient(135deg,#f8fafc,#eef2ff);">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;">
         <div>
+          <img class="brand-logo-modal" src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80">
           <div style="display:inline-flex;align-items:center;gap:7px;background:#eef2ff;color:#4338ca;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:.4px;">🏢 ALTA DE EMPRESA</div>
           <h3 style="margin:10px 0 4px;color:#0f172a;font-size:24px;font-weight:850;">Crea tu cuenta de empresa</h3>
           <p style="margin:0;color:#64748b;font-size:13px;max-width:650px;">Registra los datos necesarios para identificar tu empresa, gestionar la facturación y preparar el acceso al área privada.</p>
@@ -1588,6 +1614,7 @@ body {
   <div class="popup" style="max-width: 860px; padding: 32px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px;">
       <div>
+        <img class="brand-logo-modal" src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80">
         <h3 style="margin: 0; font-size: 22px; color: #0f172a; font-weight: 800;">📝 Alta de Candidato / Trabajador</h3>
         <p style="margin: 4px 0 0 0; font-size: 13px; color: #64748b;">Completa tu perfil profesional para ser visible al instante ante empresas de tu zona.</p>
       </div>
@@ -1740,7 +1767,10 @@ body {
 <div id="loginModal" class="overlay" style="z-index: 10025;">
   <div class="popup" style="max-width: 440px; padding: 28px;">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 20px;">
-      <h3 style="margin: 0; font-size: 18px; color: #0f172a; font-weight: 700;">Acceso de candidato</h3>
+      <div>
+        <img class="brand-logo-modal" src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80">
+        <h3 style="margin: 0; font-size: 18px; color: #0f172a; font-weight: 700;">Acceso de candidato</h3>
+      </div>
       <button onclick="closeLoginModal()" style="background: none; border: none; font-size: 22px; cursor: pointer; color: #94a3b8;">&times;</button>
     </div>
     <form onsubmit="handleWorkerLogin(event)" style="display: flex; flex-direction: column; gap: 14px; text-align: left;">
@@ -1857,7 +1887,10 @@ body {
 <div id="companyLoginModal" class="overlay" style="z-index:10070;">
   <div class="popup" style="max-width:440px;padding:28px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:20px;">
-      <h3 style="margin:0;font-size:18px;color:#0f172a;font-weight:700;">Acceso de empresa</h3>
+      <div>
+        <img class="brand-logo-modal" src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80">
+        <h3 style="margin:0;font-size:18px;color:#0f172a;font-weight:700;">Acceso de empresa</h3>
+      </div>
       <button onclick="closeCompanyLoginModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8;">&times;</button>
     </div>
     <form onsubmit="handleCompanyLogin(event)" style="display:flex;flex-direction:column;gap:14px;text-align:left;">
@@ -1880,7 +1913,10 @@ body {
 <div id="adminLoginModal" class="overlay" style="z-index:10080;">
   <div class="popup" style="max-width:440px;padding:28px;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:20px;">
-      <h3 style="margin:0;font-size:18px;color:#0f172a;font-weight:700;">📊 Panel interno</h3>
+      <div>
+        <img class="brand-logo-modal" src="img/brand/logo-nav-claro.png" alt="yomeapunto.es · Empresa Talento" width="154" height="80">
+        <h3 style="margin:0;font-size:18px;color:#0f172a;font-weight:700;">📊 Panel interno</h3>
+      </div>
       <button onclick="closeAdminLoginModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8;">&times;</button>
     </div>
     <p style="margin:0 0 14px;color:#64748b;font-size:13px;text-align:left;">Solo el equipo administrador de Empresa Talento.</p>
