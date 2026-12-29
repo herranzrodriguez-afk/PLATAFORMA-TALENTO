@@ -931,7 +931,8 @@ body {
   .barra-criterio{grid-template-columns:1fr 70px 28px}
 }
 .disp-caja{margin:12px 0;padding:12px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc}
-.disp-inmediata{margin-bottom:10px}
+.disp-desplegable{margin:12px 0;border:1px solid #e2e8f0;border-radius:14px;background:#fff;padding:10px 12px}
+.disp-desplegable summary{cursor:pointer;font-weight:800;color:#0f172a;min-height:44px;display:flex;align-items:center}
 .disp-semana{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
 .disp-dia{flex:0 0 148px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px}
 .disp-dia strong{display:block;color:#0f172a;margin-bottom:8px;font-size:15px}
@@ -1096,7 +1097,6 @@ body {
           <option value="tarifa_asc">Tarifa más baja</option>
           <option value="tarifa_desc">Tarifa más alta</option>
           <option value="verificados">Verificados primero</option>
-          <option value="inmediata">Incorporación inmediata</option>
         </select>
       </label>
     </div>
@@ -1737,13 +1737,13 @@ body {
       <div class="form-group">
         <label>Aplica a estos días de la semana:</label>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
-          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Lunes" checked> Lun</label>
-          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Martes" checked> Mar</label>
-          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Miércoles" checked> Mié</label>
-          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Jueves" checked> Jue</label>
-          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Viernes" checked> Vie</label>
-          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Sábado"> Sáb</label>
-          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Domingo"> Dom</label>
+          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Lunes" checked> Lunes</label>
+          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Martes" checked> Martes</label>
+          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Miércoles" checked> Miércoles</label>
+          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Jueves" checked> Jueves</label>
+          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Viernes" checked> Viernes</label>
+          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Sábado"> Sábado</label>
+          <label style="font-size: 12px; font-weight: 600; cursor: pointer; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;"><input type="checkbox" class="bulk-day-check" value="Domingo"> Domingo</label>
         </div>
       </div>
 

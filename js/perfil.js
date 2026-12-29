@@ -153,9 +153,9 @@ function opcionesHora(seleccion) {
   return html;
 }
 
-function htmlDisponibilidad(prefijo) {
+function htmlDisponibilidad(prefijo, opciones) {
+  var filtro = !!(opciones && opciones.filtro);
   var html = '<div class="disp-caja" id="' + prefijo + 'Disp">';
-  html += '<label class="req-check disp-inmediata"><input type="checkbox" data-disp="inmediata"> Incorporación inmediata</label>';
   html += '<div class="disp-semana">';
   ET_DIAS_SEMANA.forEach(function (d) {
     html += '<div class="disp-dia" data-dia="' + d.id + '">';
@@ -163,15 +163,18 @@ function htmlDisponibilidad(prefijo) {
     ET_FRANJAS_DISP.forEach(function (op) {
       html += '<label class="disp-check"><input type="checkbox" data-franja="' + op.id + '"> ' + op.nombre + "</label>";
     });
-    html += '<label class="disp-check"><input type="checkbox" data-exacto> ¿Definir un horario?</label>';
-    html += '<div class="disp-horas" hidden>';
-    html += '<label>Inicio <input type="time" data-hora="inicio"></label>';
-    html += '<label>Final <input type="time" data-hora="fin"></label>';
-    html += '<label class="disp-check"><input type="checkbox" data-partida> Jornada partida</label>';
-    html += '<div class="disp-horas2" hidden>';
-    html += '<label>Inicio 2 <input type="time" data-hora="inicio2"></label>';
-    html += '<label>Final 2 <input type="time" data-hora="fin2"></label>';
-    html += "</div></div></div>";
+    if (!filtro) {
+      html += '<label class="disp-check"><input type="checkbox" data-exacto> ¿Definir un horario?</label>';
+      html += '<div class="disp-horas" hidden>';
+      html += '<label>Inicio <input type="time" data-hora="inicio"></label>';
+      html += '<label>Final <input type="time" data-hora="fin"></label>';
+      html += '<label class="disp-check"><input type="checkbox" data-partida> Jornada partida</label>';
+      html += '<div class="disp-horas2" hidden>';
+      html += '<label>Inicio 2 <input type="time" data-hora="inicio2"></label>';
+      html += '<label>Final 2 <input type="time" data-hora="fin2"></label>';
+      html += "</div></div>";
+    }
+    html += "</div>";
   });
   html += "</div></div>";
   return html;
@@ -219,8 +222,6 @@ function pintarDisponibilidad(prefijo, valor, calendario) {
   if (!caja) return;
   enlazarDisponibilidad(prefijo);
   var disp = normalizarDisponibilidad(valor, calendario);
-  var inmediata = caja.querySelector('[data-disp="inmediata"]');
-  if (inmediata) inmediata.checked = disp.incorporacion_inmediata;
   ET_DIAS_SEMANA.forEach(function (d) {
     var card = caja.querySelector('.disp-dia[data-dia="' + d.id + '"]');
     if (!card) return;
@@ -244,8 +245,7 @@ function leerDisponibilidadEstructurada(prefijo) {
   var caja = document.getElementById(prefijo + "Disp");
   var disp = disponibilidadVacia();
   if (!caja) return disp;
-  var inmediata = caja.querySelector('[data-disp="inmediata"]');
-  disp.incorporacion_inmediata = !!(inmediata && inmediata.checked);
+  disp.incorporacion_inmediata = false;
   ET_DIAS_SEMANA.forEach(function (d) {
     var card = caja.querySelector('.disp-dia[data-dia="' + d.id + '"]');
     var dia = diaVacio();
@@ -325,7 +325,6 @@ function textoDisponibilidad(valor, calendario) {
     }
     partes.push(txt);
   });
-  if (disp.incorporacion_inmediata) partes.push("incorporación inmediata");
   return partes.join(" · ");
 }
 
