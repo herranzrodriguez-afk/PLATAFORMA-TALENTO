@@ -2,3 +2,29 @@ project_id = "aqkulibjdabcvsdtbwsi"
 
 [functions.stripe-webhook]
 verify_jwt = false
+
+# Plantillas locales de Auth. El proyecto alojado se actualiza a mano
+# (Authentication → Email Templates) o más adelante con la Management API.
+[auth.email.template.confirmation]
+subject = "Confirma tu correo en YoMeApunto"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Restablece tu contraseña de YoMeApunto"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "Confirma tu nuevo correo en YoMeApunto"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.magic_link]
+subject = "Tu enlace para entrar en YoMeApunto"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.invite]
+subject = "Te invitamos a YoMeApunto"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.reauthentication]
+subject = "{{ .Token }} es tu código de YoMeApunto"
+content_path = "./supabase/templates/reauthentication.html"
