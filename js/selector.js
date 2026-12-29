@@ -312,18 +312,49 @@ function volcarEstadoSelector(destino, origen) {
   }
 }
 
-function contarSeleccionFamilia(estado, cat, modo) {
-  if (familiaEntera(estado, cat, modo)) return (cat.subcategorias || []).length || 1;
-  return oficiosMarcados(estado, cat).length;
+function contarChipsEstado(estado, modo, catId, puestoId) {
+  var tags = etiquetasSeleccion(estado, modo);
+  if (!catId && !puestoId) return tags.length;
+  return tags.filter(function (tag) {
+    if (puestoId) {
+      if (tag.tipo === "puesto") return tag.id === puestoId;
+      if (tag.tipo !== "oficio") return false;
+      var ficha = puestoDeHoja(tag.id);
+      return !!(ficha && ficha.puesto && ficha.puesto.id === puestoId);
+    }
+    if (tag.tipo === "familia") return tag.id === catId;
+    return tag.categoriaId === catId;
+  }).length;
+}
+
+function botonesFlotantesEsquina() {
+  var salida = [];
+  Array.prototype.forEach.call(document.body.querySelectorAll("*"), function (el) {
+    if (el.closest && el.closest(".sel-modal")) return;
+    var estilo = window.getComputedStyle(el);
+    if (estilo.position !== "fixed") return;
+    var caja = el.getBoundingClientRect();
+    if (caja.width < 28 || caja.width > 72 || caja.height < 28 || caja.height > 72) return;
+    if (Math.abs(caja.width - caja.height) > 8) return;
+    var abajo = window.innerHeight - caja.bottom < 96;
+    var lado = caja.left < 96 || window.innerWidth - caja.right < 96;
+    if (abajo && lado) salida.push(el);
+  });
+  return salida;
 }
 
 function cerrarModalSelector(aplicar) {
   if (!selectorModal) return;
   var ctx = selectorModal;
   selectorModal = null;
+  (ctx.flotantes || []).forEach(function (el) {
+    el.style.visibility = el.dataset.selVisibilidad || "";
+    delete el.dataset.selVisibilidad;
+  });
   if (ctx.nodo && ctx.nodo.parentNode) ctx.nodo.parentNode.removeChild(ctx.nodo);
   document.removeEventListener("keydown", ctx.alEscape);
   document.body.style.overflow = ctx.overflowPrevio || "";
+  document.body.classList.remove("sel-modal-abierto");
   if (aplicar) {
     volcarEstadoSelector(ctx.estado, ctx.borrador);
     refrescarSelector(ctx.rootId, ctx.estado, ctx.opciones);
@@ -355,7 +386,14 @@ function abrirModalSelector(rootId, estado, opciones, catId, puestoId) {
   nodo.addEventListener("click", function (ev) {
     if (ev.target === nodo) cerrarModalSelector(false);
   });
+  document.body.classList.add("sel-modal-abierto");
+  var flotantes = botonesFlotantesEsquina();
+  flotantes.forEach(function (el) {
+    el.dataset.selVisibilidad = el.style.visibility || "";
+    el.style.visibility = "hidden";
+  });
   selectorModal = {
+    flotantes: flotantes,
     nodo: nodo,
     tarjeta: tarjeta,
     rootId: rootId,
@@ -458,7 +496,9 @@ function pintarModalSelector() {
   var pie = document.createElement("div");
   pie.className = "sel-modal-foot";
   var cuenta = document.createElement("span");
-  var n = puesto ? hojasMarcadasPuesto(borrador, puesto).length : contarSeleccionFamilia(borrador, cat, modo);
+  var n = puesto
+    ? contarChipsEstado(borrador, modo, cat.id, puesto.id)
+    : contarChipsEstado(borrador, modo, cat.id, null);
   cuenta.textContent = n + (n === 1 ? " seleccionado" : " seleccionados");
   var limpiar = document.createElement("button");
   limpiar.type = "button";
@@ -495,18 +535,33 @@ function filaPuestoModal(puesto, borrador, modo) {
   btn.type = "button";
   var entero = conEsp ? puestoEntero(borrador, puesto, modo) : marcadas.length > 0;
   btn.className = "sel-puesto-row" + (marcadas.length ? " is-on" : "");
+  if (!conEsp) {
+    var caja = document.createElement("span");
+    caja.className = "sel-puesto-box" + (marcadas.length ? " is-on" : "");
+    caja.setAttribute("aria-hidden", "true");
+    caja.textContent = marcadas.length ? "✓" : "";
+    btn.appendChild(caja);
+  }
   var icono = document.createElement("span");
   icono.className = "sel-pill-icon";
   pintarIconoSelector(icono, puesto.id);
+  var texto = document.createElement("span");
+  texto.className = "sel-puesto-name";
   var nombre = document.createElement("span");
-  nombre.className = "sel-puesto-name";
   nombre.textContent = puesto.nombre;
+  texto.appendChild(nombre);
+  if (conEsp) {
+    var meta = document.createElement("small");
+    meta.className = "sel-puesto-meta";
+    meta.textContent = hojas.length + (hojas.length === 1 ? " especialidad" : " especialidades");
+    texto.appendChild(meta);
+  }
   btn.appendChild(icono);
-  btn.appendChild(nombre);
-  if (marcadas.length) {
+  btn.appendChild(texto);
+  if (conEsp && marcadas.length) {
     var check = document.createElement("span");
     check.className = "sel-puesto-check";
-    check.textContent = conEsp && !entero ? String(marcadas.length) : "✓";
+    check.textContent = entero ? "✓" : String(marcadas.length);
     btn.appendChild(check);
   }
   if (conEsp) {
@@ -665,24 +720,25 @@ function pintarTarjetasSelector(rootId, estado, opciones) {
 }
 
 function botonFamiliaSelector(cat, estado, opciones, rootId) {
-  var n = contarSeleccionFamilia(estado, cat, opciones.modo);
+  var n = contarChipsEstado(estado, opciones.modo, cat.id, null);
   var tiene = (estado.categorias || []).indexOf(cat.id) !== -1 || n > 0;
   var btn = document.createElement("button");
   btn.type = "button";
   btn.className = "cat-pill" + (tiene ? " has-sel" : "");
-  var icono = document.createElement("span");
-  icono.className = "sel-pill-icon";
-  pintarIconoSelector(icono, cat.id);
-  var nombre = document.createElement("span");
-  nombre.textContent = cat.nombre;
-  btn.appendChild(icono);
-  btn.appendChild(nombre);
   if (tiene) {
     var marca = document.createElement("span");
     marca.className = "cat-pill-count";
-    marca.textContent = familiaEntera(estado, cat, opciones.modo) && opciones.modo !== "perfil" ? "·" : String(n || "·");
+    marca.textContent = String(n || 1);
     btn.appendChild(marca);
+  } else {
+    var icono = document.createElement("span");
+    icono.className = "sel-pill-icon";
+    pintarIconoSelector(icono, cat.id);
+    btn.appendChild(icono);
   }
+  var nombre = document.createElement("span");
+  nombre.textContent = cat.nombre;
+  btn.appendChild(nombre);
   btn.onclick = function () {
     abrirModalSelector(rootId, estado, opciones, cat.id, null);
   };

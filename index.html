@@ -858,10 +858,9 @@ body {
 .cat-pill,.sel-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid #e2e8f0;background:#fff;border-radius:999px;color:#0f172a;font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
 .cat-pill.has-sel,.sel-pill.is-on,.cat-pill.is-on{background:#6366f1;border-color:#6366f1;color:#fff}
 .cat-pill-count{min-width:16px;height:16px;border-radius:999px;background:#fff;color:#6366f1;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
-.sel-pill-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;border-radius:999px;background:#eef2ff}
-.sel-pill-icon svg{width:14px;height:14px;display:block}
-.cat-pill.has-sel .sel-pill-icon,.sel-pill.is-on .sel-pill-icon{background:rgba(255,255,255,.22)}
-.cat-pill.has-sel .sel-pill-icon svg,.sel-pill.is-on .sel-pill-icon svg{filter:brightness(0) invert(1)}
+.sel-pill-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none}
+.sel-pill-icon svg{width:20px;height:20px;display:block}
+.sel-pill.is-on .sel-pill-icon svg{filter:none}
 .chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .oficio-chip{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:650;cursor:pointer;color:#334155;min-height:34px}
 .oficio-chip.is-on{background:#6366f1;color:#fff;border-color:#6366f1}
@@ -874,16 +873,20 @@ body {
 .sel-modal-x{width:32px;height:32px;border-radius:999px;font-size:22px;line-height:1;color:#64748b}
 .sel-modal-body{padding:14px 16px;overflow:auto}
 .sel-puesto-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.sel-puesto-row{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0 10px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;font:inherit;font-size:14px;color:#0f172a;cursor:pointer;text-align:left}
+.sel-puesto-row{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:4px 10px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;font:inherit;font-size:14px;color:#0f172a;cursor:pointer;text-align:left}
 .sel-puesto-row.is-on{border-color:#6366f1;background:#eef2ff}
-.sel-puesto-name{flex:1}
+.sel-puesto-name{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.sel-puesto-meta{font-size:11px;font-weight:650;color:#64748b}
+.sel-puesto-box{width:18px;height:18px;border:1.5px solid #94a3b8;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex:none}
+.sel-puesto-box.is-on{background:#6366f1;border-color:#6366f1}
 .sel-puesto-check{color:#6366f1;font-weight:800}
-.sel-puesto-arrow{color:#94a3b8;font-size:18px}
+.sel-puesto-arrow{color:#4338ca;font-size:20px;font-weight:700;line-height:1}
 .sel-modal-foot{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid #f1f5f9}
 .sel-modal-foot span{flex:1;font-size:13px;font-weight:700;color:#475569}
 .sel-modal-apply{height:36px;padding:0 14px;border:0;border-radius:10px;background:#6366f1;color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .sel-modal-clear{height:36px;padding:0 8px}
-@media(max-width:700px){.sel-modal{align-items:flex-end;padding:0}.sel-modal-card{width:100%;height:94vh;max-height:94vh;border-radius:18px 18px 0 0}.sel-modal-body{flex:1}}
+body.sel-modal-abierto vercel-live-feedback,body.sel-modal-abierto #vercel-live-feedback,body.sel-modal-abierto iframe[src*="vercel.live"]{display:none !important}
+@media(max-width:560px){.cat-pills{display:flex;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.cat-pill{flex:none}.sel-modal{align-items:flex-end;padding:0}.sel-modal-card{width:100%;height:auto;max-height:85vh;border-radius:18px 18px 0 0}.sel-modal-body{flex:0 1 auto;overflow:auto}}
 .wizard-progress{display:flex;gap:6px;overflow:auto;margin-bottom:12px}
 .wizard-progress span{flex:1;min-width:72px;text-align:center;font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;border-radius:999px;padding:7px 6px}
 .wizard-progress .is-current{background:#4f46e5;color:#fff}
