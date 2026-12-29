@@ -1,7 +1,7 @@
 // Buscador de empresas sobre la vista pública (sin teléfono ni correo).
 var filtrosElegidos = { categorias: [], subcategorias: [], abiertas: [] };
 var requisitosMarcados = [];
-var modoResultados = "lista";
+var modoResultados = "mapa";
 
 function leerFiltrosBusqueda() {
   function val(id) {
@@ -31,6 +31,8 @@ function leerFiltrosBusqueda() {
   document.querySelectorAll(".filtro-radio:checked").forEach(function (el) { radios.push(el.value); });
   var carnet = document.getElementById("filtroCarnet");
   var coche = document.getElementById("filtroCoche");
+  var idiomas = [];
+  document.querySelectorAll(".filtro-idioma:checked").forEach(function (el) { idiomas.push(el.value); });
   var diasDisp = [];
   var franjas = [];
   document.querySelectorAll(".filtro-dia-disp:checked").forEach(function (el) { diasDisp.push(el.value); });
@@ -50,6 +52,7 @@ function leerFiltrosBusqueda() {
     radios: radios,
     carnet: !!(carnet && carnet.checked),
     coche: !!(coche && coche.checked),
+    idiomas: idiomas,
     diasDisp: diasDisp,
     franjas: franjas,
     inmediata: !!(inmediata && inmediata.checked)
@@ -57,7 +60,7 @@ function leerFiltrosBusqueda() {
 }
 
 function filtrosActivos(f) {
-  return f.categorias.length || f.subcategorias.length || f.provincia || f.municipio || f.fechaInicio || f.fechaFin || f.precioMax || f.experiencia || f.requisitos.length || f.dias.length || (f.radios && f.radios.length) || f.carnet || f.coche || (f.diasDisp && f.diasDisp.length) || (f.franjas && f.franjas.length) || f.inmediata;
+  return f.categorias.length || f.subcategorias.length || f.provincia || f.municipio || f.fechaInicio || f.fechaFin || f.precioMax || f.experiencia || f.requisitos.length || f.dias.length || (f.radios && f.radios.length) || f.carnet || f.coche || (f.idiomas && f.idiomas.length) || (f.diasDisp && f.diasDisp.length) || (f.franjas && f.franjas.length) || f.inmediata;
 }
 
 function solapaFechas(c, inicio, fin) {
@@ -209,23 +212,49 @@ function puntuarCandidato(c, f) {
     if (c.cochePropio === true) logrado += 1;
     else if (c.cochePropio === false) coincide = false;
   }
-  var disp = typeof normalizarDisponibilidad === "function" ? normalizarDisponibilidad(c.disponibilidadEstructurada) : { dias: [], franjas: [], incorporacion_inmediata: false };
+  if (f.idiomas && f.idiomas.length) {
+    total += 1;
+    var idiomasCand = c.idiomas || [];
+    var idiomasOk = f.idiomas.filter(function (id) { return idiomasCand.indexOf(id) !== -1; }).length;
+    if (!idiomasOk && idiomasCand.length) coincide = false;
+    else if (idiomasOk) logrado += idiomasOk / f.idiomas.length;
+  }
+  var disp = typeof normalizarDisponibilidad === "function"
+    ? normalizarDisponibilidad(c.disponibilidadEstructurada, c.availability)
+    : { dias: {}, incorporacion_inmediata: false };
+  function diaActivo(id) {
+    var dia = disp.dias && disp.dias[id];
+    if (!dia) return false;
+    if (typeof diaTieneAlgo === "function") return diaTieneAlgo(dia);
+    return !!(dia.franjas && dia.franjas.length);
+  }
+  function diaCubreFranja(id, franja) {
+    var dia = disp.dias && disp.dias[id];
+    if (!dia) return false;
+    if (dia.todo_el_dia || (dia.franjas && dia.franjas.indexOf("todo_el_dia") !== -1)) return true;
+    return !!(dia.franjas && dia.franjas.indexOf(franja) !== -1);
+  }
+  var diasCandidato = (typeof ET_DIAS_SEMANA !== "undefined" ? ET_DIAS_SEMANA : []).map(function (d) { return d.id; }).filter(diaActivo);
   if (f.diasDisp && f.diasDisp.length) {
     total += 2;
-    var diasOk = f.diasDisp.filter(function (id) { return disp.dias.indexOf(id) !== -1; }).length;
-    if (!diasOk && disp.dias.length) coincide = false;
+    var diasOk = f.diasDisp.filter(diaActivo).length;
+    if (!diasOk && diasCandidato.length) coincide = false;
     else if (diasOk) logrado += 2 * (diasOk / f.diasDisp.length);
   }
   if (f.franjas && f.franjas.length) {
     total += 2;
-    var franjasOk = f.franjas.filter(function (id) { return disp.franjas.indexOf(id) !== -1; }).length;
-    if (!franjasOk && disp.franjas.length) coincide = false;
+    var diasMirar = (f.diasDisp && f.diasDisp.length) ? f.diasDisp : diasCandidato;
+    var franjasOk = 0;
+    f.franjas.forEach(function (franja) {
+      if (diasMirar.some(function (diaId) { return diaCubreFranja(diaId, franja); })) franjasOk += 1;
+    });
+    if (!franjasOk && diasCandidato.length) coincide = false;
     else if (franjasOk) logrado += 2 * (franjasOk / f.franjas.length);
   }
   if (f.inmediata) {
     total += 1;
     if (disp.incorporacion_inmediata) logrado += 1;
-    else if (disp.dias.length || disp.franjas.length) coincide = false;
+    else if (diasCandidato.length) coincide = false;
   }
   var porcentaje = total ? Math.round((logrado / total) * 100) : 100;
   return { coincide: coincide, porcentaje: porcentaje };
@@ -382,7 +411,7 @@ function pintarResultados(lista, activos) {
     var expId = "";
     var expMap = c.experiencia || {};
     (c.subcategories || []).some(function (id) { if (expMap[id]) { expId = expMap[id]; return true; } return false; });
-    var dispTxt = typeof textoDisponibilidad === "function" ? textoDisponibilidad(c.disponibilidadEstructurada) : "";
+    var dispTxt = typeof textoDisponibilidad === "function" ? textoDisponibilidad(c.disponibilidadEstructurada, c.availability) : "";
     meta.textContent = (c.city || "") + (c.prov ? " · " + c.prov : "") + " · " + (tarifaVisible(c, leerFiltrosBusqueda()) || "—") + " €/h"
       + (expId ? " · " + nombreExperiencia(expId) : "")
       + (dispTxt ? " · " + dispTxt : "");
@@ -558,14 +587,40 @@ function pintarBuscadorVisual() {
       label.appendChild(document.createTextNode(" " + op.nombre));
       despl.appendChild(label);
     });
+  }
+  var interes = document.getElementById("filtroInteres");
+  if (interes && !interes.dataset.listo) {
+    interes.dataset.listo = "1";
+    var tituloInt = document.createElement("p");
+    tituloInt.className = "sel-tags-label";
+    tituloInt.textContent = "Información de interés";
+    interes.appendChild(tituloInt);
     var carnet = document.createElement("label");
     carnet.className = "req-check";
-    carnet.innerHTML = '<input type="checkbox" id="filtroCarnet"> Tiene carnet de conducir';
+    carnet.innerHTML = '<input type="checkbox" id="filtroCarnet"> Dispone de carnet de coche';
     var coche = document.createElement("label");
     coche.className = "req-check";
-    coche.innerHTML = '<input type="checkbox" id="filtroCoche"> Tiene coche para desplazarse';
-    despl.appendChild(carnet);
-    despl.appendChild(coche);
+    coche.innerHTML = '<input type="checkbox" id="filtroCoche"> Dispone de coche propio';
+    interes.appendChild(carnet);
+    interes.appendChild(coche);
+    if (typeof ET_IDIOMAS !== "undefined") {
+      var titIdioma = document.createElement("p");
+      titIdioma.className = "sel-tags-label";
+      titIdioma.textContent = "Idiomas";
+      interes.appendChild(titIdioma);
+      ET_IDIOMAS.forEach(function (op) {
+        if (op.id === "otro") return;
+        var label = document.createElement("label");
+        label.className = "req-check";
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        box.className = "filtro-idioma";
+        box.value = op.id;
+        label.appendChild(box);
+        label.appendChild(document.createTextNode(" " + op.nombre));
+        interes.appendChild(label);
+      });
+    }
   }
   var dispBox = document.getElementById("filtroDisponibilidad");
   if (dispBox && !dispBox.dataset.listo && typeof ET_DIAS_DISP !== "undefined") {
@@ -574,7 +629,7 @@ function pintarBuscadorVisual() {
     tituloDisp.className = "sel-tags-label";
     tituloDisp.textContent = "Disponibilidad";
     dispBox.appendChild(tituloDisp);
-    ET_DIAS_DISP.forEach(function (op) {
+    (typeof ET_DIAS_SEMANA !== "undefined" ? ET_DIAS_SEMANA : ET_DIAS_DISP).forEach(function (op) {
       var label = document.createElement("label");
       label.className = "req-check";
       var box = document.createElement("input");
@@ -582,7 +637,7 @@ function pintarBuscadorVisual() {
       box.className = "filtro-dia-disp";
       box.value = op.id;
       label.appendChild(box);
-      label.appendChild(document.createTextNode(" " + op.nombre));
+      label.appendChild(document.createTextNode(" " + (op.corto || op.nombre)));
       dispBox.appendChild(label);
     });
     ET_FRANJAS_DISP.forEach(function (op) {
@@ -661,12 +716,11 @@ function iniciarBuscador() {
   if (guardar) guardar.onclick = guardarBusquedaActual;
   var orden = document.getElementById("ordenResultados");
   if (orden) orden.onchange = function () { buscarTalento(false); };
-  if (window.matchMedia && window.matchMedia("(max-width: 700px)").matches) {
-    var mapa = document.getElementById("map");
-    var listaEl = document.getElementById("resultadosLista");
-    if (mapa) mapa.style.display = "none";
-    if (listaEl) listaEl.hidden = false;
-  }
+  var listaEl0 = document.getElementById("resultadosLista");
+  var mapa0 = document.getElementById("map");
+  if (listaEl0) listaEl0.hidden = modoResultados !== "lista";
+  if (mapa0) mapa0.style.display = modoResultados === "mapa" ? "block" : "none";
+  if (modoResultados === "mapa" && typeof map !== "undefined") setTimeout(function () { map.invalidateSize(); }, 80);
 }
 
 async function guardarBusquedaActual() {
@@ -704,6 +758,7 @@ async function guardarBusquedaActual() {
       radios: f.radios,
       carnet: f.carnet,
       coche: f.coche,
+      idiomas: f.idiomas,
       diasDisp: f.diasDisp,
       franjas: f.franjas,
       inmediata: f.inmediata
@@ -778,6 +833,9 @@ function aplicarBusquedaGuardada(f) {
   var coche = document.getElementById("filtroCoche");
   if (carnet) carnet.checked = !!f.carnet;
   if (coche) coche.checked = !!f.coche;
+  document.querySelectorAll(".filtro-idioma").forEach(function (el) {
+    el.checked = (f.idiomas || []).indexOf(el.value) !== -1;
+  });
   document.querySelectorAll(".filtro-dia-disp").forEach(function (el) {
     el.checked = (f.diasDisp || []).indexOf(el.value) !== -1;
   });

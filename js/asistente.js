@@ -1,6 +1,24 @@
 // Asistente de alta del candidato y editor de oficios del portal.
-var borradorAlta = { paso: 0, version: 2, categorias: [], oficios: {}, abiertas: [], radio: [], carnet: false, coche: false, tarifaModo: "todos", tarifaComun: null, tarifasRecordadas: {} };
-var borradorEdicion = { categorias: [], oficios: {}, abiertas: [], radio: [], carnet: false, coche: false, tarifaModo: "todos", tarifaComun: null, tarifasRecordadas: {} };
+var borradorAlta = { paso: 0, version: 2, categorias: [], oficios: {}, abiertas: [], radio: [], carnet: false, coche: false, idiomas: [], idiomaOtro: "", tarifaModo: "todos", tarifaComun: null, tarifasRecordadas: {} };
+var borradorEdicion = { categorias: [], oficios: {}, abiertas: [], radio: [], carnet: false, coche: false, idiomas: [], idiomaOtro: "", tarifaModo: "todos", tarifaComun: null, tarifasRecordadas: {} };
+var ET_IDIOMAS = [
+  { id: "castellano", nombre: "Castellano" },
+  { id: "ingles", nombre: "Inglés" },
+  { id: "frances", nombre: "Francés" },
+  { id: "aleman", nombre: "Alemán" },
+  { id: "italiano", nombre: "Italiano" },
+  { id: "portugues", nombre: "Portugués" },
+  { id: "chino", nombre: "Chino" },
+  { id: "arabe", nombre: "Árabe" },
+  { id: "rumano", nombre: "Rumano" },
+  { id: "ruso", nombre: "Ruso" },
+  { id: "catalan", nombre: "Catalán" },
+  { id: "valenciano", nombre: "Valenciano" },
+  { id: "gallego", nombre: "Gallego" },
+  { id: "euskera", nombre: "Euskera" },
+  { id: "aranes", nombre: "Aranés" },
+  { id: "otro", nombre: "Otro" }
+];
 var ET_RADIOS = [
   { id: "misma_ciudad", nombre: "Misma ciudad" },
   { id: "fuera_ciudad", nombre: "Fuera de mi ciudad" },
@@ -71,6 +89,8 @@ function pintarAsistenteAlta() {
       if (!guardado.oficios) guardado.oficios = {};
       if (!guardado.abiertas) guardado.abiertas = [];
       if (!guardado.radio) guardado.radio = [];
+      if (!guardado.idiomas) guardado.idiomas = [];
+      if (!guardado.idiomaOtro) guardado.idiomaOtro = "";
       if (!guardado.tarifasRecordadas) guardado.tarifasRecordadas = {};
       if (!guardado.tarifaModo) guardado.tarifaModo = "todos";
       borradorAlta = guardado;
@@ -93,16 +113,16 @@ function plantillaAsistente() {
     + '<div class="form-group"><label>Provincia *</label><input id="regProvincia" list="provincias" placeholder="Ej. Almería" autocomplete="off"></div>'
     + '<div class="form-group"><label>Ciudad *</label><input id="regPoblacion" placeholder="Escribe y elige, por ejemplo Roquetas" autocomplete="off"></div>'
     + '</div>'
-    + '<div class="form-group" style="margin-top:10px;"><label>Radio de desplazamiento *</label><p class="wizard-hint" style="margin-top:0;">Puedes marcar más de una.</p><div id="regRadios" class="exp-choices"></div></div>'
-    + '<label class="req-check"><input type="checkbox" id="regCarnet"> Tengo carnet de conducir</label>'
-    + '<label class="req-check"><input type="checkbox" id="regCoche"> Tengo coche para desplazarme</label>'
+    + '<div class="form-group" style="margin-top:10px;"><label>Radio de desplazamiento *</label><p class="wizard-hint" style="margin-top:0;">Hasta dónde te desplazas desde tu ciudad. Puedes marcar más de una.</p><div id="regRadios" class="exp-choices"></div></div>'
+    + '<div class="register-section-title" style="margin-top:16px;">Información de interés</div>'
+    + '<label class="req-check"><input type="checkbox" id="regCarnet"> Dispone de carnet de coche</label>'
+    + '<label class="req-check"><input type="checkbox" id="regCoche"> Dispone de coche propio</label>'
+    + '<div class="form-group" style="margin-top:10px;"><label>Idiomas</label><p class="wizard-hint" style="margin-top:0;">Puedes marcar varios, incluidas las lenguas cooficiales.</p><div id="regIdiomas" class="idioma-caja"></div></div>'
     + '<div class="register-form-grid" style="margin-top:10px;">'
     + '<div class="form-group"><label>Disponible desde *</label><input id="regStartDate" type="date"></div>'
     + '<div class="form-group"><label>Disponible hasta *</label><input id="regEndDate" type="date"></div>'
     + '</div>'
-    + '<p style="font-size:12px;color:#64748b;">Horario semanal que se repetirá en esas fechas. Luego podrás cambiar días sueltos en tu calendario.</p>'
-    + '<div class="reg-week-grid" id="regWeekContainer"></div>'
-    + '<p style="font-size:12px;color:#64748b;margin:12px 0 6px;">Además, indica de forma general cuándo puedes trabajar. Las empresas podrán filtrar por esto.</p>'
+    + '<p style="font-size:12px;color:#64748b;margin:12px 0 6px;">Disponibilidad por día. Las empresas podrán filtrar por esto. Luego podrás cambiar días sueltos en tu calendario.</p>'
     + '<div id="regDispHueco"></div>'
     + '</div>'
     + '<div class="wizard-panel" data-paso="3">'
@@ -161,9 +181,7 @@ function pintarPasoAlta() {
     });
   }
   if (paso === 1) pintarExperienciaOficio("altaExperiencia", borradorAlta);
-  if (paso === 2 && typeof buildRegisterWeekGrid === "function") {
-    var cont = document.getElementById("regWeekContainer");
-    if (cont && !cont.children.length) buildRegisterWeekGrid();
+  if (paso === 2) {
     var hoy = new Date();
     var fin = new Date();
     fin.setMonth(hoy.getMonth() + 3);
@@ -178,6 +196,7 @@ function pintarPasoAlta() {
     pintarRadiosDesplazamiento("regRadios", borradorAlta);
     enlazarCheckAlta("regCarnet", "carnet");
     enlazarCheckAlta("regCoche", "coche");
+    pintarIdiomas("regIdiomas", borradorAlta);
     if (typeof prepararCamposCiudad === "function") prepararCamposCiudad();
     if (typeof prepararAltaDisponibilidad === "function") prepararAltaDisponibilidad();
   }
@@ -232,6 +251,16 @@ function validarPasoAlta(paso) {
       mostrarMensajeAuth("workerRegisterMsg", "Indica desde cuándo y hasta cuándo estás disponible.");
       return false;
     }
+    if (typeof leerDisponibilidadEstructurada === "function") {
+      var dispAlta = leerDisponibilidadEstructurada("reg");
+      var hayDia = typeof ET_DIAS_SEMANA !== "undefined" && ET_DIAS_SEMANA.some(function (d) {
+        return typeof diaTieneAlgo === "function" && diaTieneAlgo(dispAlta.dias[d.id]);
+      });
+      if (!hayDia) {
+        mostrarMensajeAuth("workerRegisterMsg", "Marca al menos un día y una franja (mañana, tarde, noche o todo el día).");
+        return false;
+      }
+    }
   }
   if (paso === 3) {
     var terms = document.getElementById("regTerms");
@@ -253,6 +282,7 @@ function recogerCamposAlta() {
   var coche = document.getElementById("regCoche");
   if (carnet) borradorAlta.carnet = carnet.checked;
   if (coche) borradorAlta.coche = coche.checked;
+  recogerIdiomas("regIdiomas", borradorAlta);
   var ini = document.getElementById("regStartDate");
   var fin = document.getElementById("regEndDate");
   if (ini) borradorAlta.fechaInicio = ini.value;
@@ -270,6 +300,81 @@ function enlazarCheckAlta(id, campo) {
     el.addEventListener("change", function () { borradorAlta[campo] = el.checked; });
   }
   if (document.activeElement !== el) el.checked = !!borradorAlta[campo];
+}
+
+function pintarIdiomas(contenedorId, estado) {
+  var cont = document.getElementById(contenedorId);
+  if (!cont) return;
+  if (!estado.idiomas) estado.idiomas = [];
+  if (cont.dataset.listo !== "1") {
+    cont.dataset.listo = "1";
+    var resumen = document.createElement("button");
+    resumen.type = "button";
+    resumen.className = "idioma-toggle";
+    resumen.id = contenedorId + "Toggle";
+    var lista = document.createElement("div");
+    lista.className = "idioma-lista";
+    lista.hidden = true;
+    ET_IDIOMAS.forEach(function (op) {
+      var label = document.createElement("label");
+      label.className = "req-check";
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.value = op.id;
+      box.dataset.idioma = "1";
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(" " + op.nombre));
+      lista.appendChild(label);
+    });
+    var otro = document.createElement("input");
+    otro.type = "text";
+    otro.id = contenedorId + "Otro";
+    otro.maxLength = 80;
+    otro.placeholder = "Escribe el otro idioma";
+    otro.className = "idioma-otro";
+    otro.hidden = true;
+    resumen.onclick = function () { lista.hidden = !lista.hidden; };
+    lista.addEventListener("change", function () {
+      recogerIdiomas(contenedorId, estado);
+      actualizarResumenIdiomas(contenedorId, estado);
+    });
+    otro.addEventListener("input", function () { estado.idiomaOtro = otro.value.trim(); });
+    cont.appendChild(resumen);
+    cont.appendChild(lista);
+    cont.appendChild(otro);
+  }
+  cont.querySelectorAll("[data-idioma]").forEach(function (el) {
+    el.checked = estado.idiomas.indexOf(el.value) !== -1;
+  });
+  var otroCampo = document.getElementById(contenedorId + "Otro");
+  if (otroCampo) {
+    otroCampo.hidden = estado.idiomas.indexOf("otro") === -1;
+    if (document.activeElement !== otroCampo) otroCampo.value = estado.idiomaOtro || "";
+  }
+  actualizarResumenIdiomas(contenedorId, estado);
+}
+
+function recogerIdiomas(contenedorId, estado) {
+  var cont = document.getElementById(contenedorId);
+  if (!cont || !estado) return;
+  var ids = [];
+  cont.querySelectorAll("[data-idioma]:checked").forEach(function (el) { ids.push(el.value); });
+  estado.idiomas = ids;
+  var otroCampo = document.getElementById(contenedorId + "Otro");
+  if (otroCampo) {
+    otroCampo.hidden = ids.indexOf("otro") === -1;
+    estado.idiomaOtro = ids.indexOf("otro") !== -1 ? otroCampo.value.trim() : "";
+  }
+}
+
+function actualizarResumenIdiomas(contenedorId, estado) {
+  var btn = document.getElementById(contenedorId + "Toggle");
+  if (!btn) return;
+  var nombres = (estado.idiomas || []).map(function (id) {
+    var op = ET_IDIOMAS.filter(function (x) { return x.id === id; })[0];
+    return op ? op.nombre : id;
+  });
+  btn.textContent = nombres.length ? nombres.join(", ") : "Elige uno o varios idiomas";
 }
 
 function pintarRadiosDesplazamiento(contenedorId, estado) {
@@ -531,6 +636,8 @@ function cargarEditorOficios(cand) {
   borradorEdicion.radio = (cand && cand.radio) ? cand.radio.slice() : [];
   borradorEdicion.carnet = !!(cand && cand.carnetConducir);
   borradorEdicion.coche = !!(cand && cand.cochePropio);
+  borradorEdicion.idiomas = (cand && cand.idiomas) ? cand.idiomas.slice() : [];
+  borradorEdicion.idiomaOtro = (cand && cand.idiomaOtro) || "";
   if (!borradorEdicion.tarifasRecordadas) borradorEdicion.tarifasRecordadas = {};
   inferirModoTarifa(borradorEdicion, cand && cand.price);
   pintarRadiosDesplazamiento("editRadios", borradorEdicion);
@@ -538,6 +645,7 @@ function cargarEditorOficios(cand) {
   var coche = document.getElementById("editCoche");
   if (carnet) carnet.checked = !!borradorEdicion.carnet;
   if (coche) coche.checked = !!borradorEdicion.coche;
+  pintarIdiomas("editIdiomas", borradorEdicion);
   pintarEditorOficios();
 }
 

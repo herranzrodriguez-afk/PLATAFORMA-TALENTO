@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Busca talento disponible en España por oficio, ciudad, tarifa y disponibilidad. El contacto del candidato permanece protegido hasta que la empresa lo desbloquea.">
 <meta name="theme-color" content="#0f172a">
+<script src="js/cookies.js"></script>
 <link rel="canonical" href="https://yomeapunto.es/">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/favicon-32x32.png">
@@ -930,6 +931,20 @@ body {
   .barra-criterio{grid-template-columns:1fr 70px 28px}
 }
 .disp-caja{margin:12px 0;padding:12px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc}
+.disp-dia{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-top:8px}
+.disp-dia strong{display:block;color:#0f172a;margin-bottom:6px;font-size:14px}
+.disp-franjas{display:flex;flex-wrap:wrap;gap:6px}
+.disp-franjas .req-check{margin:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:6px 10px}
+.disp-extra{margin-top:8px}
+.disp-horas,.disp-horas2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.disp-horas label,.disp-horas2 label{font-size:12px;font-weight:700;color:#475569}
+.disp-horas select,.disp-horas2 select,.disp-horas .req-check{grid-column:auto}
+.disp-horas .req-check{grid-column:1/-1}
+.idioma-caja{display:grid;gap:8px}
+.idioma-toggle{width:100%;text-align:left;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font:inherit;cursor:pointer;min-height:44px}
+.idioma-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+.idioma-otro{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+@media(max-width:700px){.disp-horas,.disp-horas2,.idioma-lista{grid-template-columns:1fr}}
 .doc-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9}
 .doc-fila strong{font-size:13px;color:#0f172a}
 .doc-estado{font-size:12px;color:#64748b}
@@ -1056,6 +1071,7 @@ body {
     </div>
     <div id="filtroRequisitos" class="chip-list"></div>
     <div id="filtroDesplazamiento" class="chip-list"></div>
+    <div id="filtroInteres" class="chip-list"></div>
     <div id="filtroDisponibilidad" class="chip-list"></div>
     <div class="week" id="week"></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px;">
@@ -1063,8 +1079,8 @@ body {
       <button id="guardarBusquedaBtn" type="button" class="wizard-secondary">Guardar búsqueda</button>
     </div>
     <div class="vista-toggle" role="tablist">
-      <button type="button" data-vista="lista" class="is-on">Lista</button>
-      <button type="button" data-vista="mapa">Mapa</button>
+      <button type="button" data-vista="mapa" class="is-on">Mapa</button>
+      <button type="button" data-vista="lista">Lista</button>
     </div>
     <div class="resultados-barra">
       <p id="resultadosCuenta"></p>
@@ -1078,7 +1094,7 @@ body {
         </select>
       </label>
     </div>
-    <div id="resultadosLista"></div>
+    <div id="resultadosLista" hidden></div>
     <p id="mapaVacio" hidden style="text-align:center;color:#64748b;font-size:13px;">Cuando haya candidatos con zona, el mapa mostrará cuántos hay en cada ciudad.</p>
     <div id="map"></div>
 
@@ -1091,7 +1107,8 @@ body {
     <a href="oficios.html" class="ocultar-si-admin">Oficios por ciudad</a>
     <a href="legal.html#aviso">Aviso legal</a>
     <a href="legal.html#privacidad">Privacidad</a>
-    <a href="legal.html#cookies">Cookies</a>
+    <a href="cookies.html">Cookies</a>
+    <a href="#" data-abrir-cookies>Configurar cookies</a>
     <a href="legal.html#condiciones">Condiciones de uso</a>
   </footer>
 </div>
@@ -1412,13 +1429,19 @@ body {
           </div>
           <div class="form-group" style="margin-top:8px;">
             <label>Radio de desplazamiento</label>
+            <p class="wizard-hint" style="margin-top:0;">Hasta dónde te desplazas desde tu ciudad.</p>
             <div id="editRadios" class="exp-choices"></div>
           </div>
-          <label class="req-check"><input type="checkbox" id="editCarnet"> Tengo carnet de conducir</label>
-          <label class="req-check"><input type="checkbox" id="editCoche"> Tengo coche para desplazarme</label>
+          <div class="register-section-title">Información de interés</div>
+          <label class="req-check"><input type="checkbox" id="editCarnet"> Dispone de carnet de coche</label>
+          <label class="req-check"><input type="checkbox" id="editCoche"> Dispone de coche propio</label>
+          <div class="form-group" style="margin-top:8px;">
+            <label>Idiomas</label>
+            <div id="editIdiomas" class="idioma-caja"></div>
+          </div>
           <label class="req-check"><input type="checkbox" id="editVisible" checked> Aparecer en el buscador de empresas</label>
           <div class="register-section-title">3. Disponibilidad</div>
-          <p style="margin:0 0 8px;font-size:13px;color:#64748b;">Marca los días y las franjas en las que puedes trabajar. El calendario del panel sigue sirviendo para días sueltos.</p>
+          <p style="margin:0 0 8px;font-size:13px;color:#64748b;">Marca cada día y las franjas. El horario exacto es opcional. El calendario del panel sigue sirviendo para días sueltos.</p>
           <div id="editDispHueco"></div>
 
                     <div id="asistenteEdicion"></div>
@@ -1961,7 +1984,6 @@ body {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/cookies.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/ciudades.js"></script>
 <script src="js/acceso.js"></script>

@@ -1,13 +1,28 @@
 // Perfil del candidato: disponibilidad, pausa, CV, carnés y revisión del admin.
-var ET_DIAS_DISP = [
-  { id: "entre_semana", nombre: "Entre semana" },
-  { id: "fin_semana", nombre: "Fines de semana" }
+var ET_DIAS_SEMANA = [
+  { id: "lunes", nombre: "Lunes", corto: "Lun" },
+  { id: "martes", nombre: "Martes", corto: "Mar" },
+  { id: "miercoles", nombre: "Miércoles", corto: "Mié" },
+  { id: "jueves", nombre: "Jueves", corto: "Jue" },
+  { id: "viernes", nombre: "Viernes", corto: "Vie" },
+  { id: "sabado", nombre: "Sábado", corto: "Sáb" },
+  { id: "domingo", nombre: "Domingo", corto: "Dom" }
 ];
+var ET_DIAS_DISP = ET_DIAS_SEMANA;
 var ET_FRANJAS_DISP = [
-  { id: "manana", nombre: "Mañanas" },
-  { id: "tarde", nombre: "Tardes" },
-  { id: "noche", nombre: "Noches" }
+  { id: "manana", nombre: "Mañana" },
+  { id: "tarde", nombre: "Tarde" },
+  { id: "noche", nombre: "Noche" },
+  { id: "todo_el_dia", nombre: "Todo el día" }
 ];
+var ET_NOMBRE_DIA_CAL = {
+  lunes: "Lunes", martes: "Martes", miercoles: "Miércoles", jueves: "Jueves",
+  viernes: "Viernes", sabado: "Sábado", domingo: "Domingo"
+};
+var ET_CLAVE_DIA_CAL = {
+  Lunes: "lunes", Martes: "martes", Miércoles: "miercoles", Jueves: "jueves",
+  Viernes: "viernes", Sábado: "sabado", Domingo: "domingo"
+};
 var ET_TIPOS_CARNE = [
   { id: "manipulador_alimentos", nombre: "Manipulador de alimentos" },
   { id: "tip", nombre: "TIP" },
@@ -16,70 +31,305 @@ var ET_TIPOS_CARNE = [
 ];
 var documentosCandidato = [];
 
-function disponibilidadVacia() {
-  return { dias: [], franjas: [], incorporacion_inmediata: false };
+function diaVacio() {
+  return {
+    franjas: [],
+    todo_el_dia: false,
+    horario_exacto: false,
+    inicio: "",
+    fin: "",
+    jornada_partida: false,
+    inicio2: "",
+    fin2: ""
+  };
 }
 
-function normalizarDisponibilidad(valor) {
+function disponibilidadVacia() {
+  var dias = {};
+  ET_DIAS_SEMANA.forEach(function (d) { dias[d.id] = diaVacio(); });
+  return { version: 2, dias: dias, incorporacion_inmediata: false };
+}
+
+function horaValida(txt) {
+  return typeof txt === "string" && /^\d{2}:\d{2}/.test(txt);
+}
+
+function franjasDesdeHorario(inicio, fin) {
+  if (!horaValida(inicio) || !horaValida(fin)) return ["todo_el_dia"];
+  var ini = parseInt(inicio.slice(0, 2), 10);
+  var end = parseInt(fin.slice(0, 2), 10);
+  var cruza = end <= ini;
+  var out = [];
+  if (!cruza && ini <= 8 && end >= 20) return ["todo_el_dia"];
+  if (!cruza && ini < 15 && end > 6) out.push("manana");
+  if ((!cruza && end > 14 && ini < 22) || (cruza && ini < 22)) out.push("tarde");
+  if (cruza || ini >= 22 || end <= 6 || end >= 23) out.push("noche");
+  if (!out.length) out.push("manana");
+  return out;
+}
+
+function normalizarDia(valor) {
+  var dia = diaVacio();
+  if (!valor || typeof valor !== "object") return dia;
+  var ok = { manana: true, tarde: true, noche: true, todo_el_dia: true };
+  dia.franjas = (valor.franjas || []).filter(function (id) { return ok[id]; });
+  dia.todo_el_dia = valor.todo_el_dia === true || dia.franjas.indexOf("todo_el_dia") !== -1;
+  if (dia.todo_el_dia && dia.franjas.indexOf("todo_el_dia") === -1) dia.franjas.push("todo_el_dia");
+  dia.horario_exacto = valor.horario_exacto === true;
+  dia.inicio = horaValida(valor.inicio) ? valor.inicio.slice(0, 5) : "";
+  dia.fin = horaValida(valor.fin) ? valor.fin.slice(0, 5) : "";
+  dia.jornada_partida = valor.jornada_partida === true;
+  dia.inicio2 = horaValida(valor.inicio2) ? valor.inicio2.slice(0, 5) : "";
+  dia.fin2 = horaValida(valor.fin2) ? valor.fin2.slice(0, 5) : "";
+  return dia;
+}
+
+function migrarDisponibilidadAntigua(valor, calendario) {
   var base = disponibilidadVacia();
-  if (!valor || typeof valor !== "object" || Array.isArray(valor)) return base;
-  var diasOk = { entre_semana: true, fin_semana: true };
-  var franjasOk = { manana: true, tarde: true, noche: true };
-  base.dias = (valor.dias || []).filter(function (id) { return diasOk[id]; });
-  base.franjas = (valor.franjas || []).filter(function (id) { return franjasOk[id]; });
-  base.incorporacion_inmediata = valor.incorporacion_inmediata === true;
+  if (valor && typeof valor === "object") {
+    base.incorporacion_inmediata = valor.incorporacion_inmediata === true;
+  }
+  var oldDias = (valor && Array.isArray(valor.dias)) ? valor.dias : [];
+  var oldFranjas = (valor && Array.isArray(valor.franjas)) ? valor.franjas.filter(function (id) {
+    return id === "manana" || id === "tarde" || id === "noche" || id === "todo_el_dia";
+  }) : [];
+  if (calendario && typeof calendario === "object") {
+    Object.keys(calendario).forEach(function (nombre) {
+      var clave = ET_CLAVE_DIA_CAL[nombre];
+      var item = calendario[nombre];
+      if (!clave || !item) return;
+      var franjas = franjasDesdeHorario(item.inicio, item.fin);
+      base.dias[clave] = normalizarDia({
+        franjas: franjas,
+        todo_el_dia: franjas.indexOf("todo_el_dia") !== -1,
+        horario_exacto: !!(item.inicio || item.fin),
+        inicio: item.inicio || "",
+        fin: item.fin || "",
+        jornada_partida: !!item.partida,
+        inicio2: item.inicio2 || "",
+        fin2: item.fin2 || ""
+      });
+    });
+  }
+  var hayDia = ET_DIAS_SEMANA.some(function (d) { return base.dias[d.id].franjas.length; });
+  if (!hayDia && (oldDias.length || oldFranjas.length)) {
+    if (!oldFranjas.length) oldFranjas = ["manana", "tarde"];
+    ET_DIAS_SEMANA.forEach(function (d) {
+      var aplica = !oldDias.length
+        || ((d.id === "sabado" || d.id === "domingo") && oldDias.indexOf("fin_semana") !== -1)
+        || (d.id !== "sabado" && d.id !== "domingo" && oldDias.indexOf("entre_semana") !== -1);
+      if (aplica) {
+        base.dias[d.id] = normalizarDia({ franjas: oldFranjas.slice(), todo_el_dia: oldFranjas.indexOf("todo_el_dia") !== -1 });
+      }
+    });
+  }
   return base;
+}
+
+function normalizarDisponibilidad(valor, calendario) {
+  if (valor && typeof valor === "object" && !Array.isArray(valor) && Number(valor.version) >= 2 && valor.dias && !Array.isArray(valor.dias)) {
+    var base = disponibilidadVacia();
+    base.incorporacion_inmediata = valor.incorporacion_inmediata === true;
+    ET_DIAS_SEMANA.forEach(function (d) {
+      base.dias[d.id] = normalizarDia(valor.dias[d.id]);
+    });
+    return base;
+  }
+  return migrarDisponibilidadAntigua(valor, calendario);
+}
+
+function diaTieneAlgo(dia) {
+  return !!(dia && ((dia.franjas && dia.franjas.length) || dia.todo_el_dia));
+}
+
+function opcionesHora(seleccion) {
+  var html = '<option value="">Hora</option>';
+  for (var h = 0; h < 24; h++) {
+    ["00", "30"].forEach(function (m) {
+      var v = (h < 10 ? "0" : "") + h + ":" + m;
+      html += '<option value="' + v + '"' + (seleccion === v ? " selected" : "") + ">" + v + "</option>";
+    });
+  }
+  return html;
 }
 
 function htmlDisponibilidad(prefijo) {
   var html = '<div class="disp-caja" id="' + prefijo + 'Disp">';
-  html += '<p class="sel-tags-label">Días</p><div class="chip-list">';
-  ET_DIAS_DISP.forEach(function (op) {
-    html += '<label class="req-check"><input type="checkbox" data-disp="dia" value="' + op.id + '"> ' + op.nombre + "</label>";
+  html += '<label class="req-check"><input type="checkbox" data-disp="inmediata"> Incorporación inmediata</label>';
+  html += '<p class="wizard-hint">Marca cada día y, si quieres, mañana, tarde, noche o todo el día. El horario exacto es opcional.</p>';
+  ET_DIAS_SEMANA.forEach(function (d) {
+    html += '<div class="disp-dia" data-dia="' + d.id + '">';
+    html += '<strong>' + d.nombre + "</strong>";
+    html += '<div class="disp-franjas">';
+    ET_FRANJAS_DISP.forEach(function (op) {
+      html += '<label class="req-check"><input type="checkbox" data-franja="' + op.id + '"> ' + op.nombre + "</label>";
+    });
+    html += "</div>";
+    html += '<div class="disp-extra" hidden>';
+    html += '<label class="req-check"><input type="checkbox" data-exacto> ¿Quieres definir un horario exacto?</label>';
+    html += '<div class="disp-horas" hidden>';
+    html += '<label>Hora de inicio <select data-hora="inicio">' + opcionesHora("") + "</select></label>";
+    html += '<label>Hora de fin <select data-hora="fin">' + opcionesHora("") + "</select></label>";
+    html += '<label class="req-check"><input type="checkbox" data-partida> Jornada partida</label>';
+    html += '<div class="disp-horas2" hidden>';
+    html += '<label>Segundo inicio <select data-hora="inicio2">' + opcionesHora("") + "</select></label>";
+    html += '<label>Segundo fin <select data-hora="fin2">' + opcionesHora("") + "</select></label>";
+    html += "</div></div></div></div>";
   });
-  html += '</div><p class="sel-tags-label">Franjas</p><div class="chip-list">';
-  ET_FRANJAS_DISP.forEach(function (op) {
-    html += '<label class="req-check"><input type="checkbox" data-disp="franja" value="' + op.id + '"> ' + op.nombre + "</label>";
-  });
-  html += '</div><label class="req-check"><input type="checkbox" data-disp="inmediata"> Incorporación inmediata</label></div>';
+  html += "</div>";
   return html;
 }
 
-function pintarDisponibilidad(prefijo, valor) {
+function sincronizarTarjetaDia(card) {
+  if (!card) return;
+  var todo = card.querySelector('[data-franja="todo_el_dia"]');
+  var otras = card.querySelectorAll('[data-franja="manana"], [data-franja="tarde"], [data-franja="noche"]');
+  if (todo && todo.checked) {
+    otras.forEach(function (el) { el.checked = true; });
+  }
+  var marcado = false;
+  card.querySelectorAll("[data-franja]").forEach(function (el) { if (el.checked) marcado = true; });
+  var extra = card.querySelector(".disp-extra");
+  if (extra) extra.hidden = !marcado;
+  if (!marcado) {
+    var exacto = card.querySelector("[data-exacto]");
+    if (exacto) exacto.checked = false;
+  }
+  var horas = card.querySelector(".disp-horas");
+  var exactoOn = card.querySelector("[data-exacto]");
+  if (horas) horas.hidden = !(marcado && exactoOn && exactoOn.checked);
+  var partida = card.querySelector("[data-partida]");
+  var horas2 = card.querySelector(".disp-horas2");
+  if (horas2) horas2.hidden = !(horas && !horas.hidden && partida && partida.checked);
+}
+
+function enlazarDisponibilidad(prefijo) {
+  var caja = document.getElementById(prefijo + "Disp");
+  if (!caja || caja.dataset.wired === "1") return;
+  caja.dataset.wired = "1";
+  caja.addEventListener("change", function (ev) {
+    var card = ev.target.closest(".disp-dia");
+    if (!card) return;
+    if (ev.target.matches('[data-franja="todo_el_dia"]') && !ev.target.checked) {
+      /* deja las otras franjas como estén */
+    }
+    if (ev.target.matches('[data-franja="manana"], [data-franja="tarde"], [data-franja="noche"]')) {
+      var todo = card.querySelector('[data-franja="todo_el_dia"]');
+      var todas = ["manana", "tarde", "noche"].every(function (id) {
+        var el = card.querySelector('[data-franja="' + id + '"]');
+        return el && el.checked;
+      });
+      if (todo) todo.checked = todas;
+    }
+    sincronizarTarjetaDia(card);
+  });
+}
+
+function pintarDisponibilidad(prefijo, valor, calendario) {
   var caja = document.getElementById(prefijo + "Disp");
   if (!caja) return;
-  var disp = normalizarDisponibilidad(valor);
-  caja.querySelectorAll('[data-disp="dia"]').forEach(function (el) {
-    el.checked = disp.dias.indexOf(el.value) !== -1;
-  });
-  caja.querySelectorAll('[data-disp="franja"]').forEach(function (el) {
-    el.checked = disp.franjas.indexOf(el.value) !== -1;
-  });
+  enlazarDisponibilidad(prefijo);
+  var disp = normalizarDisponibilidad(valor, calendario);
   var inmediata = caja.querySelector('[data-disp="inmediata"]');
   if (inmediata) inmediata.checked = disp.incorporacion_inmediata;
+  ET_DIAS_SEMANA.forEach(function (d) {
+    var card = caja.querySelector('.disp-dia[data-dia="' + d.id + '"]');
+    if (!card) return;
+    var dia = disp.dias[d.id] || diaVacio();
+    card.querySelectorAll("[data-franja]").forEach(function (el) {
+      el.checked = dia.todo_el_dia || dia.franjas.indexOf(el.value) !== -1;
+    });
+    var exacto = card.querySelector("[data-exacto]");
+    if (exacto) exacto.checked = !!dia.horario_exacto;
+    ["inicio", "fin", "inicio2", "fin2"].forEach(function (k) {
+      var sel = card.querySelector('[data-hora="' + k + '"]');
+      if (sel) sel.value = dia[k] || "";
+    });
+    var partida = card.querySelector("[data-partida]");
+    if (partida) partida.checked = !!dia.jornada_partida;
+    sincronizarTarjetaDia(card);
+  });
 }
 
 function leerDisponibilidadEstructurada(prefijo) {
   var caja = document.getElementById(prefijo + "Disp");
   var disp = disponibilidadVacia();
   if (!caja) return disp;
-  caja.querySelectorAll('[data-disp="dia"]:checked').forEach(function (el) { disp.dias.push(el.value); });
-  caja.querySelectorAll('[data-disp="franja"]:checked').forEach(function (el) { disp.franjas.push(el.value); });
   var inmediata = caja.querySelector('[data-disp="inmediata"]');
   disp.incorporacion_inmediata = !!(inmediata && inmediata.checked);
+  ET_DIAS_SEMANA.forEach(function (d) {
+    var card = caja.querySelector('.disp-dia[data-dia="' + d.id + '"]');
+    var dia = diaVacio();
+    if (!card) {
+      disp.dias[d.id] = dia;
+      return;
+    }
+    card.querySelectorAll("[data-franja]:checked").forEach(function (el) { dia.franjas.push(el.value); });
+    dia.todo_el_dia = dia.franjas.indexOf("todo_el_dia") !== -1;
+    if (diaTieneAlgo(dia)) {
+      var exacto = card.querySelector("[data-exacto]");
+      dia.horario_exacto = !!(exacto && exacto.checked);
+      if (dia.horario_exacto) {
+        dia.inicio = (card.querySelector('[data-hora="inicio"]') || {}).value || "";
+        dia.fin = (card.querySelector('[data-hora="fin"]') || {}).value || "";
+        var partida = card.querySelector("[data-partida]");
+        dia.jornada_partida = !!(partida && partida.checked);
+        if (dia.jornada_partida) {
+          dia.inicio2 = (card.querySelector('[data-hora="inicio2"]') || {}).value || "";
+          dia.fin2 = (card.querySelector('[data-hora="fin2"]') || {}).value || "";
+        }
+      }
+    }
+    disp.dias[d.id] = dia;
+  });
   return disp;
 }
 
-function textoDisponibilidad(valor) {
-  var disp = normalizarDisponibilidad(valor);
-  var partes = [];
-  disp.dias.forEach(function (id) {
-    var op = ET_DIAS_DISP.filter(function (x) { return x.id === id; })[0];
-    if (op) partes.push(op.nombre);
+function calendarioDesdeDisponibilidad(disp) {
+  var availability = {};
+  disp = normalizarDisponibilidad(disp);
+  ET_DIAS_SEMANA.forEach(function (d) {
+    var dia = disp.dias[d.id];
+    if (!diaTieneAlgo(dia)) return;
+    var nombre = ET_NOMBRE_DIA_CAL[d.id];
+    if (dia.horario_exacto && dia.inicio && dia.fin) {
+      availability[nombre] = {
+        inicio: dia.inicio,
+        fin: dia.fin,
+        partida: !!dia.jornada_partida,
+        inicio2: dia.inicio2 || "",
+        fin2: dia.fin2 || ""
+      };
+      return;
+    }
+    var inicio = "09:00";
+    var fin = "17:00";
+    if (dia.todo_el_dia) { inicio = "08:00"; fin = "22:00"; }
+    else if (dia.franjas.indexOf("noche") !== -1 && dia.franjas.indexOf("manana") === -1 && dia.franjas.indexOf("tarde") === -1) {
+      inicio = "22:00"; fin = "06:00";
+    } else if (dia.franjas.indexOf("tarde") !== -1 && dia.franjas.indexOf("manana") === -1) {
+      inicio = "14:00"; fin = "22:00";
+    } else if (dia.franjas.indexOf("manana") !== -1 && dia.franjas.indexOf("tarde") === -1 && dia.franjas.indexOf("noche") === -1) {
+      inicio = "07:00"; fin = "15:00";
+    }
+    availability[nombre] = { inicio: inicio, fin: fin, partida: false, inicio2: "", fin2: "" };
   });
-  disp.franjas.forEach(function (id) {
-    var op = ET_FRANJAS_DISP.filter(function (x) { return x.id === id; })[0];
-    if (op) partes.push(op.nombre.toLowerCase());
+  return availability;
+}
+
+function textoDisponibilidad(valor, calendario) {
+  var disp = normalizarDisponibilidad(valor, calendario);
+  var partes = [];
+  ET_DIAS_SEMANA.forEach(function (d) {
+    var dia = disp.dias[d.id];
+    if (!diaTieneAlgo(dia)) return;
+    var fr = dia.todo_el_dia ? "todo el día" : dia.franjas.filter(function (id) { return id !== "todo_el_dia"; }).map(function (id) {
+      var op = ET_FRANJAS_DISP.filter(function (x) { return x.id === id; })[0];
+      return op ? op.nombre.toLowerCase() : id;
+    }).join(", ");
+    var txt = d.corto + (fr ? " " + fr : "");
+    if (dia.horario_exacto && dia.inicio && dia.fin) txt += " " + dia.inicio + "–" + dia.fin;
+    partes.push(txt);
   });
   if (disp.incorporacion_inmediata) partes.push("incorporación inmediata");
   return partes.join(" · ");
@@ -181,7 +431,7 @@ async function prepararEdicionPerfil(cand) {
     hueco.dataset.listo = "1";
     hueco.innerHTML = htmlDisponibilidad("edit");
   }
-  pintarDisponibilidad("edit", cand && cand.disponibilidadEstructurada);
+  pintarDisponibilidad("edit", cand && cand.disponibilidadEstructurada, cand && cand.availability);
   await cargarDocumentosCandidato();
   pintarDocumentosEdicion();
 }
