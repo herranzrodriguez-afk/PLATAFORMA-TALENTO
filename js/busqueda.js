@@ -136,6 +136,48 @@ function familiasCompletasFiltro(f) {
   return completas;
 }
 
+function puestoDeFiltro(id) {
+  var hallado = null;
+  (catalogo || []).some(function (cat) {
+    return (cat.puestos || []).some(function (puesto) {
+      var hojas = typeof hojasDePuesto === "function" ? hojasDePuesto(puesto) : (puesto.especialidades || []);
+      var dentro = puesto.id === id || hojas.some(function (hoja) { return hoja.id === id; });
+      if (!dentro) return false;
+      hallado = { puesto: puesto, hojas: hojas.map(function (hoja) { return hoja.id; }) };
+      return true;
+    });
+  });
+  return hallado;
+}
+
+function gruposOficioFiltro(f) {
+  var pedidos = (f && f.subcategorias) || [];
+  var grupos = [];
+  var vistos = {};
+  pedidos.forEach(function (id) {
+    var info = puestoDeFiltro(id);
+    var clave = info ? info.puesto.id : id;
+    if (vistos[clave]) return;
+    vistos[clave] = true;
+    var hojas = info ? info.hojas : [id];
+    var elegidas = hojas.filter(function (hojaId) { return pedidos.indexOf(hojaId) !== -1; });
+    if (!elegidas.length) elegidas = [id];
+    var entero = !!(info && hojas.length > 1 && elegidas.length === hojas.length);
+    grupos.push({ ids: elegidas, entero: entero });
+  });
+  return grupos;
+}
+
+function candidatoCubreGrupo(subs, grupo) {
+  return (grupo.ids || []).some(function (id) { return subs.indexOf(id) !== -1; });
+}
+
+function coberturaGrupo(subs, grupo) {
+  if (grupo.entero) return candidatoCubreGrupo(subs, grupo) ? 1 : 0;
+  var aciertos = (grupo.ids || []).filter(function (id) { return subs.indexOf(id) !== -1; }).length;
+  return grupo.ids.length ? aciertos / grupo.ids.length : 0;
+}
+
 function normalizarFiltrosGuardados(f) {
   f = f || {};
   var cats = (f.categorias || []).slice();
@@ -158,13 +200,19 @@ function puntuarCandidato(c, f) {
   var subs = c.subcategories || [];
   var cats = c.categories || [];
   var completas = familiasCompletasFiltro(f);
-  var nOficios = (f.subcategorias || []).length;
-  if (nOficios || completas.length) {
+  var grupos = gruposOficioFiltro(f);
+  if (grupos.length || completas.length) {
     total += 4;
-    var aciertosOficio = (f.subcategorias || []).filter(function (id) { return subs.indexOf(id) !== -1; }).length;
+    var cubiertos = grupos.filter(function (grupo) { return candidatoCubreGrupo(subs, grupo); }).length;
     var aciertosFam = completas.filter(function (id) { return cats.indexOf(id) !== -1; }).length;
-    if (!(aciertosOficio + aciertosFam)) coincide = false;
-    else logrado += 4 * ((aciertosOficio + aciertosFam) / (nOficios + completas.length));
+    if (grupos.length && cubiertos < grupos.length) coincide = false;
+    else if (!grupos.length && !aciertosFam) coincide = false;
+    else {
+      var suma = 0;
+      grupos.forEach(function (grupo) { suma += coberturaGrupo(subs, grupo); });
+      suma += aciertosFam;
+      logrado += 4 * (suma / (grupos.length + completas.length));
+    }
   }
   if (f.provincia || f.municipio) {
     total += 3;
@@ -193,15 +241,19 @@ function puntuarCandidato(c, f) {
     if (!diasOk) coincide = false;
     else logrado += 2 * (diasOk / f.dias.length);
   }
-  if (f.experiencia && f.subcategorias.length) {
+  if (f.experiencia && (f.subcategorias.length || completas.length)) {
     total += 2;
     var expMap = c.experiencia || {};
-    var cumple = f.subcategorias.filter(function (id) {
-      return subs.indexOf(id) !== -1 && experienciaCubre(expMap[id], f.experiencia);
+    var gruposExp = gruposOficioFiltro(f);
+    var cubreExp = gruposExp.filter(function (grupo) {
+      return (grupo.ids || []).some(function (id) {
+        return subs.indexOf(id) !== -1 && experienciaCubre(expMap[id], f.experiencia);
+      });
     }).length;
     var familiaOk = completas.some(function (id) { return cats.indexOf(id) !== -1; });
-    if (!cumple && !familiaOk) coincide = false;
-    else logrado += 2 * (cumple / f.subcategorias.length);
+    if (gruposExp.length && cubreExp < gruposExp.length) coincide = false;
+    else if (!gruposExp.length && !familiaOk) coincide = false;
+    else logrado += 2 * ((cubreExp + (familiaOk ? 1 : 0)) / (gruposExp.length + (completas.length ? 1 : 0) || 1));
   }
   if (f.requisitos.length) {
     total += 2;
@@ -460,7 +512,7 @@ function pintarResultados(lista, activos) {
     if (c.esDemo) foto.appendChild(crearBadgeDemo(true));
     var oficios = document.createElement("div");
     oficios.className = "result-tags";
-    (c.subcategories || []).slice(0, 3).forEach(function (id) {
+    oficiosVisiblesResultado(c).forEach(function (id) {
       var tag = document.createElement("span");
       tag.textContent = typeof nombreSubcategoria === "function" ? nombreSubcategoria(id) : id;
       oficios.appendChild(tag);
@@ -552,6 +604,20 @@ function pintarMapaBusqueda(lista, activos, shouldZoom) {
   if (shouldZoom && bounds.length && typeof map !== "undefined") {
     map.fitBounds(bounds, { padding: [40, 40], maxZoom: 11 });
   }
+}
+
+function oficiosVisiblesResultado(c) {
+  var pedidos = [];
+  try { pedidos = (leerFiltrosBusqueda().subcategorias || []).slice(); } catch (e) { pedidos = []; }
+  var propios = (c.subcategories || []).slice();
+  var orden = [];
+  pedidos.forEach(function (id) {
+    if (propios.indexOf(id) !== -1 && orden.indexOf(id) === -1) orden.push(id);
+  });
+  propios.forEach(function (id) {
+    if (orden.indexOf(id) === -1) orden.push(id);
+  });
+  return orden.slice(0, 4);
 }
 
 function oficiosCubiertosPorFiltro() {

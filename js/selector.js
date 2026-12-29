@@ -353,7 +353,7 @@ function pintarSugerenciasSelector(input, lista, estado, opciones, rootId) {
     var btn = document.createElement("button");
     btn.type = "button";
     if (item.tipo === "categoria") btn.textContent = item.nombre + " · Toda la familia";
-    else if (item.tipo === "puesto") btn.textContent = (item.icono ? item.icono + " " : "") + item.nombre + " · " + item.categoria;
+    else if (item.tipo === "puesto") btn.textContent = item.nombre + " · " + item.categoria;
     else btn.textContent = item.nombre + " · " + item.categoria;
     btn.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
     btn.onclick = function () {
@@ -403,9 +403,8 @@ function pintarEtiquetasSelector(rootId, estado, opciones) {
   });
 }
 
-function columnasSelector() {
-  if (window.matchMedia && window.matchMedia("(min-width: 900px)").matches) return 3;
-  return 2;
+function pintarIconoSelector(destino, id) {
+  destino.innerHTML = typeof iconoCatalogoSvg === "function" ? iconoCatalogoSvg(id) : "";
 }
 
 function pintarTarjetasSelector(rootId, estado, opciones) {
@@ -415,22 +414,17 @@ function pintarTarjetasSelector(rootId, estado, opciones) {
   if (huecos) huecos.textContent = "";
   cont.textContent = "";
   var lista = catalogo || [];
-  var cols = columnasSelector();
   var modo = opciones.modo;
-  for (var indice = 0; indice < lista.length; indice += cols) {
-    var fila = document.createElement("div");
-    fila.className = "cat-row";
-    var abiertasFila = [];
-    for (var columna = 0; columna < cols && indice + columna < lista.length; columna++) {
-      var catFila = lista[indice + columna];
-      fila.appendChild(botonFamiliaSelector(catFila, estado, opciones, rootId));
-      if ((estado.abiertas || []).indexOf(catFila.id) !== -1) abiertasFila.push(catFila);
-    }
-    cont.appendChild(fila);
-    abiertasFila.forEach(function (catAbierta) {
-      cont.appendChild(bloquePuestosSelector(catAbierta, estado, opciones, rootId, modo));
-    });
-  }
+  var rejilla = document.createElement("div");
+  rejilla.className = "cat-grid";
+  lista.forEach(function (cat) {
+    rejilla.appendChild(botonFamiliaSelector(cat, estado, opciones, rootId));
+  });
+  cont.appendChild(rejilla);
+  lista.forEach(function (cat) {
+    if ((estado.abiertas || []).indexOf(cat.id) === -1) return;
+    cont.appendChild(bloquePuestosSelector(cat, estado, opciones, rootId, modo));
+  });
 }
 
 function botonFamiliaSelector(cat, estado, opciones, rootId) {
@@ -443,7 +437,7 @@ function botonFamiliaSelector(cat, estado, opciones, rootId) {
   btn.setAttribute("aria-expanded", abierta ? "true" : "false");
   var icono = document.createElement("span");
   icono.className = "cat-card-icon";
-  icono.textContent = cat.icono || "•";
+  pintarIconoSelector(icono, cat.id);
   var nombre = document.createElement("strong");
   nombre.textContent = cat.nombre;
   btn.appendChild(icono);
@@ -467,23 +461,6 @@ function bloquePuestosSelector(cat, estado, opciones, rootId, modo) {
   bloque.className = "oficio-group";
   var cabeza = document.createElement("div");
   cabeza.className = "oficio-group-head";
-  var toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "oficio-group-toggle";
-  var icono = document.createElement("span");
-  icono.textContent = cat.icono || "•";
-  var nombre = document.createElement("strong");
-  nombre.textContent = cat.nombre;
-  var chevron = document.createElement("span");
-  chevron.className = "oficio-group-chev";
-  chevron.textContent = "Ocultar";
-  toggle.appendChild(icono);
-  toggle.appendChild(nombre);
-  toggle.appendChild(chevron);
-  toggle.onclick = function () {
-    quitarIdLista(estado.abiertas, cat.id);
-    refrescarSelector(rootId, estado, opciones);
-  };
   var toda = document.createElement("button");
   toda.type = "button";
   toda.className = "oficio-chip" + (familiaEntera(estado, cat, modo) ? " is-on" : "");
@@ -492,20 +469,26 @@ function bloquePuestosSelector(cat, estado, opciones, rootId, modo) {
     ponerFamiliaEntera(estado, cat, modo);
     refrescarSelector(rootId, estado, opciones);
   };
-  cabeza.appendChild(toggle);
+  var ocultar = document.createElement("button");
+  ocultar.type = "button";
+  ocultar.className = "oficio-group-chev";
+  ocultar.textContent = "Ocultar puestos";
+  ocultar.onclick = function () {
+    quitarIdLista(estado.abiertas, cat.id);
+    refrescarSelector(rootId, estado, opciones);
+  };
   cabeza.appendChild(toda);
+  cabeza.appendChild(ocultar);
   var grid = document.createElement("div");
   grid.className = "puesto-grid";
   (cat.puestos || []).forEach(function (puesto) {
     grid.appendChild(tarjetaPuestoSelector(cat, puesto, estado, opciones, rootId, modo));
+    if ((estado.puestosAbiertos || []).indexOf(puesto.id) === -1) return;
+    if (!(puesto.especialidades || []).length) return;
+    grid.appendChild(chipsEspecialidadSelector(puesto, estado, opciones, rootId, modo));
   });
   bloque.appendChild(cabeza);
   bloque.appendChild(grid);
-  (cat.puestos || []).forEach(function (puesto) {
-    if ((estado.puestosAbiertos || []).indexOf(puesto.id) === -1) return;
-    if (!(puesto.especialidades || []).length) return;
-    bloque.appendChild(chipsEspecialidadSelector(puesto, estado, opciones, rootId, modo));
-  });
   return bloque;
 }
 
@@ -520,7 +503,7 @@ function tarjetaPuestoSelector(cat, puesto, estado, opciones, rootId, modo) {
   btn.setAttribute("aria-pressed", marcadas.length ? "true" : "false");
   var icono = document.createElement("span");
   icono.className = "puesto-card-icon";
-  icono.textContent = puesto.icono || "•";
+  pintarIconoSelector(icono, puesto.id);
   var nombre = document.createElement("strong");
   nombre.textContent = puesto.nombre;
   var meta = document.createElement("span");
@@ -530,7 +513,7 @@ function tarjetaPuestoSelector(cat, puesto, estado, opciones, rootId, modo) {
       ? (marcadas.length + " de " + hojas.length + " especialidades")
       : (hojas.length + (hojas.length === 1 ? " especialidad" : " especialidades"));
   } else {
-    meta.textContent = marcadas.length ? "Seleccionado" : "Pulsar para elegir";
+    meta.textContent = marcadas.length ? "Seleccionado" : "Elegir puesto";
   }
   btn.appendChild(icono);
   btn.appendChild(nombre);
