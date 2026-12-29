@@ -939,7 +939,8 @@ body {
 .disp-check input{width:18px;height:18px;flex:none}
 .disp-horas,.disp-horas2{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
 .disp-horas[hidden],.disp-horas2[hidden],.idioma-lista[hidden],.idioma-otro[hidden]{display:none !important}
-.disp-horas label,.disp-horas2 label{font-size:12px;font-weight:700;color:#475569;display:grid;gap:4px}
+.disp-horas label:not(.disp-check),.disp-horas2 label:not(.disp-check){font-size:12px;font-weight:700;color:#475569;display:grid;gap:4px}
+.disp-horas .disp-check,.disp-horas2 .disp-check{display:flex;align-items:center;gap:8px}
 .disp-horas input[type="time"],.disp-horas2 input[type="time"]{width:100%;min-height:40px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
 .idioma-caja{display:grid;gap:8px}
 .idioma-toggle{width:100%;text-align:left;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font:inherit;cursor:pointer;min-height:44px}

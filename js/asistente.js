@@ -114,7 +114,7 @@ function plantillaAsistente() {
     + '<div class="register-section-title" style="margin-top:16px;">Información de interés</div>'
     + '<label class="req-check"><input type="checkbox" id="regCarnet"> Dispone de carnet de coche</label>'
     + '<label class="req-check"><input type="checkbox" id="regCoche"> Dispone de coche propio</label>'
-    + '<div class="form-group" style="margin-top:10px;"><label>Idiomas</label><p class="wizard-hint" style="margin-top:0;">Puedes marcar varios, incluidas las lenguas cooficiales.</p><div id="regIdiomas" class="idioma-caja"></div></div>'
+    + '<div class="form-group" style="margin-top:10px;"><label>Idiomas</label><p class="wizard-hint" style="margin-top:0;">Puedes marcar varios. Si no está en la lista, elige Otros.</p><div id="regIdiomas" class="idioma-caja"></div></div>'
     + '<div class="register-form-grid" style="margin-top:10px;">'
     + '<div class="form-group"><label>Disponible desde *</label><input id="regStartDate" type="date"></div>'
     + '<div class="form-group"><label>Disponible hasta *</label><input id="regEndDate" type="date"></div>'
