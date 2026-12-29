@@ -403,6 +403,11 @@ function pintarEtiquetasSelector(rootId, estado, opciones) {
   });
 }
 
+function columnasPuestosSelector() {
+  if (window.matchMedia && window.matchMedia("(min-width: 900px)").matches) return 3;
+  return 2;
+}
+
 function pintarIconoSelector(destino, id) {
   destino.innerHTML = typeof iconoCatalogoSvg === "function" ? iconoCatalogoSvg(id) : "";
 }
@@ -481,12 +486,19 @@ function bloquePuestosSelector(cat, estado, opciones, rootId, modo) {
   cabeza.appendChild(ocultar);
   var grid = document.createElement("div");
   grid.className = "puesto-grid";
-  (cat.puestos || []).forEach(function (puesto) {
-    grid.appendChild(tarjetaPuestoSelector(cat, puesto, estado, opciones, rootId, modo));
-    if ((estado.puestosAbiertos || []).indexOf(puesto.id) === -1) return;
-    if (!(puesto.especialidades || []).length) return;
-    grid.appendChild(chipsEspecialidadSelector(puesto, estado, opciones, rootId, modo));
-  });
+  var puestos = cat.puestos || [];
+  var cols = columnasPuestosSelector();
+  for (var i = 0; i < puestos.length; i += cols) {
+    var fila = puestos.slice(i, i + cols);
+    fila.forEach(function (puesto) {
+      grid.appendChild(tarjetaPuestoSelector(cat, puesto, estado, opciones, rootId, modo));
+    });
+    fila.forEach(function (puesto) {
+      if ((estado.puestosAbiertos || []).indexOf(puesto.id) === -1) return;
+      if (!(puesto.especialidades || []).length) return;
+      grid.appendChild(chipsEspecialidadSelector(puesto, estado, opciones, rootId, modo));
+    });
+  }
   bloque.appendChild(cabeza);
   bloque.appendChild(grid);
   return bloque;
