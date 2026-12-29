@@ -937,12 +937,14 @@ body {
 .disp-franjas .req-check{margin:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:6px 10px}
 .disp-extra{margin-top:8px}
 .disp-horas,.disp-horas2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.disp-horas[hidden],.disp-horas2[hidden],.disp-extra[hidden],.idioma-lista[hidden],.idioma-otro[hidden]{display:none !important}
 .disp-horas label,.disp-horas2 label{font-size:12px;font-weight:700;color:#475569}
 .disp-horas select,.disp-horas2 select,.disp-horas .req-check{grid-column:auto}
 .disp-horas .req-check{grid-column:1/-1}
 .idioma-caja{display:grid;gap:8px}
 .idioma-toggle{width:100%;text-align:left;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font:inherit;cursor:pointer;min-height:44px}
 .idioma-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+.idioma-lista[hidden]{display:none !important}
 .idioma-otro{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
 @media(max-width:700px){.disp-horas,.disp-horas2,.idioma-lista{grid-template-columns:1fr}}
 .doc-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9}
