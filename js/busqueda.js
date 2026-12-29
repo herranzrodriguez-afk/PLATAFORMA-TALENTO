@@ -887,7 +887,8 @@ function aplicarBusquedaGuardada(f) {
     if (exacto) exacto.checked = !!(horario && horario.inicio && horario.fin);
     ["inicio", "fin", "inicio2", "fin2"].forEach(function (k) {
       var campo = card.querySelector('[data-hora="' + k + '"]');
-      if (campo) campo.value = horario && horario[k] ? horario[k] : "";
+      if (typeof ponerSelectorHora === "function") ponerSelectorHora(campo, horario && horario[k] ? horario[k] : "");
+      else if (campo) campo.value = horario && horario[k] ? horario[k] : "";
     });
     var partida = card.querySelector("[data-partida]");
     if (partida) partida.checked = !!(horario && horario.jornada_partida);

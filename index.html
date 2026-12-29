@@ -942,7 +942,9 @@ body {
 .disp-horas[hidden],.disp-horas2[hidden],.idioma-lista[hidden],.idioma-otro[hidden]{display:none !important}
 .disp-horas label:not(.disp-check),.disp-horas2 label:not(.disp-check){font-size:12px;font-weight:700;color:#475569;display:grid;gap:4px}
 .disp-horas .disp-check,.disp-horas2 .disp-check{display:flex;align-items:center;gap:8px}
-.disp-horas input[type="time"],.disp-horas2 input[type="time"]{width:100%;min-height:40px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+.hora24{display:flex;align-items:center;gap:2px;min-width:0}
+.hora24 select{flex:1 1 0;min-width:0;width:auto;min-height:32px;padding:2px 1px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;font-size:12px;background:#fff}
+.hora24-sep{font-weight:800;color:#0f172a;font-size:12px}
 .idioma-caja{display:grid;gap:8px}
 .idioma-toggle{width:100%;text-align:left;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font:inherit;cursor:pointer;min-height:44px}
 .idioma-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
@@ -1684,11 +1686,11 @@ body {
       <div id="singleDayContinuousHours" class="register-form-grid" style="margin-bottom: 0;">
         <div class="form-group">
           <label>Hora Inicio</label>
-          <input type="time" id="editDayInicio" value="09:00">
+          <span data-montar-hora="editDayInicio"></span>
         </div>
         <div class="form-group">
           <label>Hora Fin</label>
-          <input type="time" id="editDayFin" value="17:00">
+          <span data-montar-hora="editDayFin"></span>
         </div>
       </div>
 
@@ -1696,15 +1698,15 @@ body {
         <div class="form-group">
           <label>Turno Mañana (Inicio / Fin)</label>
           <div style="display: flex; gap: 6px;">
-            <input type="time" id="editDayInicioMañana" value="12:00">
-            <input type="time" id="editDayFinMañana" value="16:00">
+            <span data-montar-hora="editDayInicioMañana"></span>
+            <span data-montar-hora="editDayFinMañana"></span>
           </div>
         </div>
         <div class="form-group">
           <label>Turno Tarde (Inicio / Fin)</label>
           <div style="display: flex; gap: 6px;">
-            <input type="time" id="editDayInicioTarde" value="20:00">
-            <input type="time" id="editDayFinTarde" value="00:00">
+            <span data-montar-hora="editDayInicioTarde"></span>
+            <span data-montar-hora="editDayFinTarde"></span>
           </div>
         </div>
       </div>
@@ -2089,16 +2091,17 @@ function initCompanyWeekFilter() {
 
     card.innerHTML = `
       <h4>${dia}</h4>
-      <input type="time" class="inicio" title="Hora de inicio">
-      <input type="time" class="fin" title="Hora de fin">
+      ${htmlSelectorHora('class="inicio"')}
+      ${htmlSelectorHora('class="fin"')}
       <label><input type="checkbox" class="partida"> Jornada partida</label>
       <div class="tarde hidden">
-        <input type="time" class="inicio2" title="Inicio tarde">
-        <input type="time" class="fin2" title="Fin tarde">
+        ${htmlSelectorHora('class="inicio2"')}
+        ${htmlSelectorHora('class="fin2"')}
       </div>
     `;
 
     weekContainer.appendChild(card);
+    if (typeof enlazarSelectoresHora === "function") enlazarSelectoresHora(card);
 
     const partida = card.querySelector(".partida");
     const tarde = card.querySelector(".tarde");
@@ -2194,14 +2197,14 @@ function buildRegisterWeekGrid() {
     card.className = "reg-day-card";
     card.innerHTML = `
       <h5>${dia}</h5>
-      <input type="time" class="reg-inicio" title="Hora inicio">
-      <input type="time" class="reg-fin" title="Hora fin">
+      ${htmlSelectorHora('class="reg-inicio"')}
+      ${htmlSelectorHora('class="reg-fin"')}
       <label style="font-size: 10px; margin-top: 4px; cursor: pointer;">
         <input type="checkbox" class="reg-partida"> J. Partida
       </label>
       <div class="reg-tarde hidden" style="margin-top: 4px;">
-        <input type="time" class="reg-inicio2" title="Inicio tarde">
-        <input type="time" class="reg-fin2" title="Fin tarde">
+        ${htmlSelectorHora('class="reg-inicio2"')}
+        ${htmlSelectorHora('class="reg-fin2"')}
       </div>
     `;
 
@@ -2212,6 +2215,7 @@ function buildRegisterWeekGrid() {
     });
 
     container.appendChild(card);
+    if (typeof enlazarSelectoresHora === "function") enlazarSelectoresHora(card);
   });
 }
 
@@ -2461,7 +2465,7 @@ function buildDynamicCalendarGrid(cand) {
 
     let tagHtml = "";
     if (status === "available") {
-      tagHtml = `<span class="cal-tag cal-tag-green">${inicio || '09:00'}-${fin || '17:00'}</span>`;
+      tagHtml = `<span class="cal-tag cal-tag-green">${(typeof textoHora24 === "function" ? textoHora24(inicio) : inicio) || "09:00"}-${(typeof textoHora24 === "function" ? textoHora24(fin) : fin) || "17:00"}</span>`;
     } else if (status === "partida") {
       tagHtml = `<span class="cal-tag cal-tag-purple">Partida</span>`;
     } else {
@@ -2486,13 +2490,13 @@ function openEditSingleDayModal(dateStr, dayName, dayNum, currentStatus, inicio,
   document.getElementById("editSingleDayTitle").innerText = `Editar Disponibilidad: ${dayName} ${dayNum} de ${mesesNombres[currentCalMonth]}`;
   
   document.getElementById("editDayStatus").value = currentStatus;
-  document.getElementById("editDayInicio").value = inicio || "09:00";
-  document.getElementById("editDayFin").value = fin || "17:00";
-
-  document.getElementById("editDayInicioMañana").value = inicio || "12:00";
-  document.getElementById("editDayFinMañana").value = fin || "16:00";
-  document.getElementById("editDayInicioTarde").value = inicio2 || "20:00";
-  document.getElementById("editDayFinTarde").value = fin2 || "00:00";
+  if (typeof montarSelectoresHora === "function") montarSelectoresHora();
+  ponerSelectorHora(document.getElementById("editDayInicio"), inicio || "09:00");
+  ponerSelectorHora(document.getElementById("editDayFin"), fin || "17:00");
+  ponerSelectorHora(document.getElementById("editDayInicioMañana"), inicio || "12:00");
+  ponerSelectorHora(document.getElementById("editDayFinMañana"), fin || "16:00");
+  ponerSelectorHora(document.getElementById("editDayInicioTarde"), inicio2 || "20:00");
+  ponerSelectorHora(document.getElementById("editDayFinTarde"), fin2 || "00:00");
 
   toggleSingleDayHoursInputs(currentStatus);
   document.getElementById("editSingleDayModal").style.display = "flex";

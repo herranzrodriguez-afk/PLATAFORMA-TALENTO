@@ -142,6 +142,93 @@ function diaTieneAlgo(dia) {
   return !!(dia && ((dia.franjas && dia.franjas.length) || dia.todo_el_dia));
 }
 
+function dosDigitos(n) {
+  return (n < 10 ? "0" : "") + n;
+}
+
+function textoHora24(valor) {
+  if (!valor) return "";
+  var m = String(valor).match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return "";
+  var h = parseInt(m[1], 10);
+  var min = parseInt(m[2], 10);
+  if (isNaN(h) || isNaN(min) || h > 23 || min > 59) return "";
+  return dosDigitos(h) + ":" + dosDigitos(min);
+}
+
+function htmlSelectorHora(atributos) {
+  var horas = '<option value="">--</option>';
+  for (var h = 0; h < 24; h++) horas += '<option value="' + dosDigitos(h) + '">' + dosDigitos(h) + "</option>";
+  return '<span class="hora24">'
+    + '<input type="hidden" ' + (atributos || "") + ' value="">'
+    + '<select data-hora-parte="h" aria-label="Hora">' + horas + "</select>"
+    + '<span class="hora24-sep">:</span>'
+    + '<select data-hora-parte="m" aria-label="Minutos"><option value="">--</option><option value="00">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select>'
+    + "</span>";
+}
+
+function asegurarMinutoHora(select, minuto) {
+  if (!select || !minuto || select.querySelector('option[value="' + minuto + '"]')) return;
+  var opt = document.createElement("option");
+  opt.value = minuto;
+  opt.textContent = minuto;
+  var puesto = false;
+  Array.prototype.forEach.call(select.options, function (actual) {
+    if (!puesto && actual.value && actual.value > minuto) {
+      select.insertBefore(opt, actual);
+      puesto = true;
+    }
+  });
+  if (!puesto) select.appendChild(opt);
+}
+
+function ponerSelectorHora(campo, valor) {
+  if (!campo) return;
+  var txt = textoHora24(valor);
+  campo.value = txt;
+  var caja = campo.closest ? campo.closest(".hora24") : null;
+  if (!caja) return;
+  var hora = caja.querySelector('[data-hora-parte="h"]');
+  var minuto = caja.querySelector('[data-hora-parte="m"]');
+  if (!txt) {
+    if (hora) hora.value = "";
+    if (minuto) minuto.value = "";
+    return;
+  }
+  if (hora) hora.value = txt.slice(0, 2);
+  if (minuto) {
+    asegurarMinutoHora(minuto, txt.slice(3, 5));
+    minuto.value = txt.slice(3, 5);
+  }
+}
+
+function sincronizarSelectorHora(caja) {
+  if (!caja) return;
+  var campo = caja.querySelector('input[type="hidden"]');
+  var hora = caja.querySelector('[data-hora-parte="h"]');
+  var minuto = caja.querySelector('[data-hora-parte="m"]');
+  if (!campo || !hora || !minuto) return;
+  campo.value = hora.value && minuto.value ? hora.value + ":" + minuto.value : "";
+}
+
+function enlazarSelectoresHora(raiz) {
+  (raiz || document).querySelectorAll(".hora24").forEach(function (caja) {
+    if (caja.dataset.wired === "1") return;
+    caja.dataset.wired = "1";
+    caja.addEventListener("change", function () { sincronizarSelectorHora(caja); });
+  });
+}
+
+function montarSelectoresHora() {
+  document.querySelectorAll("[data-montar-hora]").forEach(function (hueco) {
+    if (hueco.dataset.listo === "1") return;
+    var id = hueco.getAttribute("data-montar-hora");
+    hueco.innerHTML = htmlSelectorHora(id ? 'id="' + id + '"' : "");
+    hueco.dataset.listo = "1";
+  });
+  enlazarSelectoresHora(document);
+}
+
 function opcionesHora(seleccion) {
   var html = '<option value="">Hora</option>';
   for (var h = 0; h < 24; h++) {
@@ -164,12 +251,12 @@ function htmlDisponibilidad(prefijo, opciones) {
     });
     html += '<label class="disp-check"><input type="checkbox" data-exacto> ¿Definir un horario?</label>';
     html += '<div class="disp-horas" hidden>';
-    html += '<label>Inicio <input type="time" data-hora="inicio"></label>';
-    html += '<label>Final <input type="time" data-hora="fin"></label>';
+    html += "<label>Inicio " + htmlSelectorHora('data-hora="inicio"') + "</label>";
+    html += "<label>Final " + htmlSelectorHora('data-hora="fin"') + "</label>";
     html += '<label class="disp-check"><input type="checkbox" data-partida> Jornada partida</label>';
     html += '<div class="disp-horas2" hidden>';
-    html += '<label>Inicio 2 <input type="time" data-hora="inicio2"></label>';
-    html += '<label>Final 2 <input type="time" data-hora="fin2"></label>';
+    html += "<label>Inicio 2 " + htmlSelectorHora('data-hora="inicio2"') + "</label>";
+    html += "<label>Final 2 " + htmlSelectorHora('data-hora="fin2"') + "</label>";
     html += "</div></div>";
     html += "</div>";
   });
@@ -196,6 +283,7 @@ function enlazarDisponibilidad(prefijo) {
   var caja = document.getElementById(prefijo + "Disp");
   if (!caja || caja.dataset.wired === "1") return;
   caja.dataset.wired = "1";
+  enlazarSelectoresHora(caja);
   caja.addEventListener("change", function (ev) {
     var card = ev.target.closest(".disp-dia");
     if (!card) return;
@@ -229,8 +317,7 @@ function pintarDisponibilidad(prefijo, valor, calendario) {
     var exacto = card.querySelector("[data-exacto]");
     if (exacto) exacto.checked = !!dia.horario_exacto;
     ["inicio", "fin", "inicio2", "fin2"].forEach(function (k) {
-      var campo = card.querySelector('[data-hora="' + k + '"]');
-      if (campo) campo.value = dia[k] || "";
+      ponerSelectorHora(card.querySelector('[data-hora="' + k + '"]'), dia[k] || "");
     });
     var partida = card.querySelector("[data-partida]");
     if (partida) partida.checked = !!dia.jornada_partida;
@@ -317,8 +404,8 @@ function textoDisponibilidad(valor, calendario) {
     }).join(", ");
     var txt = d.corto + (fr ? " " + fr : "");
     if (dia.horario_exacto && dia.inicio && dia.fin) {
-      txt += " " + dia.inicio + "–" + dia.fin;
-      if (dia.jornada_partida && dia.inicio2 && dia.fin2) txt += " y " + dia.inicio2 + "–" + dia.fin2;
+      txt += " " + textoHora24(dia.inicio) + "–" + textoHora24(dia.fin);
+      if (dia.jornada_partida && dia.inicio2 && dia.fin2) txt += " y " + textoHora24(dia.inicio2) + "–" + textoHora24(dia.fin2);
     }
     partes.push(txt);
   });
@@ -515,3 +602,5 @@ async function abrirCvDesbloqueado(candidatoId) {
   if (url) window.open(url, "_blank", "noopener");
   else alert("No se ha podido abrir el currículum.");
 }
+
+montarSelectoresHora();
