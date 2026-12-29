@@ -715,8 +715,16 @@ function aplicarFiltrosDesdeUrl() {
     filtrosElegidos.abiertas = [categoria];
   }
   if (oficio) {
-    filtrosElegidos.subcategorias = [oficio];
-    var cat = typeof categoriaDeSubcategoria === "function" ? categoriaDeSubcategoria(oficio) : null;
+    var puestoUrl = typeof puestoPorId === "function" ? puestoPorId(oficio) : null;
+    if (puestoUrl && (puestoUrl.puesto.especialidades || []).length) {
+      filtrosElegidos.subcategorias = puestoUrl.puesto.especialidades.map(function (esp) { return esp.id; });
+      filtrosElegidos.puestosAbiertos = [puestoUrl.puesto.id];
+    } else {
+      filtrosElegidos.subcategorias = [oficio];
+      var fichaUrl = typeof fichaOficio === "function" ? fichaOficio(oficio) : null;
+      if (fichaUrl && fichaUrl.puesto) filtrosElegidos.puestosAbiertos = [fichaUrl.puesto.id];
+    }
+    var cat = typeof categoriaDeSubcategoria === "function" ? categoriaDeSubcategoria(filtrosElegidos.subcategorias[0] || oficio) : null;
     if (cat) {
       if (filtrosElegidos.categorias.indexOf(cat.id) === -1) filtrosElegidos.categorias.push(cat.id);
       if (filtrosElegidos.abiertas.indexOf(cat.id) === -1) filtrosElegidos.abiertas.push(cat.id);
@@ -856,6 +864,13 @@ function aplicarBusquedaGuardada(f) {
     if (cat) abiertas[cat.id] = true;
   });
   filtrosElegidos.abiertas = Object.keys(abiertas);
+  filtrosElegidos.puestosAbiertos = [];
+  normal.subcategorias.forEach(function (id) {
+    var ficha = typeof fichaOficio === "function" ? fichaOficio(id) : null;
+    if (ficha && ficha.puesto && (ficha.puesto.especialidades || []).length && filtrosElegidos.puestosAbiertos.indexOf(ficha.puesto.id) === -1) {
+      filtrosElegidos.puestosAbiertos.push(ficha.puesto.id);
+    }
+  });
   function set(id, valor) {
     var el = document.getElementById(id);
     if (el) el.value = valor || "";

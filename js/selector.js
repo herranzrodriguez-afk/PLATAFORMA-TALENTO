@@ -1,10 +1,11 @@
-// Selector de familias y oficios, compartido por el buscador, el alta y la edición.
+// Selector visual de familias, puestos y especialidades.
 // Lo elegido se guarda igual que antes: categorias[] y, según la pantalla,
 // subcategorias[] (búsqueda) u oficios{} (perfil).
 
 function asegurarEstadoSelector(estado) {
   if (!estado.categorias) estado.categorias = [];
   if (!estado.abiertas) estado.abiertas = [];
+  if (!estado.puestosAbiertos) estado.puestosAbiertos = [];
   if (!estado.oficios && !estado.subcategorias) estado.subcategorias = [];
   return estado;
 }
@@ -19,6 +20,33 @@ function categoriaDeSubcategoria(id) {
   return encontrada;
 }
 
+function puestoPorId(id) {
+  var hallado = null;
+  (catalogo || []).some(function (cat) {
+    return (cat.puestos || []).some(function (puesto) {
+      if (puesto.id !== id) return false;
+      hallado = { categoria: cat, puesto: puesto };
+      return true;
+    });
+  });
+  return hallado;
+}
+
+function puestoDeHoja(id) {
+  if (typeof fichaOficio === "function") {
+    var ficha = fichaOficio(id);
+    if (ficha) return ficha;
+  }
+  var cat = categoriaDeSubcategoria(id);
+  return cat ? { categoria: cat, puesto: null, especialidad: null, hojaId: id } : null;
+}
+
+function hojasDePuestoSelector(puesto) {
+  if (typeof hojasDePuesto === "function") return hojasDePuesto(puesto);
+  if ((puesto.especialidades || []).length) return puesto.especialidades;
+  return [{ id: puesto.id, nombre: puesto.nombre, alias: puesto.alias || "", requisitos: puesto.requisitos || [] }];
+}
+
 function oficiosMarcados(estado, cat) {
   var ids = [];
   (cat.subcategorias || []).forEach(function (sub) {
@@ -31,6 +59,12 @@ function oficiosMarcados(estado, cat) {
   return ids;
 }
 
+function hojasMarcadasPuesto(estado, puesto) {
+  return hojasDePuestoSelector(puesto).filter(function (hoja) {
+    return oficioEstaMarcado(estado, hoja.id);
+  }).map(function (hoja) { return hoja.id; });
+}
+
 function familiaEntera(estado, cat, modo) {
   if ((estado.categorias || []).indexOf(cat.id) === -1) return false;
   var subs = cat.subcategorias || [];
@@ -38,6 +72,15 @@ function familiaEntera(estado, cat, modo) {
     return subs.length > 0 && subs.every(function (sub) { return estado.oficios && estado.oficios[sub.id]; });
   }
   return oficiosMarcados(estado, cat).length === 0;
+}
+
+function puestoEntero(estado, puesto, modo) {
+  var hojas = hojasDePuestoSelector(puesto);
+  if (!hojas.length) return false;
+  if (modo === "perfil") {
+    return hojas.every(function (hoja) { return estado.oficios && estado.oficios[hoja.id]; });
+  }
+  return hojas.every(function (hoja) { return oficioEstaMarcado(estado, hoja.id); });
 }
 
 function ponerIdLista(lista, id) {
@@ -85,6 +128,15 @@ function alternarOficioSeleccionado(estado, subId, modo) {
   else ponerOficioSeleccionado(estado, subId);
 }
 
+function ponerPuestoEntero(estado, puesto, modo) {
+  var hojas = hojasDePuestoSelector(puesto);
+  if (puestoEntero(estado, puesto, modo) || (modo !== "perfil" && hojasMarcadasPuesto(estado, puesto).length === hojas.length && hojas.length)) {
+    hojas.forEach(function (hoja) { quitarOficioSeleccionado(estado, hoja.id); });
+    return;
+  }
+  hojas.forEach(function (hoja) { ponerOficioSeleccionado(estado, hoja.id); });
+}
+
 function ponerFamiliaEntera(estado, cat, modo) {
   if (modo === "perfil") {
     if (familiaEntera(estado, cat, "perfil")) {
@@ -105,6 +157,12 @@ function ponerFamiliaEntera(estado, cat, modo) {
   ponerIdLista(estado.categorias, cat.id);
 }
 
+function nombreEtiquetaOficio(id) {
+  if (typeof nombreVisibleOficio === "function") return nombreVisibleOficio(id);
+  if (typeof nombreSubcategoria === "function") return nombreSubcategoria(id);
+  return id;
+}
+
 function etiquetasSeleccion(estado, modo) {
   var tags = [];
   (catalogo || []).forEach(function (cat) {
@@ -118,13 +176,28 @@ function etiquetasSeleccion(estado, modo) {
       tags.push({ tipo: "familia", id: cat.id, nombre: cat.nombre, detalle: "Toda la familia" });
       return;
     }
-    oficios.forEach(function (id) {
-      tags.push({
-        tipo: "oficio",
-        id: id,
-        nombre: typeof nombreSubcategoria === "function" ? nombreSubcategoria(id) : id,
-        detalle: cat.nombre,
-        categoriaId: cat.id
+    (cat.puestos || []).forEach(function (puesto) {
+      var hojas = hojasDePuestoSelector(puesto);
+      var marcadas = hojasMarcadasPuesto(estado, puesto);
+      if (!marcadas.length) return;
+      if (hojas.length > 1 && marcadas.length === hojas.length) {
+        tags.push({
+          tipo: "puesto",
+          id: puesto.id,
+          nombre: puesto.nombre,
+          detalle: "Todas · " + cat.nombre,
+          categoriaId: cat.id
+        });
+        return;
+      }
+      marcadas.forEach(function (id) {
+        tags.push({
+          tipo: "oficio",
+          id: id,
+          nombre: nombreEtiquetaOficio(id),
+          detalle: cat.nombre,
+          categoriaId: cat.id
+        });
       });
     });
     if (modo === "perfil" && enFamilia && !oficios.length) {
@@ -150,6 +223,15 @@ function quitarEtiquetaSeleccion(estado, tag) {
     quitarIdLista(estado.categorias, tag.id);
     return;
   }
+  if (tag.tipo === "puesto") {
+    var info = puestoPorId(tag.id);
+    if (info) {
+      hojasDePuestoSelector(info.puesto).forEach(function (hoja) {
+        quitarOficioSeleccionado(estado, hoja.id);
+      });
+    }
+    return;
+  }
   quitarOficioSeleccionado(estado, tag.id);
 }
 
@@ -166,10 +248,26 @@ function elegirItemCatalogo(estado, item, modo) {
     ponerIdLista(estado.abiertas, cat.id);
     return;
   }
-  var catOficio = categoriaDeSubcategoria(item.id);
-  if (catOficio && modo !== "perfil" && familiaEntera(estado, catOficio, modo)) {
-    ponerOficioSeleccionado(estado, item.id);
+  if (item.tipo === "puesto") {
+    var info = puestoPorId(item.id);
+    if (!info) return;
+    ponerIdLista(estado.abiertas, info.categoria.id);
+    if ((info.puesto.especialidades || []).length) {
+      ponerIdLista(estado.puestosAbiertos, info.puesto.id);
+      if (!puestoEntero(estado, info.puesto, modo)) ponerPuestoEntero(estado, info.puesto, modo);
+    } else if (!oficioEstaMarcado(estado, info.puesto.id)) {
+      ponerOficioSeleccionado(estado, info.puesto.id);
+    }
     return;
+  }
+  var ficha = puestoDeHoja(item.id);
+  if (ficha && ficha.categoria) {
+    ponerIdLista(estado.abiertas, ficha.categoria.id);
+    if (ficha.puesto) ponerIdLista(estado.puestosAbiertos, ficha.puesto.id);
+    if (modo !== "perfil" && familiaEntera(estado, ficha.categoria, modo)) {
+      ponerOficioSeleccionado(estado, item.id);
+      return;
+    }
   }
   if (!oficioEstaMarcado(estado, item.id)) ponerOficioSeleccionado(estado, item.id);
 }
@@ -192,9 +290,9 @@ function pintarSelectorOficios(rootId, estado, opciones) {
     input.type = "search";
     input.autocomplete = "off";
     input.enterKeyHint = "search";
-    input.placeholder = opciones.placeholder || "Escribe un oficio, por ejemplo cocinero italiano";
+    input.placeholder = opciones.placeholder || "Escribe un puesto o una especialidad, por ejemplo camarero de sala";
     input.className = "selector-input";
-    input.setAttribute("aria-label", opciones.aria || "Buscar oficio");
+    input.setAttribute("aria-label", opciones.aria || "Buscar puesto o especialidad");
     var sugerencias = document.createElement("div");
     sugerencias.className = "sugerencias";
     sugerencias.hidden = true;
@@ -203,7 +301,7 @@ function pintarSelectorOficios(rootId, estado, opciones) {
     buscador.appendChild(sugerencias);
     var pista = document.createElement("p");
     pista.className = "wizard-hint";
-    pista.textContent = "Escribe un oficio para añadirlo, o abre una familia para ver los suyos aparte.";
+    pista.textContent = "Abre una familia, elige un puesto y, si tiene especialidades, marca las que encajen. También puedes escribir para encontrarlas.";
     var tags = document.createElement("div");
     tags.className = "sel-tags";
     tags.id = rootId + "Tags";
@@ -254,9 +352,9 @@ function pintarSugerenciasSelector(input, lista, estado, opciones, rootId) {
   items.forEach(function (item) {
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = item.tipo === "categoria"
-      ? (item.nombre + " · Toda la familia")
-      : (item.nombre + " · " + item.categoria);
+    if (item.tipo === "categoria") btn.textContent = item.nombre + " · Toda la familia";
+    else if (item.tipo === "puesto") btn.textContent = (item.icono ? item.icono + " " : "") + item.nombre + " · " + item.categoria;
+    else btn.textContent = item.nombre + " · " + item.categoria;
     btn.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
     btn.onclick = function () {
       elegirItemCatalogo(estado, item, opciones.modo);
@@ -277,7 +375,7 @@ function pintarEtiquetasSelector(rootId, estado, opciones) {
   if (!tags.length) return;
   var titulo = document.createElement("p");
   titulo.className = "sel-tags-label";
-  titulo.textContent = "Seleccionado";
+  titulo.textContent = "Seleccionado · " + tags.length;
   cont.appendChild(titulo);
   tags.forEach(function (tag) {
     var pieza = document.createElement("span");
@@ -330,14 +428,15 @@ function pintarTarjetasSelector(rootId, estado, opciones) {
     }
     cont.appendChild(fila);
     abiertasFila.forEach(function (catAbierta) {
-      cont.appendChild(bloqueOficiosSelector(catAbierta, estado, opciones, rootId, modo));
+      cont.appendChild(bloquePuestosSelector(catAbierta, estado, opciones, rootId, modo));
     });
   }
 }
 
 function botonFamiliaSelector(cat, estado, opciones, rootId) {
   var abierta = (estado.abiertas || []).indexOf(cat.id) !== -1;
-  var tiene = (estado.categorias || []).indexOf(cat.id) !== -1 || oficiosMarcados(estado, cat).length > 0;
+  var n = oficiosMarcados(estado, cat).length;
+  var tiene = (estado.categorias || []).indexOf(cat.id) !== -1 || n > 0;
   var btn = document.createElement("button");
   btn.type = "button";
   btn.className = "cat-card" + (abierta ? " is-open" : "") + (tiene ? " has-sel" : "");
@@ -352,7 +451,7 @@ function botonFamiliaSelector(cat, estado, opciones, rootId) {
   if (tiene) {
     var marca = document.createElement("span");
     marca.className = "cat-card-check";
-    marca.textContent = "✓";
+    marca.textContent = n ? String(n) : "✓";
     btn.appendChild(marca);
   }
   btn.onclick = function () {
@@ -363,7 +462,7 @@ function botonFamiliaSelector(cat, estado, opciones, rootId) {
   return btn;
 }
 
-function bloqueOficiosSelector(cat, estado, opciones, rootId, modo) {
+function bloquePuestosSelector(cat, estado, opciones, rootId, modo) {
   var bloque = document.createElement("section");
   bloque.className = "oficio-group";
   var cabeza = document.createElement("div");
@@ -395,21 +494,88 @@ function bloqueOficiosSelector(cat, estado, opciones, rootId, modo) {
   };
   cabeza.appendChild(toggle);
   cabeza.appendChild(toda);
+  var grid = document.createElement("div");
+  grid.className = "puesto-grid";
+  (cat.puestos || []).forEach(function (puesto) {
+    grid.appendChild(tarjetaPuestoSelector(cat, puesto, estado, opciones, rootId, modo));
+  });
+  bloque.appendChild(cabeza);
+  bloque.appendChild(grid);
+  (cat.puestos || []).forEach(function (puesto) {
+    if ((estado.puestosAbiertos || []).indexOf(puesto.id) === -1) return;
+    if (!(puesto.especialidades || []).length) return;
+    bloque.appendChild(chipsEspecialidadSelector(puesto, estado, opciones, rootId, modo));
+  });
+  return bloque;
+}
+
+function tarjetaPuestoSelector(cat, puesto, estado, opciones, rootId, modo) {
+  var hojas = hojasDePuestoSelector(puesto);
+  var marcadas = hojasMarcadasPuesto(estado, puesto);
+  var conEsp = (puesto.especialidades || []).length > 0;
+  var abierto = (estado.puestosAbiertos || []).indexOf(puesto.id) !== -1;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "puesto-card" + (marcadas.length ? " is-on" : "") + (abierto ? " is-open" : "");
+  btn.setAttribute("aria-pressed", marcadas.length ? "true" : "false");
+  var icono = document.createElement("span");
+  icono.className = "puesto-card-icon";
+  icono.textContent = puesto.icono || "•";
+  var nombre = document.createElement("strong");
+  nombre.textContent = puesto.nombre;
+  var meta = document.createElement("span");
+  meta.className = "puesto-card-meta";
+  if (conEsp) {
+    meta.textContent = marcadas.length
+      ? (marcadas.length + " de " + hojas.length + " especialidades")
+      : (hojas.length + (hojas.length === 1 ? " especialidad" : " especialidades"));
+  } else {
+    meta.textContent = marcadas.length ? "Seleccionado" : "Pulsar para elegir";
+  }
+  btn.appendChild(icono);
+  btn.appendChild(nombre);
+  btn.appendChild(meta);
+  btn.onclick = function () {
+    if (conEsp) {
+      if (abierto) quitarIdLista(estado.puestosAbiertos, puesto.id);
+      else ponerIdLista(estado.puestosAbiertos, puesto.id);
+    } else {
+      alternarOficioSeleccionado(estado, puesto.id, modo);
+    }
+    refrescarSelector(rootId, estado, opciones);
+  };
+  return btn;
+}
+
+function chipsEspecialidadSelector(puesto, estado, opciones, rootId, modo) {
+  var caja = document.createElement("div");
+  caja.className = "puesto-especialidades";
+  var titulo = document.createElement("p");
+  titulo.className = "puesto-especialidades-titulo";
+  titulo.textContent = puesto.nombre;
+  caja.appendChild(titulo);
   var chips = document.createElement("div");
   chips.className = "chip-list";
-  (cat.subcategorias || []).forEach(function (sub) {
+  var todas = document.createElement("button");
+  todas.type = "button";
+  todas.className = "oficio-chip" + (puestoEntero(estado, puesto, modo) ? " is-on" : "");
+  todas.textContent = "Todas";
+  todas.onclick = function () {
+    ponerPuestoEntero(estado, puesto, modo);
+    refrescarSelector(rootId, estado, opciones);
+  };
+  chips.appendChild(todas);
+  (puesto.especialidades || []).forEach(function (esp) {
     var chip = document.createElement("button");
     chip.type = "button";
-    chip.className = "oficio-chip" + (oficioEstaMarcado(estado, sub.id) ? " is-on" : "");
-    chip.textContent = sub.nombre;
+    chip.className = "oficio-chip" + (oficioEstaMarcado(estado, esp.id) ? " is-on" : "");
+    chip.textContent = esp.nombre;
     chip.onclick = function () {
-      alternarOficioSeleccionado(estado, sub.id, modo);
+      alternarOficioSeleccionado(estado, esp.id, modo);
       refrescarSelector(rootId, estado, opciones);
     };
     chips.appendChild(chip);
   });
-  bloque.appendChild(cabeza);
-  bloque.appendChild(chips);
-  return bloque;
+  caja.appendChild(chips);
+  return caja;
 }
-

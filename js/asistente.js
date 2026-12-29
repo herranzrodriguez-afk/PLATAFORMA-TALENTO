@@ -462,7 +462,7 @@ function pintarExperienciaOficio(contenedorId, estado) {
     var bloque = document.createElement("div");
     bloque.className = "exp-block";
     var h = document.createElement("strong");
-    h.textContent = sub ? sub.nombre : id;
+    h.textContent = typeof nombreVisibleOficio === "function" ? nombreVisibleOficio(id) : (sub ? sub.nombre : id);
     bloque.appendChild(h);
     if (catPadre) {
       var familia = document.createElement("span");
@@ -630,6 +630,13 @@ function cargarEditorOficios(cand) {
   });
   (cand && cand.subcategories || []).forEach(function (id) { asegurarOficio(borradorEdicion.oficios, id); });
   borradorEdicion.abiertas = (borradorEdicion.categorias || []).slice();
+  borradorEdicion.puestosAbiertos = [];
+  Object.keys(borradorEdicion.oficios || {}).forEach(function (id) {
+    var ficha = typeof fichaOficio === "function" ? fichaOficio(id) : null;
+    if (ficha && ficha.puesto && (ficha.puesto.especialidades || []).length && borradorEdicion.puestosAbiertos.indexOf(ficha.puesto.id) === -1) {
+      borradorEdicion.puestosAbiertos.push(ficha.puesto.id);
+    }
+  });
   borradorEdicion.radio = (cand && cand.radio) ? cand.radio.slice() : [];
   borradorEdicion.carnet = !!(cand && cand.carnetConducir);
   borradorEdicion.coche = !!(cand && cand.cochePropio);

@@ -1,7 +1,7 @@
 // Acceso con Supabase Auth (correo + contraseña).
 // SUPABASE_KEY es la clave PUBLICABLE. Nunca pongas aquí la clave secret / service_role.
-// El catálogo oficial está en las tablas categorias y subcategorias.
-// CATALOGO_RESPALDO solo se usa si esas tablas todavía no se han aplicado.
+// El catálogo oficial está en categorias, puestos y subcategorias.
+// Si la base todavía no tiene el nivel puesto, se usa CATALOGO_RESPALDO.
 
 var SUPABASE_URL = "https://aqkulibjdabcvsdtbwsi.supabase.co";
 var SUPABASE_KEY = "sb_publishable_Duk97cF1rT_bes6d0nG81Q_mYb4Uoiz";
@@ -33,16 +33,9 @@ var editPhotoFile = null;
 var editGalleryItems = [];
 var catalogo = [];
 
-var catalogo = (typeof CATALOGO_RESPALDO !== "undefined" ? CATALOGO_RESPALDO : []).map(function (cat) {
-  return {
-    id: cat.id,
-    nombre: cat.nombre,
-    icono: cat.icono || "",
-    subcategorias: (cat.subcategorias || []).map(function (sub) {
-      return { id: sub.id, nombre: sub.nombre, alias: sub.alias || "", requisitos: (sub.requisitos || []).slice() };
-    })
-  };
-});
+var catalogo = (typeof normalizarCatalogo === "function")
+  ? normalizarCatalogo(typeof CATALOGO_RESPALDO !== "undefined" ? CATALOGO_RESPALDO : [])
+  : (typeof CATALOGO_RESPALDO !== "undefined" ? CATALOGO_RESPALDO : []);
 var requisitosCatalogo = (typeof REQUISITOS_RESPALDO !== "undefined") ? REQUISITOS_RESPALDO.slice() : [];
 var candidatosPublicos = [];
 
@@ -138,6 +131,10 @@ function nombreCategoria(id) {
 
 function nombreSubcategoria(id) {
   if (!id) return "";
+  if (typeof nombreVisibleOficio === "function") {
+    var visible = nombreVisibleOficio(id);
+    if (visible && visible !== id) return visible;
+  }
   for (var i = 0; i < catalogo.length; i++) {
     var subs = catalogo[i].subcategorias || [];
     for (var j = 0; j < subs.length; j++) {
@@ -243,6 +240,40 @@ function marcarCategoriasEdicion(cand) {
   });
 }
 
+function usarCatalogoRespaldo() {
+  catalogo = (typeof normalizarCatalogo === "function")
+    ? normalizarCatalogo(typeof CATALOGO_RESPALDO !== "undefined" ? CATALOGO_RESPALDO : [])
+    : (typeof CATALOGO_RESPALDO !== "undefined" ? CATALOGO_RESPALDO : []);
+}
+
+function catalogoDesdeTablas(cats, puestos, subs, porSub) {
+  var porPuesto = {};
+  (subs || []).forEach(function (s) {
+    if (!s.puesto_id || s.id === "friegaplatos" || s.id === "camarera_pisos") return;
+    if (!porPuesto[s.puesto_id]) porPuesto[s.puesto_id] = [];
+    porPuesto[s.puesto_id].push(s);
+  });
+  var lista = (cats || []).map(function (cat) {
+    var puestosCat = (puestos || []).filter(function (p) { return p.categoria_id === cat.id; }).map(function (p) {
+      var hojas = porPuesto[p.id] || [];
+      var especialidades = hojas.filter(function (s) { return s.id !== p.id; }).map(function (s) {
+        return { id: s.id, nombre: s.nombre, alias: s.alias || "", requisitos: porSub[s.id] || [] };
+      });
+      var hojaPropia = hojas.filter(function (s) { return s.id === p.id; })[0];
+      return {
+        id: p.id,
+        nombre: p.nombre,
+        icono: p.icono || "",
+        alias: p.alias || "",
+        especialidades: especialidades,
+        requisitos: hojaPropia ? (porSub[hojaPropia.id] || []) : []
+      };
+    });
+    return { id: cat.id, nombre: cat.nombre, icono: cat.icono || "", puestos: puestosCat };
+  });
+  return typeof normalizarCatalogo === "function" ? normalizarCatalogo(lista) : lista;
+}
+
 async function cargarCatalogo() {
   if (!supabaseClient) return;
   var catsRes = await supabaseClient.from("categorias").select("id, nombre, orden, icono").eq("activa", true).order("orden");
@@ -250,12 +281,15 @@ async function cargarCatalogo() {
     console.warn("Catálogo no disponible:", catsRes.error.message);
     return;
   }
-  var subsRes = await supabaseClient.from("subcategorias").select("id, categoria_id, nombre, orden, alias").eq("activa", true).order("orden");
-  if (subsRes.error) {
-    subsRes = await supabaseClient.from("subcategorias").select("id, categoria_id, nombre, orden").eq("activa", true).order("orden");
-  }
-  if (subsRes.error) {
-    console.warn("Subcategorías no disponibles:", subsRes.error.message);
+  var puestosRes = await supabaseClient.from("puestos").select("id, categoria_id, nombre, icono, alias, orden").eq("activa", true).order("orden");
+  var subsRes = await supabaseClient.from("subcategorias").select("id, categoria_id, puesto_id, nombre, orden, alias").eq("activa", true).order("orden");
+  var nivelNuevo = !puestosRes.error && (puestosRes.data || []).length > 0 && !subsRes.error
+    && (subsRes.data || []).some(function (s) { return !!s.puesto_id; });
+  if (!nivelNuevo) {
+    usarCatalogoRespaldo();
+    pintarFormulariosCategoria();
+    if (typeof pintarBuscadorVisual === "function") pintarBuscadorVisual();
+    if (typeof pintarAsistenteAlta === "function") pintarAsistenteAlta();
     return;
   }
   var reqs = await supabaseClient.from("requisitos").select("id, nombre");
@@ -268,17 +302,8 @@ async function cargarCatalogo() {
       porSub[v.subcategoria_id].push(v.requisito_id);
     });
   }
-  var subs = subsRes.data || [];
-  catalogo = (catsRes.data || []).map(function (cat) {
-    return {
-      id: cat.id,
-      nombre: cat.nombre,
-      icono: cat.icono || "",
-      subcategorias: subs.filter(function (s) { return s.categoria_id === cat.id; }).map(function (s) {
-        return { id: s.id, nombre: s.nombre, alias: s.alias || "", requisitos: porSub[s.id] || [] };
-      })
-    };
-  });
+  catalogo = catalogoDesdeTablas(catsRes.data || [], puestosRes.data || [], subsRes.data || [], porSub);
+  if (typeof catalogoTieneNivelPuesto === "function" && !catalogoTieneNivelPuesto(catalogo)) usarCatalogoRespaldo();
   pintarFormulariosCategoria();
   if (typeof pintarBuscadorVisual === "function") pintarBuscadorVisual();
   if (typeof pintarAsistenteAlta === "function") pintarAsistenteAlta();
