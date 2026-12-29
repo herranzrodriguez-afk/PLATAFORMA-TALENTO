@@ -170,6 +170,12 @@ Después de las migraciones anteriores, aplica también `supabase/migrations/202
 
 Después aplica `supabase/migrations/20261228140000_rol_admin_puro.sql`. Impide que una cuenta con `es_admin = true` desbloquee contactos, registre búsquedas de empresa o valore contrataciones. También es idempotente.
 
+Después aplica `supabase/migrations/20261229140000_disponibilidad_por_dia.sql`. Pasa la disponibilidad al formato por día (mañana, tarde, noche, todo el día y horario exacto opcional) y actualiza los perfiles DEMO.
+
+Después aplica `supabase/migrations/20261229141000_idiomas_candidato.sql`. Añade idiomas e idioma_otro, conserva carnet y coche, y los enseña en la vista pública del buscador.
+
+Después aplica `supabase/migrations/20261229160000_idiomas_lista_corta.sql`. Deja solo castellano, inglés, alemán, francés, italiano, catalán, gallego, euskera y otros. Los idiomas que salen de la lista pasan a «otros».
+
 Esa marca no se puede poner desde el formulario. Si alguien la intenta cambiar desde el navegador, la base de datos lo ignora.
 
 La cuenta administradora es solo de dueño. El listado de candidatos y empresas se consulta en la pestaña **Candidatos y empresas** del panel, no en el buscador comercial. Para probar la experiencia de empresa hay que usar otra cuenta con `rol = empresa` y `es_admin = false`.

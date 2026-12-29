@@ -430,6 +430,8 @@ function candidatoDesdeFila(fila, email) {
     radio: fila.radio_desplazamiento || [],
     carnetConducir: fila.carnet_conducir === true,
     cochePropio: fila.coche_propio === true,
+    idiomas: fila.idiomas || [],
+    idiomaOtro: fila.idioma_otro || "",
     visible: fila.visible_en_busqueda !== false,
     disponibilidadEstructurada: fila.disponibilidad_estructurada || {},
     rating: null,
@@ -468,6 +470,8 @@ function candidatoPublicoDesdeFila(fila) {
     radio: fila.radio_desplazamiento || [],
     carnetConducir: fila.carnet_conducir,
     cochePropio: fila.coche_propio,
+    idiomas: fila.idiomas || [],
+    idiomaOtro: fila.idioma_otro || "",
     disponibilidadEstructurada: fila.disponibilidad_estructurada || {},
     carnesVerificados: fila.carnes_verificados || [],
     verificado: fila.verificado === true
@@ -721,8 +725,9 @@ async function cargarCandidatosPublicos() {
   if (!supabaseClient) return;
   var columnasNuevas = "id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin, experiencia, requisitos, foto_publica_ruta";
   var columnasBase = "id, categorias, subcategorias, provincia, municipio, latitud, longitud, tarifa_hora, disponibilidad, fechas_concretas, fecha_inicio, fecha_fin";
-  var columnasTarifas = columnasNuevas + ", es_demo, radio_desplazamiento, carnet_conducir, coche_propio, tarifas, disponibilidad_estructurada, carnes_verificados, verificado";
+  var columnasTarifas = columnasNuevas + ", es_demo, radio_desplazamiento, carnet_conducir, coche_propio, tarifas, disponibilidad_estructurada, carnes_verificados, verificado, idiomas, idioma_otro";
   var res = await supabaseClient.from("v_candidatos_publicos").select(columnasTarifas);
+  if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas + ", es_demo, radio_desplazamiento, carnet_conducir, coche_propio, tarifas, disponibilidad_estructurada, carnes_verificados, verificado");
   if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas + ", es_demo, radio_desplazamiento, carnet_conducir, coche_propio, tarifas");
   if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas + ", es_demo");
   if (res.error) res = await supabaseClient.from("v_candidatos_publicos").select(columnasNuevas);
@@ -743,30 +748,10 @@ async function cargarCandidatosPublicos() {
 }
 
 function leerDisponibilidadRegistro() {
-  var availability = {};
-  var cards = document.querySelectorAll("#regWeekContainer .reg-day-card");
-  Array.prototype.forEach.call(cards, function (card, i) {
-    var inicio = card.querySelector(".reg-inicio").value;
-    var fin = card.querySelector(".reg-fin").value;
-    var partida = card.querySelector(".reg-partida").checked;
-    var inicio2 = card.querySelector(".reg-inicio2").value;
-    var fin2 = card.querySelector(".reg-fin2").value;
-    if (inicio || fin || partida) {
-      availability[diasSemana[i]] = {
-        inicio: inicio || "09:00",
-        fin: fin || "17:00",
-        partida: !!partida,
-        inicio2: inicio2 || "",
-        fin2: fin2 || ""
-      };
-    }
-  });
-  if (!Object.keys(availability).length) {
-    ["Lunes", "Martes", "Miércoles"].forEach(function (dia) {
-      availability[dia] = { inicio: "09:00", fin: "17:00", partida: false, inicio2: "", fin2: "" };
-    });
+  if (typeof leerDisponibilidadEstructurada === "function" && typeof calendarioDesdeDisponibilidad === "function") {
+    return calendarioDesdeDisponibilidad(leerDisponibilidadEstructurada("reg"));
   }
-  return availability;
+  return {};
 }
 
 function leerExperiencias(prefijo) {
@@ -827,6 +812,8 @@ async function guardarFichaCandidato(uid, campos) {
   fila.radio_desplazamiento = campos.radio || [];
   fila.carnet_conducir = !!campos.carnet;
   fila.coche_propio = !!campos.coche;
+  fila.idiomas = campos.idiomas || [];
+  fila.idioma_otro = campos.idioma_otro || null;
   if (campos.disponibilidad_estructurada) fila.disponibilidad_estructurada = campos.disponibilidad_estructurada;
   if (campos.visible_en_busqueda != null) fila.visible_en_busqueda = !!campos.visible_en_busqueda;
   fila.acepta_terminos = !!campos.acepta_terminos;
@@ -849,6 +836,11 @@ async function guardarFichaCandidato(uid, campos) {
   if (guardado.error && /disponibilidad_estructurada|visible_en_busqueda/.test(guardado.error.message || "")) {
     delete fila.disponibilidad_estructurada;
     delete fila.visible_en_busqueda;
+    guardado = await guardarFila();
+  }
+  if (guardado.error && /idiomas|idioma_otro/.test(guardado.error.message || "")) {
+    delete fila.idiomas;
+    delete fila.idioma_otro;
     guardado = await guardarFila();
   }
   if (guardado.error && /radio_desplazamiento|carnet_conducir|coche_propio|acepta_/.test(guardado.error.message || "")) {
@@ -885,6 +877,7 @@ async function handleWorkerRegistration(e) {
     return;
   }
   if (!exigirCliente()) return;
+  if (typeof recogerCamposAlta === "function") recogerCamposAlta();
   mostrarMensajeAuth("workerRegisterMsg", "");
   var nombre = document.getElementById("regName").value.trim();
   var telefono = document.getElementById("regPhone").value.trim();
@@ -943,6 +936,8 @@ async function handleWorkerRegistration(e) {
     radio_desplazamiento: (borradorAlta && borradorAlta.radio) || [],
     carnet_conducir: !!(borradorAlta && borradorAlta.carnet),
     coche_propio: !!(borradorAlta && borradorAlta.coche),
+    idiomas: (borradorAlta && borradorAlta.idiomas) || [],
+    idioma_otro: (borradorAlta && borradorAlta.idiomaOtro) || "",
     acepta_terminos: true,
     acepta_privacidad: true,
     categorias: categorias,
@@ -995,6 +990,8 @@ async function handleWorkerRegistration(e) {
       radio: metadatos.radio_desplazamiento,
       carnet: metadatos.carnet_conducir,
       coche: metadatos.coche_propio,
+      idiomas: metadatos.idiomas,
+      idioma_otro: metadatos.idioma_otro,
       acepta_terminos: true,
       acepta_privacidad: true,
       categorias: categorias,
@@ -1621,15 +1618,13 @@ function populateEditProfileForm(cand) {
   document.getElementById("editPoblacion").value = cand.city || "";
   marcarCategoriasEdicion(cand);
   var exp1 = cand.experience && cand.experience[0] ? cand.experience[0] : {};
-  document.getElementById("editExp1Cargo").value = exp1.cargo || "";
-  document.getElementById("editExp1Local").value = exp1.local || "";
-  document.getElementById("editExp1Periodo").value = exp1.periodo || "";
-  document.getElementById("editExp1Desc").value = exp1.desc || "";
   var exp2 = cand.experience && cand.experience[1] ? cand.experience[1] : {};
-  document.getElementById("editExp2Cargo").value = exp2.cargo || "";
-  document.getElementById("editExp2Local").value = exp2.local || "";
-  document.getElementById("editExp2Periodo").value = exp2.periodo || "";
-  document.getElementById("editExp2Desc").value = exp2.desc || "";
+  [["editExp1Cargo", exp1.cargo], ["editExp1Local", exp1.local], ["editExp1Periodo", exp1.periodo], ["editExp1Desc", exp1.desc],
+    ["editExp2Cargo", exp2.cargo], ["editExp2Local", exp2.local], ["editExp2Periodo", exp2.periodo], ["editExp2Desc", exp2.desc]
+  ].forEach(function (par) {
+    var campo = document.getElementById(par[0]);
+    if (campo) campo.value = par[1] || "";
+  });
   editPhotoFile = null;
   editPhotoDataUrl = cand.photoUrl || null;
   editGalleryItems = (cand.galleryPaths || []).map(function (ruta, i) {
@@ -1638,8 +1633,16 @@ function populateEditProfileForm(cand) {
   renderGalleryGrid();
   var fotoLabel = document.getElementById("editPhotoLabel");
   if (fotoLabel) fotoLabel.textContent = cand.photoPath ? "Hay una foto guardada. Pulsa para cambiarla." : "Haz clic para cambiar tu foto de perfil";
-  if (typeof cargarEditorOficios === "function") cargarEditorOficios(cand);
-  if (typeof prepararEdicionPerfil === "function") prepararEdicionPerfil(cand);
+  try {
+    if (typeof cargarEditorOficios === "function") cargarEditorOficios(cand);
+  } catch (error) {
+    console.error(error);
+  }
+  try {
+    if (typeof prepararEdicionPerfil === "function") prepararEdicionPerfil(cand);
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 async function saveWorkerProfileChanges(e) {
@@ -1711,13 +1714,23 @@ async function saveWorkerProfileChanges(e) {
       radio_desplazamiento: (borradorEdicion && borradorEdicion.radio) || [],
       carnet_conducir: document.getElementById("editCarnet") ? document.getElementById("editCarnet").checked : false,
       coche_propio: document.getElementById("editCoche") ? document.getElementById("editCoche").checked : false,
+      idiomas: (typeof borradorEdicion !== "undefined" && borradorEdicion.idiomas) ? borradorEdicion.idiomas : [],
+      idioma_otro: (typeof borradorEdicion !== "undefined" && borradorEdicion.idiomaOtro) ? borradorEdicion.idiomaOtro : null,
       visible_en_busqueda: document.getElementById("editVisible") ? document.getElementById("editVisible").checked : true,
       disponibilidad_estructurada: typeof leerDisponibilidadEstructurada === "function" ? leerDisponibilidadEstructurada("edit") : {},
-      experiencia: leerExperiencias("editExp"),
+      disponibilidad: typeof calendarioDesdeDisponibilidad === "function" && typeof leerDisponibilidadEstructurada === "function"
+        ? calendarioDesdeDisponibilidad(leerDisponibilidadEstructurada("edit"))
+        : (activeWorkerCandidate.availability || {}),
+      experiencia: document.getElementById("editExp1Cargo") ? leerExperiencias("editExp") : (activeWorkerCandidate.experience || []),
       foto_ruta: foto,
       galeria_rutas: galeria
     };
     if (publica) payloadPerfil.foto_publica_ruta = publica;
+    if (typeof recogerIdiomas === "function" && typeof borradorEdicion !== "undefined") {
+      recogerIdiomas("editIdiomas", borradorEdicion);
+      payloadPerfil.idiomas = borradorEdicion.idiomas || [];
+      payloadPerfil.idioma_otro = borradorEdicion.idiomaOtro || null;
+    }
     var update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
     if (update.error && payloadPerfil.foto_publica_ruta && /foto_publica_ruta/.test(update.error.message || "")) {
       delete payloadPerfil.foto_publica_ruta;
@@ -1726,6 +1739,11 @@ async function saveWorkerProfileChanges(e) {
     if (update.error && /disponibilidad_estructurada|visible_en_busqueda/.test(update.error.message || "")) {
       delete payloadPerfil.disponibilidad_estructurada;
       delete payloadPerfil.visible_en_busqueda;
+      update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
+    }
+    if (update.error && /idiomas|idioma_otro/.test(update.error.message || "")) {
+      delete payloadPerfil.idiomas;
+      delete payloadPerfil.idioma_otro;
       update = await supabaseClient.from("perfiles_candidato").update(payloadPerfil).eq("user_id", currentProfile.id);
     }
     if (update.error && /radio_desplazamiento|carnet_conducir|coche_propio/.test(update.error.message || "")) {
