@@ -1075,7 +1075,6 @@ body {
     <div id="filtroDesplazamiento" class="chip-list"></div>
     <div id="filtroInteres" class="chip-list"></div>
     <div id="filtroDisponibilidad" class="chip-list"></div>
-    <div class="week" id="week"></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px;">
       <button id="buscarBtn" type="button">BUSCAR CANDIDATOS</button>
       <button id="guardarBusquedaBtn" type="button" class="wizard-secondary">Guardar búsqueda</button>
@@ -3027,7 +3026,6 @@ function openResultsPopup() {
 // 10. INICIALIZACIÓN GENERAL DE LA APLICACIÓN
 // ==========================================
 if (typeof prepararCamposCiudad === "function") prepararCamposCiudad();
-initCompanyWeekFilter();
 applyFilters(true);
 if (typeof pintarFormulariosCategoria === "function") pintarFormulariosCategoria();
 if (typeof iniciarBuscador === "function") iniciarBuscador();

@@ -11,13 +11,6 @@ function leerFiltrosBusqueda() {
   var precio = parseFloat(val("precio"));
   podarRequisitosActivos();
   var requisitos = requisitosMarcados.slice();
-  var dias = [];
-  document.querySelectorAll("#week .day-card").forEach(function (card, i) {
-    var inicio = card.querySelector(".inicio") && card.querySelector(".inicio").value;
-    var fin = card.querySelector(".fin") && card.querySelector(".fin").value;
-    var partida = card.querySelector(".partida") && card.querySelector(".partida").checked;
-    if (inicio || fin || partida) dias.push(typeof diasSemana !== "undefined" ? diasSemana[i] : "");
-  });
   var ciudadTxt = val("poblacion");
   var provinciaTxt = val("provincia");
   if (typeof resolverCiudad === "function" && ciudadTxt) {
@@ -48,7 +41,7 @@ function leerFiltrosBusqueda() {
     precioMax: isNaN(precio) ? 0 : precio,
     experiencia: val("experienciaMin"),
     requisitos: requisitos,
-    dias: dias.filter(Boolean),
+    dias: [],
     radios: radios,
     carnet: !!(carnet && carnet.checked),
     coche: !!(coche && coche.checked),

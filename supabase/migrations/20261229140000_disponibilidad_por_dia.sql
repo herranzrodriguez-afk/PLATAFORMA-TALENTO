@@ -12,30 +12,30 @@ declare
   ini int;
   fin int;
   cruza boolean;
-  out text[] := '{}';
+  v_out text[] := '{}'::text[];
 begin
   if p_inicio is null or p_fin is null or p_inicio !~ '^\d{2}:\d{2}' or p_fin !~ '^\d{2}:\d{2}' then
-    return array['todo_el_dia'];
+    return array['todo_el_dia']::text[];
   end if;
   ini := split_part(p_inicio, ':', 1)::int;
   fin := split_part(p_fin, ':', 1)::int;
   cruza := fin <= ini;
   if (not cruza and ini < 14 and fin > 6 and ini < 15) then
-    out := out || 'manana';
+    v_out := array_append(v_out, 'manana'::text);
   end if;
   if (not cruza and fin > 14 and ini < 22) or (cruza and ini < 22) then
-    out := out || 'tarde';
+    v_out := array_append(v_out, 'tarde'::text);
   end if;
   if cruza or ini >= 22 or fin <= 6 or fin >= 23 then
-    out := out || 'noche';
+    v_out := array_append(v_out, 'noche'::text);
   end if;
   if not cruza and ini <= 8 and fin >= 20 then
-    return array['todo_el_dia'];
+    return array['todo_el_dia']::text[];
   end if;
-  if coalesce(array_length(out, 1), 0) = 0 then
-    out := array['manana'];
+  if coalesce(array_length(v_out, 1), 0) = 0 then
+    v_out := array['manana']::text[];
   end if;
-  return out;
+  return v_out;
 end;
 $$;
 
@@ -79,7 +79,7 @@ declare
   v_old_franjas text[];
   v_dia text;
   v_aplica boolean;
-  v_nombres text[] := array['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+  v_nombres text[] := array['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo']::text[];
   v_cal_nombre text;
   v_cal jsonb;
 begin
@@ -90,11 +90,11 @@ begin
     end if;
     v_inmediata := coalesce((p_estructurada->>'incorporacion_inmediata')::boolean, false);
     if jsonb_typeof(p_estructurada->'dias') = 'array' then
-      select coalesce(array_agg(x), '{}') into v_old_dias
+      select coalesce(array_agg(x), '{}'::text[]) into v_old_dias
       from jsonb_array_elements_text(p_estructurada->'dias') as t(x);
     end if;
     if jsonb_typeof(p_estructurada->'franjas') = 'array' then
-      select coalesce(array_agg(x), '{}') into v_old_franjas
+      select coalesce(array_agg(x), '{}'::text[]) into v_old_franjas
       from jsonb_array_elements_text(p_estructurada->'franjas') as t(x)
       where x in ('manana', 'tarde', 'noche', 'todo_el_dia');
     end if;
@@ -125,7 +125,7 @@ begin
 
   if v_dias = '{}'::jsonb and (coalesce(array_length(v_old_dias, 1), 0) > 0 or coalesce(array_length(v_old_franjas, 1), 0) > 0) then
     if coalesce(array_length(v_old_franjas, 1), 0) = 0 then
-      v_old_franjas := array['manana', 'tarde'];
+      v_old_franjas := array['manana', 'tarde']::text[];
     end if;
     foreach v_dia in array v_nombres loop
       v_aplica := false;
