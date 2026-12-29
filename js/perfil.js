@@ -161,7 +161,7 @@ function htmlDisponibilidad(prefijo, opciones) {
     html += '<div class="disp-dia" data-dia="' + d.id + '">';
     html += '<strong>' + d.nombre + "</strong>";
     ET_FRANJAS_DISP.forEach(function (op) {
-      html += '<label class="disp-check"><input type="checkbox" data-franja="' + op.id + '"> ' + op.nombre + "</label>";
+      html += '<label class="disp-check"><input type="checkbox" data-franja="' + op.id + '" value="' + op.id + '"> ' + op.nombre + "</label>";
     });
     if (!filtro) {
       html += '<label class="disp-check"><input type="checkbox" data-exacto> ¿Definir un horario?</label>';
@@ -227,7 +227,7 @@ function pintarDisponibilidad(prefijo, valor, calendario) {
     if (!card) return;
     var dia = disp.dias[d.id] || diaVacio();
     card.querySelectorAll("[data-franja]").forEach(function (el) {
-      el.checked = dia.todo_el_dia || dia.franjas.indexOf(el.value) !== -1;
+      el.checked = dia.todo_el_dia || dia.franjas.indexOf(el.dataset.franja) !== -1;
     });
     var exacto = card.querySelector("[data-exacto]");
     if (exacto) exacto.checked = !!dia.horario_exacto;
@@ -253,7 +253,7 @@ function leerDisponibilidadEstructurada(prefijo) {
       disp.dias[d.id] = dia;
       return;
     }
-    card.querySelectorAll("[data-franja]:checked").forEach(function (el) { dia.franjas.push(el.value); });
+    card.querySelectorAll("[data-franja]:checked").forEach(function (el) { dia.franjas.push(el.dataset.franja); });
     dia.todo_el_dia = dia.franjas.indexOf("todo_el_dia") !== -1;
     var exacto = card.querySelector("[data-exacto]");
     dia.horario_exacto = !!(exacto && exacto.checked);

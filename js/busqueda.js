@@ -30,7 +30,7 @@ function leerFiltrosBusqueda() {
   var franjasPorDia = {};
   document.querySelectorAll("#filtroDisp .disp-dia").forEach(function (card) {
     var marcadas = [];
-    card.querySelectorAll("[data-franja]:checked").forEach(function (el) { marcadas.push(el.value); });
+    card.querySelectorAll("[data-franja]:checked").forEach(function (el) { marcadas.push(el.dataset.franja); });
     if (marcadas.length) {
       diasDisp.push(card.dataset.dia);
       franjasPorDia[card.dataset.dia] = marcadas;
@@ -811,7 +811,7 @@ function aplicarBusquedaGuardada(f) {
     var pedidas = (f.franjasPorDia && f.franjasPorDia[card.dataset.dia]) || [];
     if (!pedidas.length && (f.diasDisp || []).indexOf(card.dataset.dia) !== -1) pedidas = f.franjas || [];
     card.querySelectorAll("[data-franja]").forEach(function (el) {
-      el.checked = pedidas.indexOf(el.value) !== -1;
+      el.checked = pedidas.indexOf(el.dataset.franja) !== -1;
     });
     if (typeof sincronizarTarjetaDia === "function") sincronizarTarjetaDia(card);
   });
