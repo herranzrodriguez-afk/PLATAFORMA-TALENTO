@@ -28,12 +28,26 @@ function leerFiltrosBusqueda() {
   document.querySelectorAll(".filtro-idioma:checked").forEach(function (el) { idiomas.push(el.value); });
   var diasDisp = [];
   var franjasPorDia = {};
+  var horarioPorDia = {};
   document.querySelectorAll("#filtroDisp .disp-dia").forEach(function (card) {
     var marcadas = [];
     card.querySelectorAll("[data-franja]:checked").forEach(function (el) { marcadas.push(el.dataset.franja); });
-    if (marcadas.length) {
+    var exacto = card.querySelector("[data-exacto]");
+    var horario = null;
+    if (exacto && exacto.checked) {
+      var partida = card.querySelector("[data-partida]");
+      horario = {
+        inicio: (card.querySelector('[data-hora="inicio"]') || {}).value || "",
+        fin: (card.querySelector('[data-hora="fin"]') || {}).value || "",
+        jornada_partida: !!(partida && partida.checked),
+        inicio2: (card.querySelector('[data-hora="inicio2"]') || {}).value || "",
+        fin2: (card.querySelector('[data-hora="fin2"]') || {}).value || ""
+      };
+    }
+    if (marcadas.length || (horario && horario.inicio && horario.fin)) {
       diasDisp.push(card.dataset.dia);
       franjasPorDia[card.dataset.dia] = marcadas;
+      if (horario && horario.inicio && horario.fin) horarioPorDia[card.dataset.dia] = horario;
     }
   });
   return {
@@ -53,6 +67,7 @@ function leerFiltrosBusqueda() {
     idiomas: idiomas,
     diasDisp: diasDisp,
     franjasPorDia: franjasPorDia,
+    horarioPorDia: horarioPorDia,
     franjas: [],
     inmediata: false
   };
@@ -233,20 +248,73 @@ function puntuarCandidato(c, f) {
     if (dia.todo_el_dia || (dia.franjas && dia.franjas.indexOf("todo_el_dia") !== -1)) return true;
     return !!(dia.franjas && dia.franjas.indexOf(franja) !== -1);
   }
+  function minutosHora(txt) {
+    if (!txt || String(txt).length < 4) return null;
+    var p = String(txt).split(":");
+    return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+  }
+  function tramo(inicio, fin) {
+    var a = minutosHora(inicio);
+    var b = minutosHora(fin);
+    if (a == null || b == null) return null;
+    if (b <= a) b += 24 * 60;
+    return [a, b];
+  }
+  function contiene(fuera, dentro) {
+    if (!fuera || !dentro) return false;
+    if (dentro[0] >= fuera[0] && dentro[1] <= fuera[1]) return true;
+    return dentro[0] + 24 * 60 >= fuera[0] && dentro[1] + 24 * 60 <= fuera[1];
+  }
+  function ventanasDia(dia) {
+    if (!dia) return [];
+    if (dia.todo_el_dia || (dia.franjas && dia.franjas.indexOf("todo_el_dia") !== -1)) return [[0, 24 * 60]];
+    var out = [];
+    if (dia.horario_exacto && dia.inicio && dia.fin) {
+      var uno = tramo(dia.inicio, dia.fin);
+      if (uno) out.push(uno);
+      if (dia.jornada_partida && dia.inicio2 && dia.fin2) {
+        var dos = tramo(dia.inicio2, dia.fin2);
+        if (dos) out.push(dos);
+      }
+    }
+    if (dia.franjas && dia.franjas.indexOf("manana") !== -1) out.push([6 * 60, 15 * 60]);
+    if (dia.franjas && dia.franjas.indexOf("tarde") !== -1) out.push([14 * 60, 22 * 60]);
+    if (dia.franjas && dia.franjas.indexOf("noche") !== -1) out.push([22 * 60, 30 * 60]);
+    return out;
+  }
+  function cubreTramos(ventanas, pedidos) {
+    return pedidos.every(function (pedido) {
+      return ventanas.some(function (ventana) { return contiene(ventana, pedido); });
+    });
+  }
+  function diaCubreHorario(id, pedido) {
+    var dia = disp.dias && disp.dias[id];
+    var pedidos = [];
+    var uno = tramo(pedido.inicio, pedido.fin);
+    if (uno) pedidos.push(uno);
+    if (pedido.jornada_partida) {
+      var dos = tramo(pedido.inicio2, pedido.fin2);
+      if (dos) pedidos.push(dos);
+    }
+    if (!pedidos.length) return diaActivo(id);
+    return cubreTramos(ventanasDia(dia), pedidos);
+  }
   var diasCandidato = (typeof ET_DIAS_SEMANA !== "undefined" ? ET_DIAS_SEMANA : []).map(function (d) { return d.id; }).filter(diaActivo);
   if (f.diasDisp && f.diasDisp.length) {
     total += 2;
     var diasOk = 0;
     f.diasDisp.forEach(function (diaId) {
       var pedidas = (f.franjasPorDia && f.franjasPorDia[diaId]) || [];
-      if (!pedidas.length) {
+      var pedido = f.horarioPorDia && f.horarioPorDia[diaId];
+      if (!pedidas.length && !pedido) {
         if (diaActivo(diaId)) diasOk += 1;
         return;
       }
-      var cubre = pedidas.every(function (franja) {
+      var cubre = !pedidas.length || pedidas.every(function (franja) {
         if (franja === "todo_el_dia") return diaCubreFranja(diaId, "todo_el_dia") || diaActivo(diaId) && (disp.dias[diaId].todo_el_dia);
         return diaCubreFranja(diaId, franja);
       });
+      if (cubre && pedido) cubre = diaCubreHorario(diaId, pedido);
       if (cubre) diasOk += 1;
     });
     if (!diasOk && diasCandidato.length) coincide = false;
@@ -623,7 +691,7 @@ function pintarBuscadorVisual() {
     resumen.textContent = "Disponibilidad";
     detalle.appendChild(resumen);
     var hueco = document.createElement("div");
-    hueco.innerHTML = htmlDisponibilidad("filtro", { filtro: true });
+    hueco.innerHTML = htmlDisponibilidad("filtro");
     detalle.appendChild(hueco);
     dispBox.appendChild(detalle);
     if (typeof enlazarDisponibilidad === "function") enlazarDisponibilidad("filtro");
@@ -732,7 +800,8 @@ async function guardarBusquedaActual() {
       coche: f.coche,
       idiomas: f.idiomas,
       diasDisp: f.diasDisp,
-      franjasPorDia: f.franjasPorDia
+      franjasPorDia: f.franjasPorDia,
+      horarioPorDia: f.horarioPorDia
     }
   });
   if (ins.error) {
@@ -813,6 +882,15 @@ function aplicarBusquedaGuardada(f) {
     card.querySelectorAll("[data-franja]").forEach(function (el) {
       el.checked = pedidas.indexOf(el.dataset.franja) !== -1;
     });
+    var horario = f.horarioPorDia && f.horarioPorDia[card.dataset.dia];
+    var exacto = card.querySelector("[data-exacto]");
+    if (exacto) exacto.checked = !!(horario && horario.inicio && horario.fin);
+    ["inicio", "fin", "inicio2", "fin2"].forEach(function (k) {
+      var campo = card.querySelector('[data-hora="' + k + '"]');
+      if (campo) campo.value = horario && horario[k] ? horario[k] : "";
+    });
+    var partida = card.querySelector("[data-partida]");
+    if (partida) partida.checked = !!(horario && horario.jornada_partida);
     if (typeof sincronizarTarjetaDia === "function") sincronizarTarjetaDia(card);
   });
   requisitosMarcados = (f.requisitos || []).filter(function (id) { return id !== "carne_c"; });

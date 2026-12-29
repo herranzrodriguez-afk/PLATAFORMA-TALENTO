@@ -1618,15 +1618,13 @@ function populateEditProfileForm(cand) {
   document.getElementById("editPoblacion").value = cand.city || "";
   marcarCategoriasEdicion(cand);
   var exp1 = cand.experience && cand.experience[0] ? cand.experience[0] : {};
-  document.getElementById("editExp1Cargo").value = exp1.cargo || "";
-  document.getElementById("editExp1Local").value = exp1.local || "";
-  document.getElementById("editExp1Periodo").value = exp1.periodo || "";
-  document.getElementById("editExp1Desc").value = exp1.desc || "";
   var exp2 = cand.experience && cand.experience[1] ? cand.experience[1] : {};
-  document.getElementById("editExp2Cargo").value = exp2.cargo || "";
-  document.getElementById("editExp2Local").value = exp2.local || "";
-  document.getElementById("editExp2Periodo").value = exp2.periodo || "";
-  document.getElementById("editExp2Desc").value = exp2.desc || "";
+  [["editExp1Cargo", exp1.cargo], ["editExp1Local", exp1.local], ["editExp1Periodo", exp1.periodo], ["editExp1Desc", exp1.desc],
+    ["editExp2Cargo", exp2.cargo], ["editExp2Local", exp2.local], ["editExp2Periodo", exp2.periodo], ["editExp2Desc", exp2.desc]
+  ].forEach(function (par) {
+    var campo = document.getElementById(par[0]);
+    if (campo) campo.value = par[1] || "";
+  });
   editPhotoFile = null;
   editPhotoDataUrl = cand.photoUrl || null;
   editGalleryItems = (cand.galleryPaths || []).map(function (ruta, i) {
@@ -1635,8 +1633,16 @@ function populateEditProfileForm(cand) {
   renderGalleryGrid();
   var fotoLabel = document.getElementById("editPhotoLabel");
   if (fotoLabel) fotoLabel.textContent = cand.photoPath ? "Hay una foto guardada. Pulsa para cambiarla." : "Haz clic para cambiar tu foto de perfil";
-  if (typeof cargarEditorOficios === "function") cargarEditorOficios(cand);
-  if (typeof prepararEdicionPerfil === "function") prepararEdicionPerfil(cand);
+  try {
+    if (typeof cargarEditorOficios === "function") cargarEditorOficios(cand);
+  } catch (error) {
+    console.error(error);
+  }
+  try {
+    if (typeof prepararEdicionPerfil === "function") prepararEdicionPerfil(cand);
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 async function saveWorkerProfileChanges(e) {
@@ -1715,7 +1721,7 @@ async function saveWorkerProfileChanges(e) {
       disponibilidad: typeof calendarioDesdeDisponibilidad === "function" && typeof leerDisponibilidadEstructurada === "function"
         ? calendarioDesdeDisponibilidad(leerDisponibilidadEstructurada("edit"))
         : (activeWorkerCandidate.availability || {}),
-      experiencia: leerExperiencias("editExp"),
+      experiencia: document.getElementById("editExp1Cargo") ? leerExperiencias("editExp") : (activeWorkerCandidate.experience || []),
       foto_ruta: foto,
       galeria_rutas: galeria
     };

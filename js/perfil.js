@@ -154,7 +154,6 @@ function opcionesHora(seleccion) {
 }
 
 function htmlDisponibilidad(prefijo, opciones) {
-  var filtro = !!(opciones && opciones.filtro);
   var html = '<div class="disp-caja" id="' + prefijo + 'Disp">';
   html += '<div class="disp-semana">';
   ET_DIAS_SEMANA.forEach(function (d) {
@@ -163,17 +162,15 @@ function htmlDisponibilidad(prefijo, opciones) {
     ET_FRANJAS_DISP.forEach(function (op) {
       html += '<label class="disp-check"><input type="checkbox" data-franja="' + op.id + '" value="' + op.id + '"> ' + op.nombre + "</label>";
     });
-    if (!filtro) {
-      html += '<label class="disp-check"><input type="checkbox" data-exacto> ¿Definir un horario?</label>';
-      html += '<div class="disp-horas" hidden>';
-      html += '<label>Inicio <input type="time" data-hora="inicio"></label>';
-      html += '<label>Final <input type="time" data-hora="fin"></label>';
-      html += '<label class="disp-check"><input type="checkbox" data-partida> Jornada partida</label>';
-      html += '<div class="disp-horas2" hidden>';
-      html += '<label>Inicio 2 <input type="time" data-hora="inicio2"></label>';
-      html += '<label>Final 2 <input type="time" data-hora="fin2"></label>';
-      html += "</div></div>";
-    }
+    html += '<label class="disp-check"><input type="checkbox" data-exacto> ¿Definir un horario?</label>';
+    html += '<div class="disp-horas" hidden>';
+    html += '<label>Inicio <input type="time" data-hora="inicio"></label>';
+    html += '<label>Final <input type="time" data-hora="fin"></label>';
+    html += '<label class="disp-check"><input type="checkbox" data-partida> Jornada partida</label>';
+    html += '<div class="disp-horas2" hidden>';
+    html += '<label>Inicio 2 <input type="time" data-hora="inicio2"></label>';
+    html += '<label>Final 2 <input type="time" data-hora="fin2"></label>';
+    html += "</div></div>";
     html += "</div>";
   });
   html += "</div></div>";
@@ -420,7 +417,7 @@ async function prepararEdicionPerfil(cand) {
   var visible = document.getElementById("editVisible");
   if (visible) visible.checked = !cand || cand.visible !== false;
   var hueco = document.getElementById("editDispHueco");
-  if (hueco && !hueco.dataset.listo) {
+  if (hueco && (!hueco.dataset.listo || !document.getElementById("editDisp"))) {
     hueco.dataset.listo = "1";
     hueco.innerHTML = htmlDisponibilidad("edit");
   }
