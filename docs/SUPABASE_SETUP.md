@@ -174,6 +174,8 @@ Después aplica `supabase/migrations/20261229140000_disponibilidad_por_dia.sql`.
 
 Después aplica `supabase/migrations/20261229141000_idiomas_candidato.sql`. Añade idiomas e idioma_otro, conserva carnet y coche, y los enseña en la vista pública del buscador.
 
+Después aplica `supabase/migrations/20261229160000_idiomas_lista_corta.sql`. Deja solo castellano, inglés, alemán, francés, italiano, catalán, gallego, euskera y otros. Los idiomas que salen de la lista pasan a «otros».
+
 Esa marca no se puede poner desde el formulario. Si alguien la intenta cambiar desde el navegador, la base de datos lo ignora.
 
 La cuenta administradora es solo de dueño. El listado de candidatos y empresas se consulta en la pestaña **Candidatos y empresas** del panel, no en el buscador comercial. Para probar la experiencia de empresa hay que usar otra cuenta con `rol = empresa` y `es_admin = false`.

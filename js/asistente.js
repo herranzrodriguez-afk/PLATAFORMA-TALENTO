@@ -4,21 +4,18 @@ var borradorEdicion = { categorias: [], oficios: {}, abiertas: [], radio: [], ca
 var ET_IDIOMAS = [
   { id: "castellano", nombre: "Castellano" },
   { id: "ingles", nombre: "Inglés" },
-  { id: "frances", nombre: "Francés" },
   { id: "aleman", nombre: "Alemán" },
+  { id: "frances", nombre: "Francés" },
   { id: "italiano", nombre: "Italiano" },
-  { id: "portugues", nombre: "Portugués" },
-  { id: "chino", nombre: "Chino" },
-  { id: "arabe", nombre: "Árabe" },
-  { id: "rumano", nombre: "Rumano" },
-  { id: "ruso", nombre: "Ruso" },
   { id: "catalan", nombre: "Catalán" },
-  { id: "valenciano", nombre: "Valenciano" },
   { id: "gallego", nombre: "Gallego" },
   { id: "euskera", nombre: "Euskera" },
-  { id: "aranes", nombre: "Aranés" },
-  { id: "otro", nombre: "Otro" }
+  { id: "otro", nombre: "Otros" }
 ];
+var ET_IDIOMA_NOMBRE = {
+  portugues: "Portugués", chino: "Chino", arabe: "Árabe", rumano: "Rumano", ruso: "Ruso",
+  valenciano: "Valenciano", aranes: "Aranés"
+};
 var ET_RADIOS = [
   { id: "misma_ciudad", nombre: "Misma ciudad" },
   { id: "fuera_ciudad", nombre: "Fuera de mi ciudad" },
@@ -636,8 +633,19 @@ function cargarEditorOficios(cand) {
   borradorEdicion.radio = (cand && cand.radio) ? cand.radio.slice() : [];
   borradorEdicion.carnet = !!(cand && cand.carnetConducir);
   borradorEdicion.coche = !!(cand && cand.cochePropio);
-  borradorEdicion.idiomas = (cand && cand.idiomas) ? cand.idiomas.slice() : [];
+  borradorEdicion.idiomas = [];
   borradorEdicion.idiomaOtro = (cand && cand.idiomaOtro) || "";
+  ((cand && cand.idiomas) || []).forEach(function (id) {
+    if (ET_IDIOMAS.some(function (op) { return op.id === id; })) {
+      if (borradorEdicion.idiomas.indexOf(id) === -1) borradorEdicion.idiomas.push(id);
+      return;
+    }
+    if (borradorEdicion.idiomas.indexOf("otro") === -1) borradorEdicion.idiomas.push("otro");
+    var nombre = ET_IDIOMA_NOMBRE[id] || id;
+    if (borradorEdicion.idiomaOtro.indexOf(nombre) === -1) {
+      borradorEdicion.idiomaOtro = borradorEdicion.idiomaOtro ? (borradorEdicion.idiomaOtro + ", " + nombre) : nombre;
+    }
+  });
   if (!borradorEdicion.tarifasRecordadas) borradorEdicion.tarifasRecordadas = {};
   inferirModoTarifa(borradorEdicion, cand && cand.price);
   pintarRadiosDesplazamiento("editRadios", borradorEdicion);

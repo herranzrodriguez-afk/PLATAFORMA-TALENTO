@@ -155,28 +155,25 @@ function opcionesHora(seleccion) {
 
 function htmlDisponibilidad(prefijo) {
   var html = '<div class="disp-caja" id="' + prefijo + 'Disp">';
-  html += '<label class="req-check"><input type="checkbox" data-disp="inmediata"> Incorporación inmediata</label>';
-  html += '<p class="wizard-hint">Marca cada día y, si quieres, mañana, tarde, noche o todo el día. El horario exacto es opcional.</p>';
+  html += '<label class="req-check disp-inmediata"><input type="checkbox" data-disp="inmediata"> Incorporación inmediata</label>';
+  html += '<div class="disp-semana">';
   ET_DIAS_SEMANA.forEach(function (d) {
     html += '<div class="disp-dia" data-dia="' + d.id + '">';
     html += '<strong>' + d.nombre + "</strong>";
-    html += '<div class="disp-franjas">';
     ET_FRANJAS_DISP.forEach(function (op) {
-      html += '<label class="req-check"><input type="checkbox" data-franja="' + op.id + '"> ' + op.nombre + "</label>";
+      html += '<label class="disp-check"><input type="checkbox" data-franja="' + op.id + '"> ' + op.nombre + "</label>";
     });
-    html += "</div>";
-    html += '<div class="disp-extra" hidden>';
-    html += '<label class="req-check"><input type="checkbox" data-exacto> ¿Quieres definir un horario exacto?</label>';
+    html += '<label class="disp-check"><input type="checkbox" data-exacto> ¿Definir un horario?</label>';
     html += '<div class="disp-horas" hidden>';
-    html += '<label>Hora de inicio <select data-hora="inicio">' + opcionesHora("") + "</select></label>";
-    html += '<label>Hora de fin <select data-hora="fin">' + opcionesHora("") + "</select></label>";
-    html += '<label class="req-check"><input type="checkbox" data-partida> Jornada partida</label>';
+    html += '<label>Inicio <input type="time" data-hora="inicio"></label>';
+    html += '<label>Final <input type="time" data-hora="fin"></label>';
+    html += '<label class="disp-check"><input type="checkbox" data-partida> Jornada partida</label>';
     html += '<div class="disp-horas2" hidden>';
-    html += '<label>Segundo inicio <select data-hora="inicio2">' + opcionesHora("") + "</select></label>";
-    html += '<label>Segundo fin <select data-hora="fin2">' + opcionesHora("") + "</select></label>";
-    html += "</div></div></div></div>";
+    html += '<label>Inicio 2 <input type="time" data-hora="inicio2"></label>';
+    html += '<label>Final 2 <input type="time" data-hora="fin2"></label>';
+    html += "</div></div></div>";
   });
-  html += "</div>";
+  html += "</div></div>";
   return html;
 }
 
@@ -187,17 +184,9 @@ function sincronizarTarjetaDia(card) {
   if (todo && todo.checked) {
     otras.forEach(function (el) { el.checked = true; });
   }
-  var marcado = false;
-  card.querySelectorAll("[data-franja]").forEach(function (el) { if (el.checked) marcado = true; });
-  var extra = card.querySelector(".disp-extra");
-  if (extra) extra.hidden = !marcado;
-  if (!marcado) {
-    var exacto = card.querySelector("[data-exacto]");
-    if (exacto) exacto.checked = false;
-  }
   var horas = card.querySelector(".disp-horas");
   var exactoOn = card.querySelector("[data-exacto]");
-  if (horas) horas.hidden = !(marcado && exactoOn && exactoOn.checked);
+  if (horas) horas.hidden = !(exactoOn && exactoOn.checked);
   var partida = card.querySelector("[data-partida]");
   var horas2 = card.querySelector(".disp-horas2");
   if (horas2) horas2.hidden = !(horas && !horas.hidden && partida && partida.checked);
@@ -242,8 +231,8 @@ function pintarDisponibilidad(prefijo, valor, calendario) {
     var exacto = card.querySelector("[data-exacto]");
     if (exacto) exacto.checked = !!dia.horario_exacto;
     ["inicio", "fin", "inicio2", "fin2"].forEach(function (k) {
-      var sel = card.querySelector('[data-hora="' + k + '"]');
-      if (sel) sel.value = dia[k] || "";
+      var campo = card.querySelector('[data-hora="' + k + '"]');
+      if (campo) campo.value = dia[k] || "";
     });
     var partida = card.querySelector("[data-partida]");
     if (partida) partida.checked = !!dia.jornada_partida;
@@ -266,18 +255,20 @@ function leerDisponibilidadEstructurada(prefijo) {
     }
     card.querySelectorAll("[data-franja]:checked").forEach(function (el) { dia.franjas.push(el.value); });
     dia.todo_el_dia = dia.franjas.indexOf("todo_el_dia") !== -1;
-    if (diaTieneAlgo(dia)) {
-      var exacto = card.querySelector("[data-exacto]");
-      dia.horario_exacto = !!(exacto && exacto.checked);
-      if (dia.horario_exacto) {
-        dia.inicio = (card.querySelector('[data-hora="inicio"]') || {}).value || "";
-        dia.fin = (card.querySelector('[data-hora="fin"]') || {}).value || "";
-        var partida = card.querySelector("[data-partida]");
-        dia.jornada_partida = !!(partida && partida.checked);
-        if (dia.jornada_partida) {
-          dia.inicio2 = (card.querySelector('[data-hora="inicio2"]') || {}).value || "";
-          dia.fin2 = (card.querySelector('[data-hora="fin2"]') || {}).value || "";
-        }
+    var exacto = card.querySelector("[data-exacto]");
+    dia.horario_exacto = !!(exacto && exacto.checked);
+    if (dia.horario_exacto) {
+      dia.inicio = (card.querySelector('[data-hora="inicio"]') || {}).value || "";
+      dia.fin = (card.querySelector('[data-hora="fin"]') || {}).value || "";
+      var partida = card.querySelector("[data-partida]");
+      dia.jornada_partida = !!(partida && partida.checked);
+      if (dia.jornada_partida) {
+        dia.inicio2 = (card.querySelector('[data-hora="inicio2"]') || {}).value || "";
+        dia.fin2 = (card.querySelector('[data-hora="fin2"]') || {}).value || "";
+      }
+      if (!diaTieneAlgo(dia) && dia.inicio && dia.fin) {
+        dia.franjas = franjasDesdeHorario(dia.inicio, dia.fin);
+        dia.todo_el_dia = dia.franjas.indexOf("todo_el_dia") !== -1;
       }
     }
     disp.dias[d.id] = dia;
@@ -328,7 +319,10 @@ function textoDisponibilidad(valor, calendario) {
       return op ? op.nombre.toLowerCase() : id;
     }).join(", ");
     var txt = d.corto + (fr ? " " + fr : "");
-    if (dia.horario_exacto && dia.inicio && dia.fin) txt += " " + dia.inicio + "–" + dia.fin;
+    if (dia.horario_exacto && dia.inicio && dia.fin) {
+      txt += " " + dia.inicio + "–" + dia.fin;
+      if (dia.jornada_partida && dia.inicio2 && dia.fin2) txt += " y " + dia.inicio2 + "–" + dia.fin2;
+    }
     partes.push(txt);
   });
   if (disp.incorporacion_inmediata) partes.push("incorporación inmediata");
